@@ -84,16 +84,18 @@ jobs:
             git push
           fi
 
+      - name: Preparar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
       - name: Desplegar en Cloudflare Pages
         env:
-          CF_PAGES_DEPLOY_HOOK: ${{ secrets.CF_PAGES_DEPLOY_HOOK }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
-          if [ -z "${CF_PAGES_DEPLOY_HOOK}" ]; then
-            echo "::error::Falta el secreto CF_PAGES_DEPLOY_HOOK (URL del Deploy Hook de Cloudflare Pages)."
-            exit 1
-          fi
-          curl -fsS --max-time 60 -X POST "${CF_PAGES_DEPLOY_HOOK}" -o /dev/null \
-            -w "Deploy hook: HTTP %{http_code}\n"
+          ulimit -n 65536 2>/dev/null || true
+          npx -y wrangler@4.168.0 pages deploy dist/lottery --project-name=premios-mx --commit-dirty=true
 
       - name: Avisar del fallo
         if: failure()
