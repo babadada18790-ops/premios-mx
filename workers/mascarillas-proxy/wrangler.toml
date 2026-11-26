@@ -1,0 +1,10 @@
+# Premios MX · puente hacia el sitio oficial
+# Despliegue:  npx wrangler deploy
+# Prueba:      curl "https://<nombre>.<usuario>.workers.dev/probe?host=www.loterianacional.gob.mx"
+name = "premiosmx-oficial"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+
+# Sin variables secretas: el Worker solo hace GET a los hosts de la lista blanca.
+[observability]
+enabled = true

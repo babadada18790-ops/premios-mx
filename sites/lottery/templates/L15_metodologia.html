@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% block cuerpo %}
+<nav class="migas" aria-label="Ruta"><a href="/">Inicio</a> › <span>Metodología</span></nav>
+
+<section class="hero">
+  <h1>Metodología y política de correcciones</h1>
+  <p>Cómo se recopilan, contrastan y corrigen los resultados que publica {{ site }}, y qué se hace cuando un
+  dato no cuadra. Sin promesas: lo que está comprobado se dice, y lo que falta también.</p>
+</section>
+
+<section class="hoja" aria-labelledby="proceso">
+  <h2 id="proceso">El proceso, paso por paso</h2>
+  <ol>
+    <li><strong>Recolección.</strong> Después de cada sorteo se leen los resultados publicados: número de
+    sorteo, fecha, combinación ganadora y bolsa cuando está disponible.</li>
+    <li><strong>Contraste de dos orígenes.</strong> En los sorteos nuevos la combinación se compara contra un
+    segundo origen. La regla es dura: si el número de sorteo o cualquiera de los números no coincide, el sorteo
+    completo no se publica y entra a una cola de revisión manual. El archivo histórico importado antes de esta
+    versión no pasó por ese contraste, y por eso no lleva sello de verificación.</li>
+    <li><strong>Normalización.</strong> En los sorteos con número adicional, el adicional se separa de la
+    combinación principal para que no se muestre dos veces. En Gana Gato se conservan las ocho posiciones
+    del tablero 3x3 que publica la fuente, con el comodín central aparte.</li>
+    <li><strong>Cotejo con el documento oficial.</strong> Cuando se tiene el documento oficial del sorteo, se
+    compara número por número y categoría por categoría. Solo los sorteos cotejados así muestran el sello
+    "Verificado con el PDF oficial", con la fecha del cotejo.</li>
+    <li><strong>Publicación.</strong> El sitio se construye de forma estática a partir del archivo de datos. La
+    hora de generación aparece en el pie de todas las páginas.</li>
+  </ol>
+</section>
+
+<section class="margen-arriba hoja" aria-labelledby="estado">
+  <h2 id="estado">Estado actual del contraste</h2>
+  <div class="metricas">
+    <div class="metrica"><b>{{ datos.melate.sorteos|length }}</b><span>sorteos de Melate en el archivo</span></div>
+    <div class="metrica"><b>{{ verificados_total }}</b><span>sorteos cotejados contra el documento oficial</span></div>
+    <div class="metrica"><b>2</b><span>orígenes exigidos para publicar un sorteo nuevo</span></div>
+    <div class="metrica"><b>0</b><span>pronósticos o números "recomendados"</span></div>
+  </div>
+  <p class="chico texto-tenue">Los {{ verificados_total }} sorteos cotejados corresponden a Melate, Revancha y
+  Revanchita del 1 y del 3 de abril de 2026, más cuatro de Chispazo de esas mismas fechas. El resto del
+  archivo llegó por importación de fuentes públicas y figura como no cotejado. Mientras el documento oficial
+  no sea accesible para todos los sorteos, esta página seguirá mostrando el número real de cotejos en lugar
+  de una cifra estimada.</p>
+</section>
+
+<section class="margen-arriba hoja" aria-labelledby="reglas">
+  <h2 id="reglas">Reglas editoriales que no se negocian</h2>
+  <ul class="lista-check chico">
+    <li>No se inventan números, montos, fechas ni ganadores. Si falta un dato, se dice que falta.</li>
+    <li>El monto de premios por categoría solo se publica para el sorteo que lo tiene confirmado. Nunca se
+    copia el monto de otro sorteo para rellenar la tabla.</li>
+    <li>No se publican predicciones, números "calientes", "atrasados" ni recomendaciones de juego. Las
+    estadísticas son descriptivas y llevan la advertencia de que no predicen el futuro.</li>
+    <li>No se afirma que un sorteo está verificado si no se cotejó número por número.</li>
+    <li>No se usan imágenes de personas reales ni logotipos del organismo. Las imágenes del sitio son
+    ilustraciones genéricas de bolas y materiales de sorteo.</li>
+  </ul>
+</section>
+
+<section class="margen-arriba hoja" aria-labelledby="correcciones">
+  <h2 id="correcciones">Política de correcciones</h2>
+  <p>Si un resultado publicado no coincide con el documento oficial:</p>
+  <ol>
+    <li>Se corrige el dato en el archivo de datos y se reconstruye el sitio.</li>
+    <li>Se anota la corrección en esta página, con la fecha y el número de sorteo afectado.</li>
+    <li>No se borra el histórico en silencio: la corrección queda registrada.</li>
+  </ol>
+
+  <h3 class="margen-arriba">Registro de correcciones</h3>
+  <div class="tabla-envoltura">
+    <table>
+      <caption>Correcciones aplicadas al archivo</caption>
+      <thead><tr><th>Fecha</th><th>Sorteo</th><th>Qué se corrigió</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>25 de noviembre de 2026</td>
+          <td>Melate (todas las páginas de sorteo)</td>
+          <td>El número adicional se mostraba como una séptima bola repetida en la tarjeta de resultado. Ahora
+          aparece una sola vez, separado de la combinación principal.</td>
+        </tr>
+        <tr>
+          <td>25 de noviembre de 2026</td>
+          <td>Gana Gato</td>
+          <td>La fuente publica más de cinco posiciones por sorteo. Se recortan las bolas extra para mostrar
+          solo las cinco posiciones del juego. Corrección anulada el 26 de noviembre de 2026: era un error,
+          el tablero tiene ocho posiciones y ahora se publican las ocho.</td>
+        </tr>
+        <tr>
+          <td>26 de noviembre de 2026</td>
+          <td>Gana Gato (297 sorteos, 2796–3092)</td>
+          <td>Las páginas de sorteo mostraban solo 5 números y no tenían tabla de premios. Ahora se publican
+          las ocho posiciones del tablero 3x3 (con el comodín central aparte) y la tabla de premios y ganadores
+          de cada sorteo, releída sorteo por sorteo de la fuente.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="margen-arriba hoja" aria-labelledby="juego-responsable">
+  <h2 id="juego-responsable">Juego responsable</h2>
+  <p>Los sorteos son eventos independientes: ningún número "está obligado a salir" y llevar muchos sorteos sin
+  aparecer no cambia la probabilidad del siguiente. Este sitio publica resultados y estadísticas descriptivas,
+  no recomendaciones.</p>
+  <p class="chico texto-tenue">Solo para mayores de 18 años. Si el juego deja de ser un entretenimiento, busca
+  ayuda profesional.</p>
+  <p class="chico"><a href="/fuentes/">Fuentes de los datos</a> ·
+  <a href="/como-cobrar/">Cómo cobrar un premio</a> ·
+  <a href="/melate/hoy/">Resultado de Melate de hoy</a></p>
+</section>
+
+{% if faqs %}
+<section class="margen-arriba hoja faq" aria-labelledby="faq-metodologia">
+  <h2 id="faq-metodologia">Preguntas frecuentes</h2>
+  {% for f in faqs %}
+  <details>
+    <summary>{{ f.p }}</summary>
+    <p>{{ f.r }}</p>
+  </details>
+  {% endfor %}
+</section>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block cuerpo %}
+<nav class="migas" aria-label="Ruta"><a href="/">Inicio</a> › <span>Cómo trabajamos</span></nav>
+
+<section class="hero">
+  <h1>Cómo trabajamos: fuentes, verificación y correcciones</h1>
+  <p>Qué datos usamos, cómo se comprueban antes de publicarse y qué hacemos cuando dos fuentes no coinciden.</p>
+</section>
+
+<section class="hoja">
+  <h2>Fuentes</h2>
+  <div class="tabla-envoltura">
+    <table>
+      <caption>Origen de cada bloque de datos</caption>
+      <thead><tr><th>Dato</th><th>Fuente principal</th><th>Contraste</th></tr></thead>
+      <tbody>
+        <tr><td>Calendario y resultados</td><td>API pública de ESPN (mex.1)</td><td>Segunda consulta por equipo y verificación del número de partidos</td></tr>
+        <tr><td>Tabla general</td><td>Cálculo propio desde los resultados</td><td>Comparación con la tabla publicada por la fuente</td></tr>
+        <tr><td>Sedes</td><td>Registro del partido</td><td>Se marca en revisión si la sede no corresponde al club local</td></tr>
+        <tr><td>Operadores y licencias</td><td>Registro público de SEGOB</td><td>Consulta directa de la situación de cada marca</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="hoja margen-arriba">
+  <h2>Control de calidad: el caso de la tabla</h2>
+  <p class="chico">La tabla no se copia: se calcula. Cada partido completado suma puntos, goles a favor y en contra
+  a los dos equipos; el orden se resuelve por puntos, diferencia de goles y goles a favor. Después se compara el
+  resultado con la tabla que publica la fuente.</p>
+  <p class="chico">En la revisión de noviembre de 2026, la fuente devolvía 18 filas con dos problemas: una fila
+  duplicada con las estadísticas de otro club y un equipo de la liga sin datos propios. El cálculo propio, hecho
+  desde los 153 resultados, coincidió con la tabla publicada en las 17 posiciones comparables, sin diferencias de
+  puntos. Ese contraste es el que se exige antes de publicar.</p>
+</section>
+
+<section class="hoja margen-arriba">
+  <h2>Si dos fuentes no coinciden</h2>
+  <ol class="chico">
+    <li>El dato no se publica. Nunca se sobrescribe una fuente con la otra.</li>
+    <li>Entra a una cola de revisión con la diferencia documentada.</li>
+    <li>Se resuelve consultando una tercera fuente o el registro oficial.</li>
+    <li>Si no se resuelve, la página lo indica en lugar de mostrar un dato dudoso.</li>
+  </ol>
+</section>
+
+<section class="hoja margen-arriba">
+  <h2>Hora de actualización</h2>
+  <p class="chico">Cada página muestra la hora de actualización en tiempo del centro de México. Los datos se
+  generan al construir el sitio y se publican como archivos estáticos: no hay consultas en vivo mientras navegas,
+  por eso las páginas cargan rápido incluso en conexiones móviles lentas.</p>
+</section>
+
+<section class="hoja margen-arriba">
+  <h2>Correcciones</h2>
+  <p class="chico">Si encuentras un error, indícalo con la página y el dato. Los errores de datos se corrigen en la
+  siguiente actualización; los que afectan a un análisis se corrigen añadiendo una nota con la fecha, sin borrar el
+  texto anterior. Las previas no se reescriben después del partido: se conserva lo que se publicó y se añade el
+  resultado.</p>
+</section>
+
+<section class="hoja margen-arriba faq">
+  <h2>Preguntas frecuentes</h2>
+  <details>
+    <summary>¿Cada cuánto se actualizan los datos?</summary>
+    <p>Después de cada jornada y en cuanto se confirman los resultados. La portada y la tabla muestran la hora de
+    corte.</p>
+  </details>
+  <details>
+    <summary>¿Por qué algunas secciones dicen "pendiente"?</summary>
+    <p>Porque requieren una fuente que aún no está validada: bajas confirmadas, alineaciones, cuotas o xG. Dejar el
+    espacio vacío es más honesto que rellenarlo con estimaciones.</p>
+  </details>
+  <details>
+    <summary>¿Usan escudos o logotipos de los clubes?</summary>
+    <p>No. Identificamos a los equipos con su nombre, una abreviatura y un bloque de color.</p>
+  </details>
+</section>
+{% endblock %}

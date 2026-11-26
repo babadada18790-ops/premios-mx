@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+{% block cuerpo %}
+<section class="hero">
+  <h1>Liga MX: tabla general, resultados y calendario</h1>
+  <p>Datos del Apertura 2026 actualizados al {{ generado }} (hora del centro de México). Tabla general,
+  resultados de la fase regular y la Liguilla en curso.</p>
+</section>
+
+<div class="metricas">
+  <div class="metrica"><b>18</b><span>equipos en la tabla</span></div>
+  <div class="metrica"><b>17</b><span>jornadas de fase regular</span></div>
+  <div class="metrica"><b>8</b><span>clasificados a Liguilla</span></div>
+  <div class="metrica"><b>{{ liguilla|length }}</b><span>partidos de cuartos</span></div>
+</div>
+
+<section class="hoja" aria-labelledby="tabla-resumen">
+  <div class="partido-fila" style="margin-top:0">
+    <h2 id="tabla-resumen">Tabla general · zona de Liguilla</h2>
+    <a class="etiqueta" href="/tabla-general/">Ver tabla completa</a>
+  </div>
+  <div class="tabla-envoltura">
+    <table>
+      <caption>Ocho primeros de la tabla general del Apertura 2026</caption>
+      <thead>
+        <tr><th>#</th><th>Equipo</th><th class="num">JJ</th><th class="num">DG</th><th class="num">Pts</th><th>Últimos 5</th></tr>
+      </thead>
+      <tbody>
+        {% for f in tabla %}
+        <tr {% if loop.index == 8 %}class="fila-corte"{% endif %}>
+          <td><span class="pos">{{ f.pos }}</span></td>
+          <td>
+            <a class="equipo-celda" href="/equipo/{{ f.slug }}/">
+              <span class="bloque" style="background:{{ f.color }}"></span>{{ f.equipo }}
+            </a>
+          </td>
+          <td class="num">{{ f.jj }}</td>
+          <td class="num">{{ '%+d'|format(f.dg) }}</td>
+          <td class="num"><strong>{{ f.pts }}</strong></td>
+          <td>
+            <span class="forma">
+              {% for r in f.forma %}<span class="f-{{ r }}">{{ r }}</span>{% endfor %}
+            </span>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="chico texto-tenue">G = ganó, E = empate, P = perdió, del partido más antiguo al más reciente.
+  Corte marcado: octavo lugar, última plaza de Liguilla.</p>
+</section>
+
+<section class="margen-arriba" aria-labelledby="proximos">
+  <h2 id="proximos">Próximos partidos</h2>
+  <div class="rejilla rejilla-3">
+    {% for p in proximos %}
+    <a class="partido" href="/partido/{{ p.slug }}/">
+      <div class="partido-fecha">{{ p.fecha_local | fecha_larga }}</div>
+      <div class="partido-fila">
+        <span class="partido-equipo"><span class="bloque" style="background:{{ equipos[p.local].color }}"></span>{{ p.local }}</span>
+        <span class="etiqueta">vs</span>
+        <span class="partido-equipo">{{ p.visita }}<span class="bloque" style="background:{{ equipos[p.visita].color }}"></span></span>
+      </div>
+      <div class="partido-meta"><span>{{ p.sede }}</span><span>{{ p.jornada }}</span></div>
+    </a>
+    {% endfor %}
+  </div>
+  <p class="chico"><a href="/calendario/">Calendario completo</a> · <a href="/liguilla/">Llaves de la Liguilla</a></p>
+</section>
+
+<section class="margen-arriba hoja" aria-labelledby="llaves">
+  <h2 id="llaves">Liguilla: cuartos de final</h2>
+  <p class="chico texto-tenue">Serie a visita recíproca. En caso de empate global avanza el equipo mejor
+  clasificado en la tabla; no hay tiempo extra en esta ronda.</p>
+  <div class="rejilla rejilla-2">
+    {% for llave in liguilla_llaves %}
+    <div class="hoja hoja-compacta">
+      <p class="chico texto-tenue">Llave {{ loop.index }} · mejor clasificado: {{ llave.equipos[0] }}</p>
+      {% for x in llave.partidos %}
+      <div class="bola-fila" style="margin:4px 0">
+        <span class="partido-equipo"><span class="bloque" style="background:{{ equipos[x.local].color }}"></span>{{ x.local }}</span>
+        <span class="partido-marcador">{% if x.completado %}{{ x.goles_local }} - {{ x.goles_visita }}{% else %}—{% endif %}</span>
+        <span class="partido-equipo">{{ x.visita }}<span class="bloque" style="background:{{ equipos[x.visita].color }}"></span></span>
+        <span class="chico texto-tenue">{{ x.fecha_local | fecha_larga }}</span>
+      </div>
+      {% endfor %}
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="margen-arriba rejilla rejilla-3">
+  <div class="hoja hoja-compacta">
+    <h3><a href="/tabla-general/">Tabla general</a></h3>
+    <p class="chico texto-tenue">18 equipos, puntos, diferencia de goles y forma reciente. Actualizada tras cada jornada.</p>
+  </div>
+  <div class="hoja hoja-compacta">
+    <h3><a href="/calendario/">Calendario y horarios</a></h3>
+    <p class="chico texto-tenue">Próximos partidos con hora del centro de México y las seis zonas del módulo de horarios.</p>
+  </div>
+  <div class="hoja hoja-compacta">
+    <h3><a href="/guia/">Guías de mercados</a></h3>
+    <p class="chico texto-tenue">Hándicap asiático, 1X2, cuotas americanas y total de goles explicados con ejemplos.</p>
+  </div>
+</section>
+
+{% if nota_datos %}
+<section class="margen-arriba aviso aviso-datos">
+  <strong>Control de datos.</strong>
+  <ul class="chico" style="margin-bottom:0">
+    {% for nota in nota_datos %}<li>{{ nota }}</li>{% endfor %}
+    <li>La tabla se recalcula desde los resultados de cada partido y se contrasta con la tabla publicada por la
+    fuente: las 17 posiciones comparables coinciden sin diferencias de puntos.</li>
+  </ul>
+</section>
+{% endif %}
+
+<section class="margen-arriba hoja faq">
+  <h2>Preguntas frecuentes</h2>
+  <details>
+    <summary>¿Cuántos equipos clasifican a la Liguilla?</summary>
+    <p>Ocho. Los ocho primeros de la tabla general del torneo pasan a cuartos de final; en el Apertura 2026
+    clasificaron directamente, sin ronda de repechaje.</p>
+  </details>
+  <details>
+    <summary>¿Cómo se define una serie empatada?</summary>
+    <p>Si el marcador global queda igualado, avanza el equipo mejor clasificado en la tabla general. No hay
+    tiempo extra ni penales en cuartos ni en semifinales.</p>
+  </details>
+  <details>
+    <summary>¿Con qué frecuencia se actualiza la tabla?</summary>
+    <p>Después de cada partido, cuando el resultado queda confirmado en las fuentes. La hora de actualización
+    aparece al inicio de la página.</p>
+  </details>
+  <details>
+    <summary>¿Publican porcentajes de acierto?</summary>
+    <p>No. No tenemos un modelo validado y no vamos a inventar cifras. En <a href="/modelo/">nuestro modelo</a>
+    explicamos qué publicamos y por qué.</p>
+  </details>
+</section>
+{% endblock %}

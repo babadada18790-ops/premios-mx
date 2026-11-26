@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block cuerpo %}
+<nav class="migas" aria-label="Ruta"><a href="/">Inicio</a> › <span>Cómo cobrar un premio</span></nav>
+
+<section class="hero">
+  <h1>Cómo cobrar un premio de lotería en México</h1>
+  <p>Plazo, documentos y puntos de pago según el monto. Esta guía explica el trámite para cobrar un premio de
+  los sorteos electrónicos y de los sorteos tradicionales. No explica cómo jugar ni dónde comprar boletos.</p>
+</section>
+
+<div class="metricas">
+  <div class="metrica"><b>60</b><span>días naturales de plazo</span></div>
+  <div class="metrica"><b>$9,999.99</b><span>tope en punto de venta</span></div>
+  <div class="metrica"><b>3</b><span>bancos autorizados para montos altos</span></div>
+  <div class="metrica"><b>Original</b><span>el boleto no se puede enmendar</span></div>
+</div>
+
+<section class="hoja">
+  <h2>1. Revisa y firma tu boleto</h2>
+  <ul class="chico">
+    <li>Firma el boleto por el reverso en cuanto confirmes que tiene premio: el boleto al portador es el que cobra.</li>
+    <li>No lo enmiendes, no lo plastifiques y no lo dobles sobre la zona de los números: un boleto alterado o
+    ilegible puede rechazarse.</li>
+    <li>Toma una fotografía completa del boleto y guárdala como respaldo.</li>
+  </ul>
+</section>
+
+<section class="hoja margen-arriba">
+  <h2>2. Plazo: 60 días naturales</h2>
+  <p class="chico">El plazo empieza a correr el día siguiente al sorteo y son 60 días naturales. Pasado ese plazo
+  el premio prescribe y ya no se puede cobrar. Si el último día cae en día inhábil, conviene acudir antes.</p>
+</section>
+
+<section class="hoja margen-arriba">
+  <h2>3. Dónde cobrar según el monto</h2>
+  <div class="tabla-envoltura">
+    <table>
+      <caption>Puntos de pago para premios de sorteos electrónicos y tradicionales</caption>
+      <thead><tr><th>Monto del premio</th><th>Dónde se cobra</th><th>Qué llevar</th></tr></thead>
+      <tbody>
+        <tr><td>Hasta $9,999.99 MXN</td><td>Puntos de venta autorizados</td><td>Boleto original firmado</td></tr>
+        <tr><td>Más de $9,999.99 MXN</td><td>Bancos autorizados (BBVA, Santander, Scotiabank) u oficinas del organismo</td><td>Boleto original, identificación oficial vigente y comprobante de domicilio</td></tr>
+        <tr><td>Premios mayores</td><td>Oficinas centrales del organismo</td><td>Boleto original, identificación oficial vigente, RFC y datos bancarios</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="chico texto-tenue">Los montos y bancos pueden cambiar; confirma en el punto de venta o en el sitio
+  oficial antes de acudir. La referencia oficial está en
+  <a href="https://www.loterianacional.gob.mx/PagoPremios/Cobro_Premios" rel="nofollow noopener" target="_blank">la página de pago de premios del organismo</a>.</p>
+</section>
+
+<section class="hoja margen-arriba">
+  <h2>4. Impuestos</h2>
+  <p class="chico">Los premios de lotería en México están sujetos a retención conforme a la legislación fiscal
+  vigente. La retención se aplica al momento del pago y el comprobante correspondiente se entrega junto con el
+  pago. Para casos concretos, consulta a un contador: esta página no sustituye asesoría fiscal.</p>
+</section>
+
+<section class="hoja margen-arriba">
+  <h2>5. Qué hacer si perdiste el boleto</h2>
+  <p class="chico">El boleto es al portador: sin el original no se puede cobrar. Por eso lo primero es firmarlo
+  por el reverso y guardarlo en un lugar seguro. Si lo compraste en un punto de venta, ese comercio no conserva
+  una copia a tu nombre.</p>
+</section>
+
+{% if juego_fijo is defined %}
+<section class="hoja margen-arriba">
+  <h2>Particularidades de {{ datos[juego_fijo].info.nombre }}</h2>
+  <ul class="chico">
+    <li>Sorteo: {{ datos[juego_fijo].info.dias }}, {{ datos[juego_fijo].info.hora }}.</li>
+    <li>Se gana desde las categorías menores; revisa la tabla de premios del juego.</li>
+    <li>Comprueba tu boleto en el <a href="/comprobar/{{ datos[juego_fijo].info.slug }}/">comprobador</a>.</li>
+  </ul>
+</section>
+{% endif %}
+
+{% if faqs %}
+<section class="margen-arriba hoja faq">
+  <h2>Preguntas frecuentes</h2>
+  {% for f in faqs %}
+  <details>
+    <summary>{{ f.p }}</summary>
+    <p>{{ f.r }}</p>
+  </details>
+  {% endfor %}
+</section>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block cuerpo %}
+<nav class="migas" aria-label="Ruta"><a href="/">Inicio</a> › <span>Política editorial</span></nav>
+
+<section class="hero">
+  <h1>Política editorial y de afiliación</h1>
+  <p>Qué publicamos, qué no vendemos y cómo se identifica el contenido comercial. Esta página forma parte del
+  contrato con el lector.</p>
+</section>
+
+<section class="hoja">
+  <h2>Qué vendemos y qué no</h2>
+  <div class="rejilla rejilla-2">
+    <div>
+      <h3>Sí</h3>
+      <ul class="chico">
+        <li>Espacio publicitario identificado como tal.</li>
+        <li>Enlaces de afiliación a operadores con licencia, marcados como "Patrocinado".</li>
+        <li>Contenido informativo y análisis de datos de la Liga MX.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>No</h3>
+      <ul class="chico">
+        <li>Apuestas propias: este sitio no opera ni procesa pagos.</li>
+        <li>Venta de "picks" o pronósticos garantizados.</li>
+        <li>Presencia de operadores sin licencia en México.</li>
+        <li>Enlaces a plataformas de lotería extranjeras no autorizadas.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="hoja margen-arriba">
+  <h2>Operadores que pueden aparecer</h2>
+  <p class="chico">Solo operadores con licencia o permiso verificable en México:</p>
+  <ul class="chico">
+    {% for op in operadores %}
+    <li><strong>{{ op.nombre }}</strong> — {{ op.estado }}{% if op.licencia %} · {{ op.licencia }}{% endif %}</li>
+    {% endfor %}
+  </ul>
+  <p class="chico texto-tenue">Las marcas sin permiso de SEGOB no se mencionan en ninguna página del sitio, ni
+  siquiera en tablas comparativas o de cuotas.</p>
+</section>
+
+<section class="hoja margen-arriba">
+  <h2>Cómo se marca el contenido comercial</h2>
+  <ul class="chico">
+    <li>Todo enlace de afiliación lleva la etiqueta <strong>Patrocinado</strong> en la misma línea del enlace.</li>
+    <li>El orden de una lista comercial no se puede comprar: si un operador paga más, no sube de posición.</li>
+    <li>Las ventajas e inconvenientes se publican completos, incluidas las desventajas del operador que paga.</li>
+    <li>La ausencia de acuerdo comercial se dice explícitamente: hoy no hay ninguno activo.</li>
+  </ul>
+</section>
+
+<section class="hoja margen-arriba">
+  <h2>Independencia</h2>
+  <p class="chico">Este sitio no tiene relación con la Liga MX, con sus clubes ni con la liga femenil. Los datos
+  se obtienen de fuentes públicas y se verifican; los errores se corrigen con registro, según
+  <a href="/como-trabajamos/">Cómo trabajamos</a>.</p>
+</section>
+
+<section class="hoja margen-arriba">
+  <h2>Juego responsable</h2>
+  <p class="chico">El contenido está dirigido a mayores de 18 años. Apostar con dinero que se necesita para otros
+  fines es un problema, no una estrategia. Si el juego deja de ser un entretenimiento, conviene buscar ayuda
+  profesional. Este sitio no ofrece atención psicológica ni sustituye a un especialista.</p>
+</section>
+
+<section class="hoja margen-arriba faq">
+  <h2>Preguntas frecuentes</h2>
+  <details>
+    <summary>¿Puedo pagar para que mi casa aparezca primero?</summary>
+    <p>No. La posición en las fichas no se vende; solo se documenta la situación regulatoria y las características
+    del operador.</p>
+  </details>
+  <details>
+    <summary>¿Eliminan comentarios o críticas?</summary>
+    <p>No publicamos comentarios de usuarios. En las fichas de operadores incluimos los inconvenientes, incluso los
+    incómodos para el operador.</p>
+  </details>
+  <details>
+    <summary>¿Cómo reporto un error o un enlace roto?</summary>
+    <p>Indicando la página y el dato en la sección de <a href="/como-trabajamos/">correcciones</a>.</p>
+  </details>
+</section>
+{% endblock %}

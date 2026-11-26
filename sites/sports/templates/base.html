@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ titulo }}</title>
+<meta name="description" content="{{ descripcion }}">
+<link rel="canonical" href="{{ canonical }}">
+{% if noindex %}<meta name="robots" content="noindex, nofollow">{% else %}<meta name="robots" content="index, follow, max-image-preview:large">{% endif %}
+<meta name="theme-color" content="#0b1220">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="{{ site }}">
+<meta property="og:locale" content="es_MX">
+<meta property="og:title" content="{{ titulo }}">
+<meta property="og:description" content="{{ descripcion }}">
+<meta property="og:url" content="{{ canonical }}">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/base.css">
+</head>
+<body>
+<a class="skip" href="#contenido">Saltar al contenido</a>
+
+<header class="cabecera">
+  <div class="envoltura cabecera-fila">
+    <a class="marca" href="/">
+      <span class="marca-icono" aria-hidden="true">M</span>
+      <span class="marca-texto">{{ site }}<small>Liga MX · datos y previas</small></span>
+    </a>
+    <nav class="nav" aria-label="Principal">
+      <a href="/tabla-general/">Tabla</a>
+      <a href="/calendario/">Calendario</a>
+      <a href="/liguilla/">Liguilla</a>
+      <a href="/jornada/17/">Jornadas</a>
+      <a href="/casas-de-apuestas/">Casas</a>
+      <a href="/guia/">Guías</a>
+    </nav>
+  </div>
+</header>
+
+<div class="cinta" role="note">
+  <div class="envoltura">
+    <span class="sello-18">+18</span>
+    <span>Contenido informativo y de análisis. Si decides apostar, hazlo solo en operadores con licencia y con
+    dinero que puedas perder. El juego puede generar dependencia.</span>
+  </div>
+</div>
+
+<main id="contenido" class="envoltura">
+{% block cuerpo %}{% endblock %}
+</main>
+
+<footer class="pie">
+  <div class="envoltura">
+    <div class="pie-grid">
+      <div>
+        <p class="pie-marca">{{ site }}</p>
+        <p class="pie-texto">{{ tagline }}. Sitio independiente sin relación con la Liga MX ni con sus clubes.
+        No usamos escudos ni logotipos oficiales.</p>
+      </div>
+      <div>
+        <p class="pie-titulo">Datos</p>
+        <ul>
+          <li><a href="/tabla-general/">Tabla general</a></li>
+          <li><a href="/calendario/">Calendario</a></li>
+          <li><a href="/liguilla/">Liguilla</a></li>
+          <li><a href="/jornada/17/">Jornada 17</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="pie-titulo">Análisis</p>
+        <ul>
+          <li><a href="/guia/">Guías de mercados</a></li>
+          <li><a href="/casas-de-apuestas/">Casas de apuestas</a></li>
+          <li><a href="/modelo/">Nuestro modelo</a></li>
+          <li><a href="/como-trabajamos/">Cómo trabajamos</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="pie-titulo">Transparencia</p>
+        <ul>
+          <li><a href="/politica-editorial/">Política editorial y de afiliación</a></li>
+          <li>Marcamos como "Patrocinado" todo enlace comercial.</li>
+          <li>Solo aparecen operadores con licencia en México.</li>
+          <li>Mayores de 18 años.</li>
+        </ul>
+      </div>
+    </div>
+    <p class="pie-legal">© {{ anio }} {{ site }} · Datos actualizados al {{ generado }} (hora del centro de
+    México). Los datos de partidos provienen de fuentes públicas y se verifican contra un segundo origen; cuando
+    las fuentes no coinciden, no publicamos el dato.</p>
+  </div>
+</footer>
+</body>
+</html>

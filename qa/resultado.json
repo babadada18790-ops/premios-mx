@@ -1,0 +1,82 @@
+{
+  "contador_cambia": true,
+  "contador_texto": "05 h 46 min 49 s",
+  "contador_nota": "Tris Mediodía · miércoles 25 de noviembre a las 13:00 h (CDMX)",
+  "animacion_bolas": {
+    "name": "caer-bola",
+    "dur": "0.52s",
+    "delay": "0s"
+  },
+  "calendario_dias": 24,
+  "imagenes": [
+    {
+      "src": "hero-home.webp",
+      "w": 1600,
+      "h": 900
+    }
+  ],
+  "img_roto": 0,
+  "sorteo_enlaces_internos": 28,
+  "sello": "Fuente: contraste — pendiente de verificación oficial",
+  "whatsapp_url": "https://wa.me/?text=Melate%204295%3A%207%2C%2038%2C%2051%2C%2052%2C%2055%2C%2056%20%2B%20adicional%2016%20%E2%80%94%20Resultados%20en%20Sorteos%20MX%20https%3A//LOTERIA-SITE-TBD/melate/4295/",
+  "whatsapp_popup": {
+    "target": "_blank",
+    "rel": "noopener"
+  },
+  "copiar_aviso": "Enlace copiado",
+  "copiar_portapapeles": "https://LOTERIA-SITE-TBD/melate/4295/",
+  "graficos": [
+    {
+      "ancho": 984,
+      "alto": 240,
+      "pixeles_pintados": 94669
+    },
+    {
+      "ancho": 453,
+      "alto": 220,
+      "pixeles_pintados": 33051
+    },
+    {
+      "ancho": 453,
+      "alto": 220,
+      "pixeles_pintados": 33523
+    },
+    {
+      "ancho": 984,
+      "alto": 220,
+      "pixeles_pintados": 79766
+    },
+    {
+      "ancho": 984,
+      "alto": 230,
+      "pixeles_pintados": 123584
+    }
+  ],
+  "generador": {
+    "muestras": 20,
+    "fuera_de_rango": 0,
+    "con_repetidos": 0,
+    "ultima": [
+      36,
+      55,
+      35,
+      52,
+      28,
+      47
+    ]
+  },
+  "comprobar_texto": "Mejor resultado en los últimos 30 sorteos: 6 acierto(s)Sorteo 4295 del 2026-11-22 · combinación 7 · 38 · 51 · 52 · 55 · 56 · adicional 16Esta combinación exacta aparece en el sorteo 4295 (2026-11-22).Sorteo 4295 · 2026-11-22 · 6 acierto(s)Sorteo 4292 · 2026-11-15 · 2 acierto(s)Sorteo 4291 · 2026-11-13 · 1 acierto(s)Sor",
+  "persistencia": [
+    "7",
+    "38",
+    "51",
+    "52",
+    "55",
+    "56"
+  ],
+  "desbordamiento_movil": {
+    "scrollWidth": 390,
+    "clientWidth": 390
+  },
+  "errores_consola": []
+}

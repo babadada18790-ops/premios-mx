@@ -1,0 +1,350 @@
+/* Premios MX — hoja de estilo única, sin dependencias externas.
+   Objetivo: primer pintado rápido en móvil de gama baja, texto legible (17px),
+   áreas táctiles de 44px y gráficos dibujados a mano sobre canvas. */
+
+:root{
+  /* Color por sorteo: el valor por defecto es el de Melate y cada página de
+     juego lo sobreescribe con .juego-<slug> (ver base.html). */
+  --acento:#0a7d4f;
+  --acento-medio:#12945e;
+  --acento-oscuro:#075c3a;
+  --acento-claro:#e6f3ec;
+  --tinta:#0f2419;
+  --tinta-suave:#3c5a49;
+  --papel:#f7f8f5;
+  --blanco:#ffffff;
+  --verde:#0a7d4f;
+  --verde-oscuro:#075c3a;
+  --verde-claro:#e6f3ec;
+  --oro:#b8860b;
+  --oro-claro:#fdf6e3;
+  --linea:#dfe6e0;
+  --sombra:0 1px 2px rgba(15,36,25,.06),0 8px 24px rgba(15,36,25,.05);
+  --radio:14px;
+  --toque:44px;
+}
+
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:var(--papel);color:var(--tinta);
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  font-size:17px;line-height:1.6;
+}
+a{color:var(--verde-oscuro);text-decoration:none}
+a:hover{text-decoration:underline}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,
+summary:focus-visible{outline:3px solid #0a7d4f;outline-offset:2px;border-radius:6px}
+img{max-width:100%;height:auto;display:block}
+h1,h2,h3{line-height:1.25;margin:0 0 .4em;letter-spacing:-.01em}
+h1{font-size:clamp(1.65rem,4.4vw,2.15rem)}
+h2{font-size:clamp(1.2rem,2.6vw,1.42rem)}
+h3{font-size:1.06rem}
+p{margin:0 0 1em}
+ul,ol{margin:0 0 1em;padding-left:1.2em}
+.envoltura{width:100%;max-width:1080px;margin:0 auto;padding:0 16px}
+.skip{position:absolute;left:-9999px}
+.skip:focus{left:8px;top:8px;background:#fff;padding:12px;z-index:99}
+
+/* Cabecera */
+.cabecera{background:var(--blanco);border-bottom:1px solid var(--linea);position:sticky;top:0;z-index:20}
+.cabecera-fila{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding-top:6px;padding-bottom:6px}
+.marca{display:flex;align-items:center;gap:10px;font-weight:800;color:var(--tinta);min-height:var(--toque)}
+.marca:hover{text-decoration:none}
+.marca-icono{
+  width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,var(--verde),var(--verde-oscuro));
+  color:#fff;display:grid;place-items:center;font-size:.78rem;letter-spacing:.03em
+}
+.marca-texto{display:flex;flex-direction:column;line-height:1.1;font-size:1.05rem}
+.marca-texto small{font-weight:500;font-size:.7rem;color:var(--tinta-suave);letter-spacing:.02em}
+.nav,.nav-secundaria{display:flex;gap:2px;flex-wrap:wrap;align-items:center}
+.nav{font-size:.95rem;font-weight:650}
+.nav-secundaria{margin-left:auto;font-size:.85rem;color:var(--tinta-suave)}
+.nav a,.nav-secundaria a{display:inline-flex;align-items:center;min-height:var(--toque);padding:0 9px;border-radius:8px}
+.nav a:hover,.nav-secundaria a:hover{background:var(--verde-claro);text-decoration:none}
+
+/* Migas */
+.migas{font-size:.82rem;color:var(--tinta-suave);margin:16px 0 8px;display:flex;gap:6px;flex-wrap:wrap}
+.migas a{color:var(--tinta-suave);display:inline-flex;align-items:center;min-height:auto;padding:2px 0;text-decoration:underline;text-decoration-color:var(--linea)}
+
+/* Imagen de portada */
+.portada{margin:14px 0 0;position:relative;overflow:hidden;border-radius:var(--radio);
+  background:#0f2419;box-shadow:var(--sombra)}
+.portada img{width:100%;aspect-ratio:16/6;object-fit:cover;object-position:center}
+.portada--alta img{aspect-ratio:16/9}
+
+/* Contador */
+.contador{margin:16px 0 22px}
+.contador-caja{
+  background:linear-gradient(135deg,#0f2419,#0a3d2a 60%,#075c3a);
+  color:#eaf5ef;border-radius:var(--radio);padding:16px 18px;box-shadow:var(--sombra);
+}
+.contador-titulo{margin:0 0 4px;font-size:.85rem;text-transform:uppercase;letter-spacing:.06em;
+  color:#9fc9b6;display:flex;align-items:center;gap:8px}
+.contador-punto{width:9px;height:9px;border-radius:50%;background:#43d98d;box-shadow:0 0 0 4px rgba(67,217,141,.18)}
+.contador-reloj{margin:0;font-size:clamp(1.5rem,5vw,2.1rem);font-weight:800;letter-spacing:.02em;
+  font-variant-numeric:tabular-nums;color:#fff;line-height:1.2}
+.contador-reloj.fin{color:#ffd479}
+.contador-nota{margin:4px 0 0;font-size:.86rem;color:#b7d6c6}
+.contador-nota a{color:#fff;text-decoration:underline}
+
+/* Bloques */
+.hero{margin:14px 0 20px}
+.hero p{color:var(--tinta-suave);max-width:64ch}
+.hoja{background:var(--blanco);border:1px solid var(--linea);border-radius:var(--radio);padding:18px;box-shadow:var(--sombra);margin-bottom:18px}
+.hoja-compacta{padding:15px}
+.rejilla{display:grid;gap:14px}
+@media(min-width:720px){.rejilla-2{grid-template-columns:1fr 1fr}.rejilla-3{grid-template-columns:repeat(3,1fr)}}
+@media(min-width:720px){.rejilla-4{grid-template-columns:1fr 1fr}}
+@media(min-width:960px){.rejilla-4{grid-template-columns:repeat(4,1fr)}}
+
+/* Tarjeta de sorteo */
+.tarjeta{display:block;background:var(--blanco);border:1px solid var(--linea);border-radius:var(--radio);
+  padding:15px;box-shadow:var(--sombra);color:var(--tinta)}
+.tarjeta:hover{border-color:var(--acento);text-decoration:none}
+.tarjeta-cabecera{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:6px}
+.tarjeta-nombre{font-weight:750;font-size:1.04rem}
+.tarjeta-meta{font-size:.82rem;color:var(--tinta-suave)}
+.tarjeta-pie{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;font-size:.85rem;color:var(--tinta-suave)}
+.tarjeta-pie a{display:inline-flex;align-items:center;min-height:var(--toque)}
+
+/* Color de marca por sorteo */
+.juego-melate{--acento:#0a7d4f;--acento-medio:#12945e;--acento-oscuro:#075c3a;--acento-claro:#e6f3ec}
+.juego-revancha{--acento:#1b4fa8;--acento-medio:#2f6ad0;--acento-oscuro:#123a7d;--acento-claro:#e8eef9}
+.juego-revanchita{--acento:#a3136b;--acento-medio:#c92b85;--acento-oscuro:#7a0e50;--acento-claro:#fbe8f2}
+.juego-melate-retro{--acento:#9a5b06;--acento-medio:#c07c14;--acento-oscuro:#734304;--acento-claro:#fdf2e0}
+.juego-chispazo{--acento:#5b21b6;--acento-medio:#7c3aed;--acento-oscuro:#431a87;--acento-claro:#f0e9fd}
+.juego-tris{--acento:#b8450a;--acento-medio:#dc5f14;--acento-oscuro:#8a3307;--acento-claro:#fdeee5}
+.juego-gana-gato{--acento:#2f3b46;--acento-medio:#4a5a68;--acento-oscuro:#1e272f;--acento-claro:#eef1f3}
+
+/* Bolas */
+.bolas{display:flex;gap:9px;flex-wrap:wrap;margin:12px 0}
+.bola{
+  width:50px;height:50px;border-radius:50%;display:grid;place-items:center;
+  background:radial-gradient(circle at 32% 28%,var(--acento-medio),var(--acento) 55%,var(--acento-oscuro));
+  color:#fff;font-weight:800;font-size:1.22rem;font-variant-numeric:tabular-nums;
+  box-shadow:inset 0 -2px 6px rgba(0,0,0,.18),0 2px 6px rgba(15,36,25,.15);
+}
+.bola-adicional{
+  background:radial-gradient(circle at 32% 28%,#e8c86a,#c9971b 55%,#9a7008);
+}
+.bola-grande{width:62px;height:62px;font-size:1.55rem}
+.bola-chica{width:38px;height:38px;font-size:1.02rem;box-shadow:inset 0 -1px 4px rgba(0,0,0,.14)}
+.bola-gris{background:var(--acento-claro);color:var(--acento-oscuro);box-shadow:none;font-weight:750}
+.bola-fila{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:8px 0}
+.bola-etiqueta{font-size:.85rem;font-weight:650;color:var(--tinta-suave);min-width:132px}
+
+/* Tablero 3x3 de Gana Gato: 8 números + comodín central (P1-9) */
+.tablero-gato{display:grid;grid-template-columns:repeat(3,62px);gap:9px;margin:12px 0}
+.tablero-gato .bola-comodin{background:var(--acento-claro);color:var(--acento-oscuro);
+  box-shadow:none;font-size:.72rem;font-weight:750;line-height:1.05;text-align:center}
+
+/* Animación de las bolas: una sola vez, se apaga con reduced motion */
+@keyframes caer-bola{
+  from{opacity:0;transform:translateY(-22px) scale(.72)}
+  60%{opacity:1;transform:translateY(3px) scale(1.04)}
+  to{opacity:1;transform:translateY(0) scale(1)}
+}
+.bolas-anim .bola{animation:caer-bola .52s cubic-bezier(.2,.75,.3,1.15) backwards;
+  animation-delay:calc(var(--i,0) * .15s)}
+.bolas-anim .bola-adicional{animation-name:caer-bola-oro}
+@keyframes caer-bola-oro{
+  from{opacity:0;transform:translateY(-26px) scale(.7)}
+  60%{opacity:1;transform:translateY(3px) scale(1.06)}
+  to{opacity:1;transform:translateY(0) scale(1);box-shadow:0 0 0 3px rgba(232,200,106,.35),0 0 22px rgba(232,200,106,.45)}
+}
+@media(prefers-reduced-motion:reduce){
+  .bolas-anim .bola{animation:none}
+  *{scroll-behavior:auto}
+}
+
+/* Tablas */
+.tabla-envoltura{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:12px 0}
+table{width:100%;border-collapse:collapse;font-size:.94rem}
+caption{text-align:left;font-size:.84rem;color:var(--tinta-suave);padding-bottom:8px}
+th,td{padding:10px;text-align:left;border-bottom:1px solid var(--linea);white-space:nowrap}
+th{background:var(--acento-claro);font-size:.78rem;text-transform:uppercase;letter-spacing:.04em;color:var(--acento-oscuro)}
+tbody tr:hover{background:#fbfdfc}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+
+/* Avisos y etiquetas */
+.aviso{border-left:4px solid var(--oro);background:var(--oro-claro);padding:13px 15px;border-radius:8px;font-size:.95rem}
+.aviso-verde{border-left-color:var(--verde);background:var(--verde-claro)}
+.etiqueta{display:inline-block;font-size:.74rem;font-weight:700;padding:4px 9px;border-radius:999px;
+  background:var(--acento-claro);color:var(--acento-oscuro);letter-spacing:.02em}
+.etiqueta-oro{background:var(--oro-claro);color:#7a5b06}
+.sello{display:inline-flex;align-items:center;gap:6px;font-size:.86rem;font-weight:700;
+  padding:8px 12px;border-radius:999px;background:var(--verde-claro);color:var(--verde-oscuro);
+  border:1px solid #c6e3d4}
+.sello svg{width:16px;height:16px}
+.sello-pendiente{background:#f2f4f1;color:var(--tinta-suave);border-color:var(--linea);font-weight:600}
+.sello-18{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:50%;
+  border:1.5px solid var(--tinta-suave);font-size:.72rem;font-weight:800;color:var(--tinta-suave)}
+
+/* Botones */
+.boton{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--acento);
+  color:#fff;font-weight:700;padding:0 20px;border-radius:10px;border:0;cursor:pointer;
+  font-size:.97rem;min-height:var(--toque)}
+.boton:hover{background:var(--acento-oscuro);text-decoration:none}
+.boton-secundario{background:transparent;color:var(--acento-oscuro);border:1.5px solid var(--acento)}
+.boton-secundario:hover{background:var(--acento-claro)}
+.boton-fila{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
+
+/* Compartir */
+.compartir{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:14px 0 4px}
+.boton-wa{background:#25d366;color:#08321c}
+.boton-wa:hover{background:#1fbe5b}
+.boton-copiar{background:#fff;color:var(--acento-oscuro);border:1.5px solid var(--linea);font-weight:650}
+.boton-copiar:hover{background:var(--acento-claro)}
+.compartir-aviso{font-size:.85rem;color:var(--verde-oscuro);font-weight:650}
+
+/* Métricas */
+.metricas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}
+@media(min-width:640px){.metricas{grid-template-columns:repeat(4,1fr)}}
+.metrica{background:var(--blanco);border:1px solid var(--linea);border-radius:12px;padding:13px;min-width:0}
+.metrica b{display:block;font-size:clamp(1.02rem,4.4vw,1.45rem);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.metrica span{font-size:.82rem;color:var(--tinta-suave)}
+
+/* FAQ */
+.faq details{border-bottom:1px solid var(--linea);padding:4px 0}
+.faq summary{cursor:pointer;font-weight:650;list-style:none;display:flex;align-items:center;
+  min-height:var(--toque);padding:8px 0;font-size:1.02rem}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::before{content:"+ ";color:var(--verde);font-weight:800;margin-right:6px;font-size:1.2rem}
+.faq details[open] summary::before{content:"– "}
+.faq p{margin:0 0 10px;color:var(--tinta-suave);padding-left:20px}
+
+/* Comprobador */
+.comprobar-campos{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin:14px 0}
+.comprobar-campos label{display:flex;flex-direction:column;font-size:.82rem;font-weight:650;color:var(--tinta-suave);gap:5px}
+.comprobar-campos input,.comprobar-campos select{
+  font-size:1.05rem;padding:10px;border:1.5px solid var(--linea);border-radius:10px;min-width:96px;
+  min-height:var(--toque);background:#fff;color:var(--tinta)
+}
+#resultado{margin-top:14px}
+.resultado-caja{border-radius:12px;padding:15px;font-size:.98rem;border:1px solid var(--linea);background:var(--blanco)}
+.resultado-ok{border-color:var(--verde);background:var(--verde-claro)}
+.resultado-lista{list-style:none;padding:0;margin:10px 0 0;font-size:.92rem}
+.resultado-lista li{padding:7px 0;border-top:1px solid rgba(15,36,25,.08)}
+
+/* Gráficos */
+.grafico{margin:16px 0 8px;border:1px solid var(--linea);border-radius:12px;padding:12px;background:#fff}
+.grafico canvas{width:100%;height:auto;display:block}
+.grafico figcaption{font-size:.84rem;color:var(--tinta-suave);margin-top:8px;line-height:1.5}
+
+/* Calendario */
+.calendario{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0}
+.calendario-mes{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;max-width:420px;margin:10px 0}
+.calendario-mes span{display:block;text-align:center;font-size:.78rem;color:var(--tinta-suave);font-weight:700}
+.calendario-mes a,.calendario-mes i{
+  display:grid;place-items:center;aspect-ratio:1;min-height:38px;border-radius:8px;font-size:.92rem;
+  font-style:normal;font-weight:650
+}
+.calendario-mes a{background:var(--verde-claro);color:var(--verde-oscuro)}
+.calendario-mes a:hover{background:var(--verde);color:#fff;text-decoration:none}
+.calendario-mes i{color:#5f7166}
+.calendario-mes .hoy{outline:2px solid var(--oro);outline-offset:1px}
+.calendario-mes .sombra{visibility:hidden}
+
+/* Generador */
+.generador-salida{display:flex;gap:9px;flex-wrap:wrap;margin:14px 0;min-height:62px;align-items:center}
+.generador-opciones{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin:12px 0}
+.generador-opciones label{display:inline-flex;align-items:center;gap:8px;font-size:.94rem;font-weight:650;
+  min-height:var(--toque)}
+.generador-opciones input[type=checkbox]{width:22px;height:22px;accent-color:var(--verde)}
+.generador-bloqueados{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.chip-bloqueado{display:inline-flex;align-items:center;gap:6px;background:#f2f4f1;border:1px solid var(--linea);
+  border-radius:999px;padding:6px 10px;font-size:.86rem;font-weight:650;min-height:36px}
+
+/* Pie */
+.pie{background:var(--tinta);color:#cfe0d6;margin-top:40px;padding:30px 0 20px;font-size:.9rem}
+.pie a{color:#e8f2ec;display:inline-flex;align-items:center;min-height:38px}
+.pie-grid{display:grid;gap:20px}
+@media(min-width:760px){.pie-grid{grid-template-columns:1.7fr 1fr 1fr 1.2fr}}
+.pie-marca{font-weight:800;font-size:1.05rem;color:#fff;margin-bottom:6px}
+.pie-titulo{font-weight:700;color:#fff;margin-bottom:6px;font-size:.9rem}
+.pie ul{list-style:none;padding:0;margin:0}
+.pie li{margin-bottom:2px}
+.pie-texto,.pie-legal{color:#a9c3b7;font-size:.84rem}
+.pie-legal{margin-top:18px;border-top:1px solid #24483a;padding-top:12px}
+
+.num-combo{font-variant-numeric:tabular-nums;font-weight:650;letter-spacing:.03em;white-space:nowrap}
+.num-combo em{font-style:normal;color:#7a5b06;font-weight:700}
+
+/* Utilidades */
+.solo-lectores{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.margen-arriba{margin-top:20px}
+.texto-tenue{color:var(--tinta-suave)}
+.chico{font-size:.88rem}
+.centrado{text-align:center}
+.lista-check{list-style:none;padding:0}
+.lista-check li{padding-left:26px;position:relative;margin-bottom:8px}
+.lista-check li::before{content:"✓";position:absolute;left:0;color:var(--verde);font-weight:800}
+
+/* Imagen pequeña de la ficha de sorteo */
+.portada--compacta{margin:0 0 14px;border-radius:var(--radio);overflow:hidden;background:var(--acento-oscuro)}
+.portada--compacta img{display:block;width:100%;height:132px;object-fit:cover;object-position:center}
+@media(min-width:700px){.portada--compacta img{height:168px}}
+
+/* Agenda del día (portada) */
+.agenda{width:100%;border-collapse:collapse;font-size:.92rem}
+.agenda caption{text-align:left;font-size:.84rem;color:var(--tinta-suave);padding-bottom:8px}
+.agenda th,.agenda td{padding:9px 10px;border-bottom:1px solid var(--linea);white-space:nowrap}
+.agenda th{background:var(--verde-claro);color:var(--verde-oscuro);font-size:.76rem;text-transform:uppercase;letter-spacing:.04em}
+.agenda tr:hover{background:#fbfdfc}
+.agenda .pastilla{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px;background:var(--verde)}
+.agenda .estado{font-weight:700;font-size:.82rem;padding:3px 9px;border-radius:999px;display:inline-block}
+.agenda .estado-abierto{background:#e8f6ee;color:#075c3a}
+.agenda .estado-pendiente{background:var(--oro-claro);color:#7a5b06}
+.agenda .estado-cerrado{background:#eef1f3;color:#4b5a66}
+.agenda-tabla{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.agenda-funcion{display:none}
+@media(max-width:640px){
+  .agenda .col-funcion{display:none}
+  .agenda-funcion{display:block;font-size:.76rem;color:var(--tinta-suave);white-space:normal;line-height:1.25}
+  .agenda th,.agenda td{padding:8px 7px;font-size:.88rem}
+  .agenda th{font-size:.7rem}
+  .agenda .estado{font-size:.74rem;padding:2px 7px}
+}
+
+/* Buscador de número de sorteo */
+.buscador{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin:14px 0}
+.buscador label{display:block;font-size:.82rem;font-weight:700;color:var(--tinta-suave);margin-bottom:5px}
+.buscador select,.buscador input{
+  min-height:var(--toque);padding:10px 12px;border:1.5px solid var(--linea);border-radius:10px;
+  background:var(--blanco);font-size:1rem;color:var(--tinta);font-variant-numeric:tabular-nums}
+.buscador input{width:150px}
+.buscador button{min-height:var(--toque)}
+.buscador-aviso{font-size:.88rem;margin-top:8px;min-height:1.2em}
+.buscador-aviso.error{color:#a3136b;font-weight:650}
+.buscador-aviso.ok{color:var(--acento-oscuro);font-weight:650}
+
+/* Bloque de un sorteo dentro de la página "ayer" */
+.bloque-sorteo{padding:12px 0;border-bottom:1px dashed var(--linea)}
+.bloque-sorteo:last-child{border-bottom:none}
+.bloque-titulo{font-weight:700;margin:0 0 4px}
+
+/* Ficha de datos del sorteo */
+.ficha-datos{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0}
+.ficha-datos div{background:var(--papel);border:1px solid var(--linea);border-radius:10px;padding:10px 12px}
+.ficha-datos dt{font-size:.74rem;text-transform:uppercase;letter-spacing:.04em;color:var(--tinta-suave)}
+.ficha-datos dd{margin:4px 0 0;font-weight:750;font-variant-numeric:tabular-nums}
+
+/* Accesibilidad: los enlaces dentro de un párrafo o una lista no se distinguen
+   solo por color (WCAG 1.4.1). */
+.hoja p a,.hoja li a,.chico a,.pie a:not(.pie-marca),.migas a{
+  text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:2px}
+/* Área táctil mínima para enlaces dentro de texto (móvil) */
+.hoja p a:not(.boton),.hoja li a{display:inline-block;min-height:24px;padding:3px 2px;margin:-3px -2px}
+/* Listas de navegación: enlace a bloque completo para que el área táctil llegue a 48 px */
+.hoja ul li a:only-child{display:block;min-height:48px;padding:13px 2px;margin:0}
+.hoja p a.boton,.hoja a.boton,.boton-fila a,.tarjeta-pie a,.pie ul a{text-decoration:none}
+
+/* Nivel de frecuencia de un número dentro del archivo (ficha del sorteo).
+   Describe el pasado; el texto de la página aclara que no anticipa el próximo
+   sorteo. */
+.nivel{display:inline-block;font-size:.74rem;font-weight:700;padding:3px 9px;
+  border-radius:999px;border:1px solid var(--linea);white-space:nowrap}
+.nivel-alta{background:var(--verde-claro);color:var(--verde-oscuro);border-color:var(--verde)}
+.nivel-media{background:#f2f4f1;color:var(--tinta-suave)}
+.nivel-baja{background:#fbf1e6;color:#8a5a11;border-color:#e8cfae}

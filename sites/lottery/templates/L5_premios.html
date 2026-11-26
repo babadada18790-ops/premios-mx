@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block cuerpo %}
+<nav class="migas" aria-label="Ruta">
+  <a href="/">Inicio</a> › <a href="/{{ d.info.slug }}/">{{ d.info.nombre }}</a> ›
+  <a href="/{{ d.info.slug }}/{{ s.concurso }}/">Sorteo {{ s.concurso }}</a> › <span>Premios</span>
+</nav>
+
+<section class="hero">
+  <h1>Premios de {{ d.info.nombre }}: cuánto paga cada acierto</h1>
+  <p>Referencia por categoría: promedio por ganador, rango histórico y probabilidad de acertar.</p>
+</section>
+
+<div class="aviso margen-abajo" role="note">
+  <strong>Estos importes son de referencia, no el desglose cerrado del sorteo {{ s.concurso }}.</strong>
+  <p class="chico">La columna «Último publicado» muestra el último monto que la fuente reportó para esa
+  categoría, que puede pertenecer a otro sorteo. Los montos definitivos los publica el organismo oficial.</p>
+</div>
+
+<section class="hoja">
+  <div class="bolas">
+    {% for n in s.numeros %}<span class="bola bola-grande">{{ n }}</span>{% endfor %}
+    {% if s.get('adicional') %}<span class="bola bola-grande bola-adicional">{{ s.get('adicional') }}</span>{% endif %}
+  </div>
+  <div class="tabla-envoltura">
+    <table>
+      <caption>{{ d.info.nombre }} · montos por categoría · referencia</caption>
+      <thead>
+        <tr><th>Lugar</th><th>Aciertos</th><th class="num">Último publicado</th>
+        <th class="num">Promedio por ganador</th><th class="num">Rango histórico</th><th class="num">Probabilidad</th></tr>
+      </thead>
+      <tbody>
+        {% for p in d.premios %}
+        <tr>
+          <td><strong>{{ p.lugar }}</strong></td>
+          <td>{{ p.aciertos }}</td>
+          <td class="num">{{ p.ultimo }}</td>
+          <td class="num">{{ p.promedio }}</td>
+          <td class="num">{{ p.rango }}</td>
+          <td class="num">{{ p.probabilidad }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="chico texto-tenue">Los montos por categoría se reparten entre todos los ganadores de esa categoría,
+  por eso cambian en cada sorteo. Cuando una categoría queda sin ganadores, el monto no se paga y se acumula
+  según las reglas del sorteo.</p>
+</section>
+
+<section class="margen-arriba rejilla rejilla-2">
+  <div class="hoja">
+    <h2>Cómo leer esta tabla</h2>
+    <ul class="chico">
+      <li><strong>Último publicado</strong>: el último monto que la fuente reportó para esa categoría;
+        puede ser de un sorteo distinto al de esta página.</li>
+      <li><strong>Promedio</strong>: media por ganador en los últimos cien sorteos.</li>
+      <li><strong>Rango</strong>: el pago más bajo y el más alto observados en esa categoría.</li>
+      <li><strong>Probabilidad</strong>: posibilidad de acertar esa categoría con una jugada sencilla.</li>
+    </ul>
+  </div>
+  <div class="hoja">
+    <h2>Comprueba tu boleto</h2>
+    <p class="chico">Si jugaste este sorteo, compara tus números con la combinación ganadora.</p>
+    <p><a class="boton" href="/comprobar/{{ d.info.slug }}/">Comprobar boleto</a></p>
+    <p class="chico"><a href="/como-cobrar/">Cómo cobrar el premio</a></p>
+  </div>
+</section>
+
+<section class="margen-arriba hoja faq">
+  <h2>Preguntas sobre los premios</h2>
+  <details>
+    <summary>¿Por qué el monto pagado cambia de un sorteo a otro?</summary>
+    <p>Porque el pozo de cada categoría se divide entre el número de ganadores. A más ganadores, menor monto
+    por persona.</p>
+  </details>
+  <details>
+    <summary>¿Cuándo prescribe un premio?</summary>
+    <p>A los 60 días naturales contados desde el día siguiente al sorteo. Después de ese plazo ya no se puede
+    cobrar.</p>
+  </details>
+  <details>
+    <summary>¿Los promedios sirven para saber cuánto voy a ganar?</summary>
+    <p>No. Son datos históricos: describen lo que ya se pagó, no lo que se pagará. El monto real depende de la
+    venta y de los ganadores de cada sorteo.</p>
+  </details>
+</section>
+{% endblock %}

@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block cuerpo %}
+<nav class="migas" aria-label="Ruta"><a href="/">Inicio</a> › <span>Nuestro modelo</span></nav>
+
+<section class="hero">
+  <h1>Nuestro modelo: qué publicamos y qué no</h1>
+  <p>Este sitio publica datos verificados de la Liga MX y análisis con criterio. No publica porcentajes de
+  acierto, probabilidades calculadas ni "picks" con garantía. Esta página explica por qué.</p>
+</section>
+
+<section class="hoja">
+  <h2>Lo que sí publicamos</h2>
+  <ul class="chico">
+    <li><strong>Tabla general calculada</strong>: sumamos los resultados de los 153 partidos de la fase regular y
+    ordenamos con puntos, diferencia de goles y goles a favor.</li>
+    <li><strong>Resultados y calendario</strong>: fecha, hora del centro de México, sede y marcador de cada
+    partido.</li>
+    <li><strong>Forma reciente</strong>: los últimos cinco resultados de cada equipo, en orden cronológico.</li>
+    <li><strong>Datos derivados</strong>: goles por partido, rendimiento como local y como visitante.</li>
+    <li><strong>Análisis con criterio</strong>: qué implica el criterio de desempate, cómo llega cada equipo y qué
+    está en juego en la serie.</li>
+  </ul>
+</section>
+
+<section class="hoja margen-arriba">
+  <h2>Lo que no publicamos, y por qué</h2>
+  <ul class="chico">
+    <li><strong>Probabilidades de victoria</strong>: no tenemos un modelo validado con datos de entrenamiento y
+    prueba. Un número sin validación es desinformación, no análisis.</li>
+    <li><strong>Porcentaje de acierto</strong>: publicar "acertamos 83%" exige un registro público previo y
+    completo de todas las predicciones. No existe todavía.</li>
+    <li><strong>xG y percentiles</strong>: requieren un proveedor de datos con cobertura del torneo. Hasta tenerlo,
+    el bloque queda vacío.</li>
+    <li><strong>Bajas y alineaciones</strong>: solo si el club las confirma. No inventamos onces probables.</li>
+  </ul>
+</section>
+
+<section class="hoja margen-arriba">
+  <h2>Si algún día publicamos probabilidades</h2>
+  <p class="chico">Estas serían las condiciones, y las dejamos escritas desde ahora para que se puedan exigir:</p>
+  <ol class="chico">
+    <li>Modelo documentado: variables de entrada, periodo de entrenamiento y tratamiento de los datos faltantes.</li>
+    <li>Validación fuera de muestra, no ajuste sobre los mismos partidos con los que se entrenó.</li>
+    <li>Calibración publicada: con qué frecuencia las probabilidades de 40% se cumplieron.</li>
+    <li>Registro público: cada predicción se publica antes del partido y no se edita después.</li>
+    <li>Conteo honesto: se publican también los errores, no solo los aciertos.</li>
+  </ol>
+</section>
+
+<section class="hoja margen-arriba">
+  <h2>Contraste con lo que hacen otros sitios</h2>
+  <p class="chico">Algunos medios publican "83% de acierto" o probabilidades con un decimal sin explicar el
+  modelo. Un porcentaje sin metodología no se puede verificar ni auditar. Preferimos publicar menos números y que
+  los que aparezcan tengan detrás un cálculo que cualquiera pueda reproducir: la tabla de este sitio, por ejemplo,
+  se puede recalcular partido a partido.</p>
+</section>
+
+<section class="hoja margen-arriba faq">
+  <h2>Preguntas frecuentes</h2>
+  <details>
+    <summary>¿Entonces el sitio no sirve para apostar?</summary>
+    <p>Sirve para informarse: tabla, calendario, forma y contexto de cada serie. Si alguien busca una "predicción
+    segura", este no es el lugar y preferimos decirlo.</p>
+  </details>
+  <details>
+    <summary>¿Van a publicar un modelo más adelante?</summary>
+    <p>Solo cuando cumpla las cinco condiciones de arriba. Mientras no las cumpla, no habrá porcentajes en el
+    sitio.</p>
+  </details>
+  <details>
+    <summary>¿Quién responde por los datos publicados?</summary>
+    <p>La política de correcciones está en <a href="/como-trabajamos/">Cómo trabajamos</a>. Si detectas un error,
+    se corrige y se deja registro del cambio.</p>
+  </details>
+</section>
+{% endblock %}

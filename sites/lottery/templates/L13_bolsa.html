@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% block cuerpo %}
+<nav class="migas" aria-label="Ruta"><a href="/">Inicio</a> › <span>Bolsa acumulada</span></nav>
+
+<section class="hero">
+  <h1>Bolsa acumulada de Melate</h1>
+  <p>Cuánto ofrece el primer premio en el siguiente sorteo, según la última cifra publicada por la fuente.
+  Cada monto aparece con la fecha y el número de sorteo al que corresponde.</p>
+</section>
+
+{% set juegos_con_bolsa = ['melate', 'revancha', 'revanchita', 'melate_retro'] %}
+<section class="rejilla rejilla-4" aria-label="Últimas bolsas publicadas">
+  {% for clave in juegos_con_bolsa %}
+  {% set sig = bolsas_siguientes.get(clave) if bolsas_siguientes is defined else None %}
+  <div class="hoja hoja-compacta">
+    <h2>{{ datos[clave].info.nombre }}</h2>
+    {% if sig %}
+    <p class="contador-reloj" style="color:var(--verde-oscuro);margin:6px 0">{{ sig.valor }}</p>
+    <p class="chico texto-tenue">Sorteo #{{ sig.concurso }} · cifra publicada junto al sorteo del
+    {{ sig.fecha | fecha_media }}</p>
+    {% else %}
+    <p class="chico texto-tenue">La fuente no ha publicado una cifra para esta bolsa. No estimamos el monto.</p>
+    {% endif %}
+    <p class="chico"><a href="/{{ datos[clave].info.slug }}/">Ver resultados de {{ datos[clave].info.nombre }}</a></p>
+  </div>
+  {% endfor %}
+</section>
+
+{% if datos.melate.premios %}
+<section class="margen-arriba hoja" aria-labelledby="promedio">
+  <h2 id="promedio">Cuánto paga el primer premio de Melate</h2>
+  <div class="metricas">
+    <div class="metrica"><b>{{ datos.melate.premios[0].promedio }}</b><span>promedio por ganador del primer premio</span></div>
+    <div class="metrica"><b>{{ datos.melate.premios[0].rango }}</b><span>rango observado</span></div>
+    <div class="metrica"><b>{{ datos.melate.premios[0].probabilidad }}</b><span>probabilidad de acertar 6 números</span></div>
+    <div class="metrica"><b>60 días</b><span>plazo para cobrar</span></div>
+  </div>
+  <p class="chico texto-tenue">El monto del primer premio cambia en cada sorteo: crece cuando la categoría
+  principal queda sin ganadores y vuelve a su base cuando alguien acierta. Los datos de esta tabla corresponden
+  al último desglose publicado.</p>
+</section>
+{% endif %}
+
+<section class="margen-arriba hoja" aria-labelledby="serie">
+  <h2 id="serie">Serie histórica de la bolsa</h2>
+  {% if serie_bolsa|length > 1 %}
+  <figure class="grafico">
+    <canvas height="230" data-grafico='{{ {"tipo":"linea","datos":serie_bolsa,"alto":230} | tojson }}'></canvas>
+    <figcaption>Bolsa que se jugaba en el primer premio de cada sorteo, según la cifra que la fuente publica
+    junto al sorteo anterior. Son datos descriptivos del pasado: la frecuencia histórica no predice el
+    siguiente resultado.</figcaption>
+  </figure>
+  {% else %}
+  <div class="aviso">
+    <strong>Sin serie histórica para graficar.</strong>
+    <p class="chico" style="margin:8px 0 0">Hay menos de dos cifras confirmadas para Melate, así que no se dibuja
+    ninguna curva: dibujar un único punto obligaría a inventar el resto de la línea. La gráfica aparece sola en
+    cuanto haya dos cifras publicadas.</p>
+  </div>
+  {% endif %}
+
+  <div class="tabla-envoltura">
+    <table>
+      <caption>Cifras confirmadas, últimos doce sorteos de cada juego</caption>
+      <thead><tr><th>Juego</th><th>Sorteo</th><th>Fecha</th><th class="num">Bolsa en juego</th><th class="num">Pasa al siguiente</th></tr></thead>
+      <tbody>
+        {% for clave, serie in bolsas.items() %}
+          {% for item in serie %}
+          <tr>
+            <td>{{ datos[clave].info.nombre }}</td>
+            <td><a href="/{{ datos[clave].info.slug }}/{{ item.concurso }}/">#{{ item.concurso }}</a></td>
+            <td>{{ item.fecha | fecha_media }}</td>
+            <td class="num">{{ item.valor }}</td>
+            <td class="num">{{ item.siguiente or "—" }}</td>
+          </tr>
+          {% endfor %}
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="chico texto-tenue">Cuando la fuente no publica una cifra nueva, no estimamos: mantenemos la última
+  confirmada y mostramos su fecha. La política completa está en
+  <a href="/metodologia/">metodología</a>.</p>
+</section>
+
+<section class="margen-arriba hoja" aria-labelledby="proximo">
+  <h2 id="proximo">Próximo sorteo de Melate</h2>
+  {% if datos.melate.proximo %}
+  <p>{{ datos.melate.proximo.dia_semana | capitalize }} {{ datos.melate.proximo.fecha_texto }} a las
+  {{ datos.melate.proximo.hora }} h (hora del centro de México).</p>
+  {% endif %}
+  <p class="chico">Melate se sortea {{ datos.melate.info.dias }}. Revancha y Revanchita se juegan con la misma
+  combinación en la misma fecha.</p>
+  <p class="chico"><a href="/melate/hoy/">Resultado de Melate de hoy</a> ·
+  <a href="/generador/">Generador de números</a> ·
+  <a href="/como-cobrar/">Cómo cobrar un premio</a></p>
+</section>
+
+{% if faqs %}
+<section class="margen-arriba hoja faq" aria-labelledby="faq-bolsa">
+  <h2 id="faq-bolsa">Preguntas frecuentes sobre la bolsa</h2>
+  {% for f in faqs %}
+  <details>
+    <summary>{{ f.p }}</summary>
+    <p>{{ f.r }}</p>
+  </details>
+  {% endfor %}
+</section>
+{% endif %}
+{% endblock %}

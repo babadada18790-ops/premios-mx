@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block cuerpo %}
+<nav class="migas" aria-label="Ruta">
+  <a href="/">Inicio</a> › <a href="/calendario/">Calendario</a> › <span>{{ etiqueta }}</span>
+</nav>
+
+<section class="hero">
+  <h1>{{ etiqueta }} de la Liga MX: resultados y horarios</h1>
+  <p>Los {{ partidos|length }} partidos de la {{ etiqueta }}, con hora del centro de México, sede y resultado
+  cuando ya se jugó.</p>
+</section>
+
+<section class="hoja">
+  <div class="tabla-envoltura">
+    <table>
+      <caption>{{ etiqueta }} · Apertura 2026</caption>
+      <thead><tr><th>Fecha y hora (CDMX)</th><th>Partido</th><th class="num">Marcador</th><th>Sede</th><th></th></tr></thead>
+      <tbody>
+        {% for p in partidos %}
+        <tr>
+          <td>{{ p.fecha_local | fecha_larga }}</td>
+          <td><a href="/partido/{{ p.slug }}/">{{ p.local }} vs {{ p.visita }}</a></td>
+          <td class="num">{% if p.completado %}{{ p.goles_local }} - {{ p.goles_visita }}{% else %}—{% endif %}</td>
+          <td>{{ p.sede }}</td>
+          <td><a href="/partido/{{ p.slug }}/">Previa</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="margen-arriba hoja">
+  <h2>Cómo se lee esta jornada</h2>
+  <p class="chico">Los horarios están en tiempo del centro de México (UTC−6). Cada partido tiene su ficha con la
+  conversión a seis husos, el resumen de forma de los dos equipos y los antecedentes registrados.</p>
+  <p class="chico"><a href="/tabla-general/">Tabla general</a> · <a href="/calendario/">Calendario completo</a> ·
+  <a href="/liguilla/">Liguilla</a></p>
+</section>
+
+<section class="margen-arriba hoja faq">
+  <h2>Preguntas frecuentes</h2>
+  <details>
+    <summary>¿Cuántos partidos tiene una jornada?</summary>
+    <p>Nueve: dieciocho equipos juegan una vez cada uno. En la Liguilla, la ronda de cuartos tiene ocho partidos
+    repartidos en cuatro llaves de ida y vuelta.</p>
+  </details>
+  <details>
+    <summary>¿Por qué un partido no muestra marcador?</summary>
+    <p>Porque aún no se jugó o porque el resultado no estaba confirmado al actualizar la página.</p>
+  </details>
+</section>
+{% endblock %}

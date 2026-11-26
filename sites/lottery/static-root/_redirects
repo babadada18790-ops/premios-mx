@@ -1,0 +1,45 @@
+# Cloudflare Pages · redirecciones
+# Sintaxis: <origen> <destino> <código>
+# Regla general: una URL publicada nunca debe cambiar. Si en el futuro renombras
+# un juego o cambias el patrón de las páginas de sorteo, añade aquí la línea 301
+# correspondiente ANTES de desplegar, no después de que aparezcan los 404.
+
+# --- Limpieza de rutas con index.html explícito ---
+/index.html            /                        301
+/melate/index.html     /melate/                 301
+/chispazo/index.html   /chispazo/               301
+/tris/index.html       /tris/                   301
+/melate-retro/index.html  /melate-retro/        301
+/gana-gato/index.html  /gana-gato/              301
+/revancha/index.html   /revancha/               301
+/revanchita/index.html /revanchita/             301
+/historico/index.html  /historico/              301
+
+# --- Alias que la gente escribe a mano o llegan de enlaces viejos ---
+/resultados/                 /                                  301
+/resultados-hoy/             /                                  301
+/melate/resultados/          /melate/hoy/                       301
+/chispazo/resultados/        /chispazo/hoy/                     301
+/tris/resultados/            /tris/hoy/                         301
+/melate-retro/resultados/    /melate-retro/hoy/                 301
+/gana-gato/resultados/       /gana-gato/hoy/                    301
+/revancha/resultados/        /revancha/hoy/                     301
+/revanchita/resultados/      /revanchita/hoy/                   301
+
+# --- Páginas de servicio con nombre antiguo ---
+/premios/                    /bolsa-acumulada/                  301
+/bolsa/                      /bolsa-acumulada/                  301
+/verificar/                  /comprobar/                        301
+/checar/                     /comprobar/                        301
+
+# --- Alias cortos que la gente escribe a mano (2026-11-26) ---
+/hoy/                        /                                  301
+/retro/                      /melate-retro/                     301
+/ganagato/                   /gana-gato/                        301
+/comprobador/                /comprobar/                        301
+/archivo/                    /historico/                        301
+/estadisticas/               /melate/estadisticas/              301
+
+# --- Fallback explícito (Cloudflare ya sirve /404.html con estado 404;
+#     esto solo evita que ciertas rutas profundas devuelvan la página de marca) ---
+/404.html /404.html 404

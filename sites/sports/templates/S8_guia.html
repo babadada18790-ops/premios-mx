@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block cuerpo %}
+<nav class="migas" aria-label="Ruta">
+  <a href="/">Inicio</a> › <a href="/guia/">Guías</a>{% if guia %} › <span>{{ guia.titulo }}</span>{% endif %}
+</nav>
+
+{% if guia %}
+<section class="hero">
+  <h1>{{ guia.titulo }}</h1>
+  <p>{{ guia.descripcion }}</p>
+</section>
+
+<article class="hoja">
+  {% for titulo, texto in guia.cuerpo %}
+  <section class="modulo">
+    <h2>{{ titulo }}</h2>
+    <p class="chico">{{ texto }}</p>
+  </section>
+  {% endfor %}
+</article>
+
+<section class="margen-arriba hoja faq">
+  <h2>Preguntas frecuentes</h2>
+  {% for pregunta, respuesta in guia.faq %}
+  <details>
+    <summary>{{ pregunta }}</summary>
+    <p>{{ respuesta }}</p>
+  </details>
+  {% endfor %}
+</section>
+
+<section class="margen-arriba hoja">
+  <h2>Otras guías</h2>
+  <ul class="chico">
+    {% for g in guias if g.slug != guia.slug %}
+    <li><a href="/guia/{{ g.slug }}/">{{ g.titulo }}</a></li>
+    {% endfor %}
+  </ul>
+</section>
+{% else %}
+<section class="hero">
+  <h1>Guías de mercados de apuestas deportivas</h1>
+  <p>Cómo se leen los mercados más comunes en Liga MX, cómo se liquidan y qué revisar antes de comparar cuotas.
+  Sin promesas de rendimiento.</p>
+</section>
+
+<div class="rejilla rejilla-2">
+  {% for g in guias %}
+  <section class="hoja hoja-compacta">
+    <h2><a href="/guia/{{ g.slug }}/">{{ g.titulo }}</a></h2>
+    <p class="chico texto-tenue">{{ g.descripcion }}</p>
+  </section>
+  {% endfor %}
+</div>
+
+<section class="margen-arriba aviso">
+  <strong>Antes de apostar.</strong> Ninguna guía mejora la probabilidad de acertar un resultado. Estas páginas
+  explican reglas de liquidación y de comparación de precios. Si decides participar, hazlo solo en operadores con
+  licencia, con límites claros y sin dinero que necesites para otra cosa. El juego puede generar dependencia.
+</section>
+{% endif %}
+{% endblock %}

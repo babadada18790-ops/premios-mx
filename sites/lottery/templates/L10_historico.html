@@ -1,0 +1,154 @@
+{% extends "base.html" %}
+{% macro tabla(lista, slug, compacto) -%}
+<div class="tabla-envoltura">
+  <table>
+    <caption>{{ lista|length }} sorteos</caption>
+    <thead><tr><th>Sorteo</th><th>Fecha</th><th>Combinación ganadora</th></tr></thead>
+    <tbody>
+      {% for s in lista %}
+      <tr>
+        <td><a href="/{{ slug }}/{{ s.concurso }}/">#{{ s.concurso }}</a></td>
+        <td>{% if compacto %}{{ s.fecha[8:10] }}/{{ s.fecha[5:7] }}/{{ s.fecha[0:4] }}{% else %}{{ s.fecha | fecha_media }}{% endif %}</td>
+        <td>
+          {% if compacto %}
+          <span class="num-combo">{{ s.numeros | join(' · ') }}{% if s.get('adicional') %} <em>+ {{ s.get('adicional') }}</em>{% endif %}</span>
+          {% else %}
+          {% for n in s.numeros %}<span class="bola bola-chica bola-gris">{{ n }}</span> {% endfor %}
+          {% if s.get('adicional') %}<span class="bola bola-chica bola-adicional">{{ s.get('adicional') }}</span>{% endif %}
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{%- endmacro %}
+
+{% block cuerpo %}
+<nav class="migas" aria-label="Ruta">
+  <a href="/">Inicio</a> ›
+  {% if juego is defined %}<a href="/{{ d.info.slug }}/">{{ d.info.nombre }}</a> › {% endif %}
+  {% if anio_filtro is defined %}<a href="/{{ d.info.slug }}/historico/">Histórico</a> › {% else %}<span>Histórico</span>{% endif %}
+  {% if anio_filtro is defined %}{% if mes_filtro is defined %}<a href="/{{ d.info.slug }}/historico/{{ anio_filtro }}/">{{ anio_filtro }}</a> › <span>{{ mes_nombre | capitalize }}</span>{% else %}<span>{{ anio_filtro }}</span>{% endif %}{% endif %}
+</nav>
+
+{% if not (juego is defined) %}
+<section class="hero">
+  <h1>Histórico completo de sorteos en México</h1>
+  <p>Archivo por juego y por año con la combinación ganadora y el número de sorteo. Elige un juego para ver su
+  archivo completo.</p>
+</section>
+
+<div class="rejilla rejilla-2">
+  {% for clave, d in datos.items() %}
+  <section class="hoja hoja-compacta">
+    <h2><a href="/{{ d.info.slug }}/historico/">{{ d.info.nombre }}</a></h2>
+    <p class="chico texto-tenue">{{ d.sorteos|length }} sorteos registrados ·
+    del {{ d.sorteos[-1].fecha | fecha_media if d.sorteos else "—" }} al {{ d.sorteos[0].fecha | fecha_media if d.sorteos else "—" }}</p>
+    <p class="chico">
+      {% for a in anios_por_juego[clave][:6] %}
+        <a href="/{{ d.info.slug }}/historico/{{ a }}/">{{ a }}</a> ·
+      {% endfor %}
+      <a href="/{{ d.info.slug }}/historico/">todo</a>
+    </p>
+  </section>
+  {% endfor %}
+</div>
+
+<section class="margen-arriba hoja" data-calendario aria-labelledby="calendario-historico">
+  <h2 id="calendario-historico">Buscar por fecha</h2>
+  <p class="chico texto-tenue">Elige un día con sorteo para ver todas las combinaciones de esa fecha.</p>
+  <div class="calendario">
+    <button class="boton boton-secundario" type="button" data-calendario-prev aria-label="Mes anterior">←</button>
+    <strong data-calendario-titulo></strong>
+    <button class="boton boton-secundario" type="button" data-calendario-next aria-label="Mes siguiente">→</button>
+  </div>
+  <div data-calendario-mes></div>
+</section>
+
+{% elif not (anio_filtro is defined) %}
+<section class="hero">
+  <h1>Histórico de {{ d.info.nombre }}</h1>
+  <p>Todo el archivo por año: {{ d.sorteos|length }} sorteos registrados del
+  {{ d.sorteos[-1].fecha | fecha_media if d.sorteos else "—" }} al
+  {{ d.sorteos[0].fecha | fecha_media if d.sorteos else "—" }}. Entra en un año para ver el detalle mes por mes.</p>
+</section>
+
+<section class="hoja">
+  <div class="tabla-envoltura">
+    <table>
+      <caption>Años con sorteos registrados</caption>
+      <thead><tr><th>Año</th><th>Sorteos</th><th>Último del año</th></tr></thead>
+      <tbody>
+        {% for fila in anios_resumen %}
+        <tr>
+          <td><a href="/{{ d.info.slug }}/historico/{{ fila.anio }}/">{{ fila.anio }}</a></td>
+          <td>{{ fila.total }}</td>
+          <td>{{ fila.hasta | fecha_media }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="margen-arriba hoja">
+  <h2>Los {{ ultimos|length }} sorteos más recientes</h2>
+  {{ tabla(ultimos, d.info.slug, false) }}
+  <p class="chico"><a href="/{{ d.info.slug }}/historico/{{ anios_resumen[0].anio }}/">Ver todo {{ anios_resumen[0].anio }} →</a></p>
+  <p class="chico texto-tenue">Fuente: resultados publicados por el organismo. El archivo se actualiza con cada sorteo.</p>
+</section>
+
+{% elif not (mes_filtro is defined) %}
+<section class="hero">
+  <h1>Histórico de {{ d.info.nombre }} · {{ anio_filtro }}</h1>
+  <p>{{ total_anio }} sorteos en {{ anio_filtro }}, agrupados por mes. Elige un mes para ver las combinaciones completas.</p>
+</section>
+
+<section class="hoja">
+  <div class="tabla-envoltura">
+    <table>
+      <caption>Meses de {{ anio_filtro }}</caption>
+      <thead><tr><th>Mes</th><th>Sorteos</th><th>Último del mes</th></tr></thead>
+      <tbody>
+        {% for fila in meses_resumen %}
+        <tr>
+          <td><a href="/{{ d.info.slug }}/historico/{{ anio_filtro }}/{{ fila.mes }}/">{{ fila.nombre | capitalize }}</a></td>
+          <td>{{ fila.total }}</td>
+          <td>{{ fila.hasta | fecha_media }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="margen-arriba hoja">
+  <h2>Últimos sorteos de {{ anio_filtro }}</h2>
+  {{ tabla(ultimos, d.info.slug, false) }}
+</section>
+
+{% else %}
+<section class="hero">
+  <h1>{{ d.info.nombre }} · {{ mes_nombre | capitalize }} {{ anio_filtro }}</h1>
+  <p>{{ sorteos_mes|length }} sorteos de {{ mes_nombre }} de {{ anio_filtro }}, del más reciente al más antiguo.</p>
+</section>
+
+<section class="hoja">
+  <p class="chico">
+    {% for fila in meses_resumen %}
+    <a href="/{{ d.info.slug }}/historico/{{ anio_filtro }}/{{ fila.mes }}/" class="etiqueta" {% if fila.mes == mes_filtro %}style="background:var(--verde);color:#fff"{% endif %}>{{ fila.nombre | capitalize }}</a>
+    {% endfor %}
+    <a href="/{{ d.info.slug }}/historico/{{ anio_filtro }}/" class="etiqueta">Todo {{ anio_filtro }}</a>
+  </p>
+  {{ tabla(sorteos_mes, d.info.slug, false) }}
+  {% if mismo_mes_previo %}
+  <p class="chico margen-arriba">
+    <a href="/{{ d.info.slug }}/historico/{{ mismo_mes_previo.anio }}/{{ mes_filtro }}/">Mismo mes de {{ mismo_mes_previo.anio }}</a>
+    · {{ mismo_mes_previo.total }} sorteos
+  </p>
+  {% endif %}
+  <p class="chico texto-tenue">Fuente: resultados publicados por el organismo. El número en cursiva es el adicional.</p>
+</section>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% block cuerpo %}
+<nav class="migas" aria-label="Ruta"><a href="/">Inicio</a> › <a href="/tabla-general/">Tabla general</a> › <span>{{ nombre }}</span></nav>
+
+<section class="hero">
+  <h1>{{ nombre }}: resultados, calendario y posición</h1>
+  <p>Temporada del Apertura 2026: posición en la tabla, forma reciente, goles y próximos partidos. Datos
+  actualizados al {{ generado }}.</p>
+</section>
+
+<div class="metricas">
+  <div class="metrica"><b>{{ fila.pos if fila else "—" }}</b><span>posición en la tabla</span></div>
+  <div class="metrica"><b>{{ fila.pts if fila else "—" }}</b><span>puntos</span></div>
+  <div class="metrica"><b>{{ '%+d'|format(fila.dg) if fila else "—" }}</b><span>diferencia de goles</span></div>
+  <div class="metrica"><b>{{ fila.forma if fila else "—" }}</b><span>últimos cinco</span></div>
+</div>
+
+<section class="hoja">
+  <div class="equipo-celda" style="margin-bottom:10px">
+    <span class="bloque" style="background:{{ meta.color }};height:34px;width:10px"></span>
+    <h2 style="margin:0">{{ nombre }}</h2>
+  </div>
+  {% if fila %}
+  <div class="tabla-envoltura">
+    <table>
+      <caption>Resumen de la fase regular</caption>
+      <thead><tr><th class="num">JJ</th><th class="num">JG</th><th class="num">JE</th><th class="num">JP</th><th class="num">GF</th><th class="num">GC</th><th class="num">DG</th><th class="num">Pts</th></tr></thead>
+      <tbody>
+        <tr>
+          <td class="num">{{ fila.jj }}</td><td class="num">{{ fila.jg }}</td><td class="num">{{ fila.je }}</td>
+          <td class="num">{{ fila.jp }}</td><td class="num">{{ fila.gf }}</td><td class="num">{{ fila.gc }}</td>
+          <td class="num">{{ '%+d'|format(fila.dg) }}</td><td class="num"><strong>{{ fila.pts }}</strong></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  {% endif %}
+</section>
+
+<section class="margen-arriba rejilla rejilla-2">
+  <div class="hoja">
+    <h2>Como local</h2>
+    <div class="metricas" style="grid-template-columns:repeat(3,1fr)">
+      <div class="metrica"><b>{{ casa.jj }}</b><span>partidos</span></div>
+      <div class="metrica"><b>{{ casa.gf }}</b><span>goles a favor</span></div>
+      <div class="metrica"><b>{{ casa.gc }}</b><span>goles en contra</span></div>
+    </div>
+  </div>
+  <div class="hoja">
+    <h2>Como visitante</h2>
+    <div class="metricas" style="grid-template-columns:repeat(3,1fr)">
+      <div class="metrica"><b>{{ fuera.jj }}</b><span>partidos</span></div>
+      <div class="metrica"><b>{{ fuera.gf }}</b><span>goles a favor</span></div>
+      <div class="metrica"><b>{{ fuera.gc }}</b><span>goles en contra</span></div>
+    </div>
+  </div>
+</section>
+
+{% if proximos %}
+<section class="margen-arriba hoja">
+  <h2>Próximos partidos</h2>
+  {% for p in proximos %}
+  <p class="chico" style="margin-bottom:8px">
+    <span class="etiqueta">{{ p.jornada }}</span>
+    <a href="/partido/{{ p.slug }}/">{{ p.local }} vs {{ p.visita }}</a> —
+    {{ p.fecha_local | fecha_larga }} · {{ p.sede }}
+  </p>
+  {% endfor %}
+</section>
+{% endif %}
+
+<section class="margen-arriba hoja">
+  <h2>Últimos partidos</h2>
+  <div class="tabla-envoltura">
+    <table>
+      <caption>Resultados del más reciente al más antiguo</caption>
+      <thead><tr><th>Fecha</th><th>Partido</th><th class="num">Marcador</th><th>Fase</th></tr></thead>
+      <tbody>
+        {% for p in partidos %}
+        <tr>
+          <td>{{ p.fecha_local | fecha_larga }}</td>
+          <td><a href="/partido/{{ p.slug }}/">{{ p.local }} vs {{ p.visita }}</a></td>
+          <td class="num">{% if p.completado %}{{ p.goles_local }} - {{ p.goles_visita }}{% else %}—{% endif %}</td>
+          <td>{{ p.jornada }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="margen-arriba hoja faq">
+  <h2>Preguntas frecuentes</h2>
+  <details>
+    <summary>¿De dónde salen los datos de {{ nombre }}?</summary>
+    <p>De los calendarios y resultados publicados por la fuente de datos del sitio, verificados contra un segundo
+    origen. La tabla de esta página se calcula sumando los resultados de cada partido, no copiando una tabla ya
+    hecha.</p>
+  </details>
+  <details>
+    <summary>¿Qué significa la forma "{{ fila.forma if fila else 'GE' }}"?</summary>
+    <p>Son los últimos cinco partidos: G si ganó, E si empató, P si perdió, del más antiguo al más reciente.</p>
+  </details>
+  <details>
+    <summary>¿Incluye partidos de Liguilla?</summary>
+    <p>Sí, en la lista de últimos y próximos partidos aparecen con la etiqueta de la fase. Los puntos de Liguilla
+    no se suman a la tabla general.</p>
+  </details>
+</section>
+
+<p class="chico"><a href="/tabla-general/">Tabla general completa</a> · <a href="/calendario/">Calendario</a> ·
+<a href="/liguilla/">Liguilla</a></p>
+{% endblock %}

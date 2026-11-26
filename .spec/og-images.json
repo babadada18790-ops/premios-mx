@@ -1,0 +1,53 @@
+{
+  "style_anchor": "photorealistic still life photography, editorial quality, shallow depth of field, rich color grading, wide horizontal composition with the subject centered so a 1.9:1 crop keeps it whole, absolutely no text, no words, no letters, no numbers, no typography, no logos, no watermarks, no people, no faces, no hands",
+  "images": [
+    {
+      "id": "og-home",
+      "filename": "og-home.jpg",
+      "size": "1536x1024",
+      "prompt": "Cinematic wide shot of a cluster of glossy blank lottery draw balls in emerald green and cream white resting on dark green felt, one polished gold ball glowing at the center of the group, soft rim light from behind, deep emerald background with gentle vignette, premium lottery atmosphere, unmarked plain spherical surfaces, generous empty space around the group"
+    },
+    {
+      "id": "og-melate",
+      "filename": "og-melate.jpg",
+      "size": "1536x1024",
+      "prompt": "Six glossy emerald green blank draw balls arranged in a wide arc on a deep black surface with one gold ball at the right, dramatic top light creating soft highlights and mirror reflections, unmarked plain surfaces, luxurious minimal still life, dark green color palette, centered composition"
+    },
+    {
+      "id": "og-melate-retro",
+      "filename": "og-melate-retro.jpg",
+      "size": "1536x1024",
+      "prompt": "Warm vintage still life of blank cream and burnt amber draw balls on weathered wood, golden haze and soft light bloom, nostalgic film look, unmarked plain surfaces, wide horizontal composition centered on the balls, amber and brown color palette"
+    },
+    {
+      "id": "og-chispazo",
+      "filename": "og-chispazo.jpg",
+      "size": "1536x1024",
+      "prompt": "Five glossy blank draw balls floating above deep midnight blue velvet with tiny electric sparks and violet rim light around them, cool blue and violet color palette, dark atmospheric background, unmarked plain spherical surfaces, centered wide composition"
+    },
+    {
+      "id": "og-tris",
+      "filename": "og-tris.jpg",
+      "size": "1536x1024",
+      "prompt": "Five blank matte cream ceramic square tiles standing upright on a warm burnt orange surface, soft directional light with long gentle shadows, orange and terracotta color palette, minimal clean still life, centered wide composition, no markings"
+    },
+    {
+      "id": "og-revancha",
+      "filename": "og-revancha.jpg",
+      "size": "1536x1024",
+      "prompt": "Glossy blank draw balls in deep blue standing on a mirror smooth dark glass surface with a perfect soft reflection below, dramatic side lighting, deep blue and silver color palette, unmarked plain surfaces, minimal elegant wide composition"
+    },
+    {
+      "id": "og-revanchita",
+      "filename": "og-revanchita.jpg",
+      "size": "1536x1024",
+      "prompt": "Glossy blank draw balls in deep magenta and wine red resting on dark polished stone with soft reflections, magenta rim lighting, unmarked plain spherical surfaces, elegant minimal wide still life, rich magenta color palette, centered composition"
+    },
+    {
+      "id": "og-gana-gato",
+      "filename": "og-gana-gato.jpg",
+      "size": "1536x1024",
+      "prompt": "Elegant dark still life with blank gold draw balls on charcoal slate, the soft silhouette shadow of a cat cast diagonally across the surface, gold and graphite color palette, moody warm side light, unmarked plain spherical surfaces, centered wide composition"
+    }
+  ]
+}

@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block cuerpo %}
+<nav class="migas" aria-label="Ruta"><a href="/">Inicio</a> › <span>Calendario</span></nav>
+
+<section class="hero">
+  <h1>Calendario de la Liga MX y horarios</h1>
+  <p>Todos los partidos del Apertura 2026, con hora del centro de México (CDMX), sede y resultado cuando ya se
+  jugó. Los horarios se muestran en tiempo de la Ciudad de México; en cada partido hay una tabla con las seis
+  zonas del sitio.</p>
+</section>
+
+<section class="hoja">
+  <h2>Próximos partidos</h2>
+  {% if proximos %}
+  <div class="rejilla rejilla-2">
+    {% for p in proximos %}
+    <a class="partido" href="/partido/{{ p.slug }}/">
+      <div class="partido-fecha">{{ p.fecha_local | fecha_larga }}</div>
+      <div class="partido-fila">
+        <span class="partido-equipo"><span class="bloque" style="background:{{ equipos[p.local].color }}"></span>{{ p.local }}</span>
+        <span class="etiqueta">{{ p.jornada }}</span>
+        <span class="partido-equipo">{{ p.visita }}<span class="bloque" style="background:{{ equipos[p.visita].color }}"></span></span>
+      </div>
+      <div class="partido-meta"><span>{{ p.sede }}{% if p.ciudad %} · {{ p.ciudad }}{% endif %}</span><span>Hora CDMX</span></div>
+    </a>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p class="chico texto-tenue">No hay partidos programados en este momento. El calendario se actualiza en cuanto la
+  fuente publica la siguiente jornada.</p>
+  {% endif %}
+</section>
+
+<section class="margen-arriba hoja">
+  <h2>Calendario completo del torneo</h2>
+  <div class="tabla-envoltura">
+    <table>
+      <caption>{{ partidos|length }} partidos registrados en el Apertura 2026</caption>
+      <thead>
+        <tr><th>Fecha y hora (CDMX)</th><th>Partido</th><th class="num">Marcador</th><th>Sede</th><th>Fase</th></tr>
+      </thead>
+      <tbody>
+        {% for p in partidos %}
+        <tr>
+          <td>{{ p.fecha_local | fecha_larga }}</td>
+          <td>
+            <a href="/partido/{{ p.slug }}/">{{ p.local }} vs {{ p.visita }}</a>
+          </td>
+          <td class="num">{% if p.completado %}{{ p.goles_local }} - {{ p.goles_visita }}{% else %}—{% endif %}</td>
+          <td>{{ p.sede }}</td>
+          <td>{{ p.jornada }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="chico texto-tenue">Los horarios corresponden a la hora del centro de México (UTC−6). Las sedes se
+  toman del registro del partido; si una fuente reporta una sede distinta a la del club local, la ficha la marca
+  para revisión en lugar de publicar un dato dudoso.</p>
+</section>
+
+<section class="margen-arriba hoja faq">
+  <h2>Preguntas frecuentes</h2>
+  <details>
+    <summary>¿En qué zona horaria están los horarios?</summary>
+    <p>En la hora del centro de México (America/Mexico_City), que en este torneo equivale a UTC−6. Cada ficha de
+    partido incluye la conversión a Bogotá, Lima, Buenos Aires, Nueva York y Madrid.</p>
+  </details>
+  <details>
+    <summary>¿Por qué un partido aparece sin marcador?</summary>
+    <p>Porque todavía no se ha jugado o porque el resultado aún no estaba confirmado en la fuente al momento de
+    actualizar la página.</p>
+  </details>
+  <details>
+    <summary>¿Puedo ver los partidos por jornada?</summary>
+    <p>Sí. Cada jornada tiene su página: por ejemplo <a href="/jornada/17/">jornada 17</a> o la
+    <a href="/jornada/18/">Liguilla (cuartos de final)</a>.</p>
+  </details>
+</section>
+{% endblock %}

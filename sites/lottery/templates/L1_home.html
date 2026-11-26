@@ -1,0 +1,217 @@
+{% extends "base.html" %}
+{% block cuerpo %}
+<section class="hero">
+  <h1>Resultados de lotería de hoy en México</h1>
+  <p>Combinaciones ganadoras de Melate, Revancha, Revanchita, Melate Retro, Chispazo, Tris y Gana Gato,
+  con la tabla de premios de cada sorteo. Actualizado al {{ generado }} (hora del centro de México).</p>
+</section>
+
+<section class="margen-arriba hoja" aria-labelledby="agenda">
+  <h2 id="agenda">Horarios de hoy: todos los sorteos</h2>
+  <p class="chico texto-tenue">Todas las funciones de sorteo de hoy en México, con su hora y su estado.
+  El estado se actualiza solo en tu navegador; la hora es la del centro de México (CDMX).</p>
+  <p class="chico texto-tenue">Agenda del {{ generado }} · hora del centro de México.</p>
+  <div class="agenda-tabla">
+    <table class="agenda">
+      <caption class="solo-lectores">Agenda de sorteos del día con hora y estado</caption>
+      <thead>
+        <tr><th>Sorteo</th><th class="col-funcion">Función</th><th>Hora</th><th>Estado</th></tr>
+      </thead>
+      <tbody>
+        {% for f in agenda %}
+        <tr data-agenda="{{ f.iso }}">
+          <td><a href="/{{ f.slug }}/">{{ f.nombre }}</a><span class="agenda-funcion">{{ f.etiqueta }}</span></td>
+          <td class="col-funcion">{{ f.etiqueta }}</td>
+          <td><strong>{{ f.hora }}</strong> h</td>
+          <td>
+            {% if f.pasado %}
+            <span class="estado estado-cerrado" data-agenda-estado>Ya se sorteó</span>
+            {% else %}
+            <span class="estado estado-pendiente" data-agenda-estado>Pendiente</span>
+            <span class="chico texto-tenue" data-agenda-cuenta></span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <noscript><p class="chico texto-tenue">Activa JavaScript para ver la cuenta regresiva de cada función.</p></noscript>
+</section>
+
+<section class="margen-arriba hoja" aria-labelledby="buscar">
+  <h2 id="buscar">Buscar un número de sorteo</h2>
+  <p class="chico texto-tenue">Elige el sorteo y escribe el número de sorteo (por ejemplo 4295). Te llevamos
+  directo a esa combinación ganadora.</p>
+  <form class="buscador" data-buscador>
+    <div>
+      <label for="buscar-juego">Sorteo</label>
+      <select id="buscar-juego" name="juego" required>
+        {% for clave, d in datos.items() %}
+        <option value="{{ d.info.slug }}">{{ d.info.nombre }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div>
+      <label for="buscar-concurso">Número de sorteo</label>
+      <input id="buscar-concurso" name="concurso" type="number" inputmode="numeric" min="1"
+             placeholder="4295" required>
+    </div>
+    <div><button class="boton" type="submit">Buscar sorteo</button></div>
+  </form>
+  <p class="buscador-aviso" role="status" data-buscador-aviso></p>
+  <noscript><p class="chico texto-tenue">Sin JavaScript puedes abrir el
+  <a href="/historico/">archivo histórico por año</a> y elegir el sorteo desde la tabla.</p></noscript>
+</section>
+
+<section class="margen-arriba" aria-labelledby="hoy">
+  <h2 id="hoy">Últimos resultados por sorteo</h2>
+  <div class="rejilla rejilla-3">
+    {% for clave, d in datos.items() %}
+    <article class="tarjeta">
+      <div class="tarjeta-cabecera">
+        <span class="tarjeta-nombre">{{ d.info.nombre }}</span>
+        <span class="etiqueta">#{{ d.actual['concurso'] }}</span>
+      </div>
+      <div class="tarjeta-meta">{{ d.actual.fecha | fecha_media }}{% if d.actual.get('edicion') %} · {{ d.actual.get('edicion') }}{% endif %}</div>
+      <div class="bolas bolas-anim">
+        {% for n in d.actual.numeros %}<span class="bola bola-chica" style="--i:{{ loop.index0 }}">{{ n }}</span>{% endfor %}
+        {% if d.actual.get('adicional') %}<span class="bola bola-chica bola-adicional" style="--i:{{ d.actual.numeros|length }}" title="Número adicional">{{ d.actual.get('adicional') }}</span>{% endif %}
+      </div>
+      <div class="tarjeta-pie">
+        <span>{{ d.info.dias }}</span>
+        <span>{{ d.info.hora }}</span>
+      </div>
+      <div class="tarjeta-pie">
+        <a href="/{{ d.info.slug }}/{{ d.actual['concurso'] }}/">Ver premios</a>
+        <a href="/{{ d.info.slug }}/hoy/">Hoy</a>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="margen-arriba" aria-labelledby="bolsa-hoy">
+  <h2 id="bolsa-hoy">Bolsa acumulada para el próximo sorteo</h2>
+  <div class="rejilla rejilla-4">
+    {% for clave in ['melate', 'revancha', 'revanchita', 'melate_retro'] %}
+    {% set bolsa = bolsas_ultimas.get(clave) if bolsas_ultimas is defined else None %}
+    <article class="tarjeta">
+      <div class="tarjeta-cabecera">
+        <span class="tarjeta-nombre">{{ datos[clave].info.nombre }}</span>
+        {% if bolsa %}<span class="etiqueta">#{{ bolsa.concurso }}</span>{% endif %}
+      </div>
+      {% if bolsa %}
+      <p class="contador-reloj" style="margin:6px 0">{{ bolsa.valor }}</p>
+      <div class="tarjeta-meta">Sorteo #{{ bolsa.concurso }} · dato del sorteo del {{ bolsa.fecha | fecha_media }}</div>
+      {% else %}
+      <p class="chico texto-tenue">La fuente no ha publicado una cifra para esta bolsa.</p>
+      {% endif %}
+      <div class="tarjeta-pie">
+        <a href="/bolsa-acumulada/">Ver bolsa acumulada</a>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="margen-arriba hoja" aria-labelledby="comprobar">
+  <h2 id="comprobar">Comprueba tu boleto en segundos</h2>
+  <p class="texto-tenue">Elige el sorteo, escribe tus números y te decimos cuántos aciertos tienes en los
+  últimos 30 sorteos. Sin registro y sin costo.</p>
+  <p><a class="boton" href="/comprobar/">Ir al comprobador de boletos</a></p>
+</section>
+
+<section class="margen-arriba hoja" data-calendario aria-labelledby="calendario">
+  <h2 id="calendario">Resultados por fecha</h2>
+  <p class="chico texto-tenue">Elige un día con sorteo para ver todas las combinaciones ganadoras de esa fecha.</p>
+  <div class="calendario">
+    <button class="boton boton-secundario" type="button" data-calendario-prev aria-label="Mes anterior">←</button>
+    <strong data-calendario-titulo></strong>
+    <button class="boton boton-secundario" type="button" data-calendario-next aria-label="Mes siguiente">→</button>
+  </div>
+  <div data-calendario-mes></div>
+  <noscript><p class="chico">Activa JavaScript para usar el calendario, o consulta el
+  <a href="/historico/">archivo histórico por año</a>.</p></noscript>
+</section>
+
+<section class="margen-arriba" aria-labelledby="juegos">
+  <h2 id="juegos">Sorteos disponibles</h2>
+  <div class="rejilla rejilla-2">
+    {% for clave, d in datos.items() %}
+    <div class="hoja hoja-compacta">
+      <h3><a href="/{{ d.info.slug }}/">{{ d.info.nombre }}</a></h3>
+      <p class="chico texto-tenue">{{ d.info.dias }} · {{ d.info.hora }} · {{ d.info.precio }} por jugada ·
+      {% if d.info.adicional %}{{ d.info.bolas }} números + adicional{% else %}{{ d.info.bolas }} números{% endif %}</p>
+      <p class="chico">
+        <a href="/{{ d.info.slug }}/hoy/">Hoy</a> ·
+        <a href="/{{ d.info.slug }}/como-jugar/">Cómo jugar</a> ·
+        <a href="/{{ d.info.slug }}/historico/">Histórico</a> ·
+        <a href="/{{ d.info.slug }}/estadisticas/">Estadísticas</a>
+      </p>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="margen-arriba hoja" aria-labelledby="tradicionales">
+  <h2 id="tradicionales">Sorteos tradicionales</h2>
+  <p class="chico texto-tenue">Sorteos de Lotería Nacional y Pronósticos cuyo archivo todavía no está
+  cotejado. Publicamos su estructura y decimos con claridad qué falta, sin escribir números que no
+  podamos comprobar.</p>
+  <ul class="chico">
+    {% for clave, p in pendientes.items() %}
+    <li><a href="/{{ p.slug }}/">{{ p.nombre }}</a> — archivo en preparación.</li>
+    {% endfor %}
+  </ul>
+</section>
+
+<section class="margen-arriba hoja" aria-labelledby="herramientas">
+  <h2 id="herramientas">Herramientas del sitio</h2>
+  <div class="rejilla rejilla-3">
+    <div>
+      <h3><a href="/generador/">Generador de números</a></h3>
+      <p class="chico texto-tenue">Combinaciones al azar para cualquier sorteo, con números fijos si quieres
+      conservar algunos.</p>
+    </div>
+    <div>
+      <h3><a href="/bolsa-acumulada/">Bolsa acumulada</a></h3>
+      <p class="chico texto-tenue">La última cifra publicada para el primer premio de Melate, Revancha y
+      Revanchita, con su fecha.</p>
+    </div>
+    <div>
+      <h3><a href="/historico/">Archivo histórico</a></h3>
+      <p class="chico texto-tenue">Todas las combinaciones por juego, por año y por fecha, con número de
+      sorteo.</p>
+    </div>
+  </div>
+</section>
+
+<section class="margen-arriba hoja" aria-labelledby="confianza">
+  <h2 id="confianza">Cómo se publican los resultados</h2>
+  <ul class="lista-check chico">
+    <li>Los sorteos nuevos se publican solo cuando la combinación coincide en dos orígenes. Si las dos
+    fuentes no coinciden, el sorteo no se publica y queda marcado para revisión manual.</li>
+    <li>El archivo histórico importado de fuentes públicas se identifica como no cotejado. Solo los sorteos
+    comparados número por número contra el documento oficial llevan el sello
+    "Verificado". Los que aún no se han cotejado lo dicen con claridad.</li>
+    <li>Los montos de premios se muestran solo para el sorteo más reciente, que es el único con cifras
+    confirmadas. Las cifras viejas no se reutilizan como si fueran del sorteo actual.</li>
+    <li>Todo el detalle está en <a href="/metodologia/">metodología</a> y
+    <a href="/fuentes/">fuentes de los datos</a>.</li>
+  </ul>
+</section>
+
+{% if faqs %}
+<section class="margen-arriba hoja faq" aria-labelledby="faq-home">
+  <h2 id="faq-home">Preguntas frecuentes</h2>
+  {% for f in faqs %}
+  <details>
+    <summary>{{ f.p }}</summary>
+    <p>{{ f.r }}</p>
+  </details>
+  {% endfor %}
+</section>
+{% endif %}
+<script type="application/json" id="indice-sorteos" data-src="/assets/data/indice-sorteos.json"></script>
+{% endblock %}

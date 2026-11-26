@@ -1,0 +1,77 @@
+{
+  "style_anchor": "photorealistic photography, editorial magazine quality, shallow depth of field, warm studio lighting, rich cinematic color grading, clean composition, no text, no words, no letters, no numbers, no typography, no people, no faces, no hands, no logos, no watermarks",
+  "images": [
+    {
+      "id": "hero-home",
+      "filename": "hero-home.jpg",
+      "size": "1536x1024",
+      "prompt": "Extreme close-up of glossy lottery draw balls resting on a dark emerald green felt table, six balls in sharp focus in the foreground and more balls softly blurred into the background, smooth plain lacquered surfaces in cream white and deep green with no markings whatsoever, subtle golden rim lighting from the left, tiny specular highlights, cinematic warm studio light, elegant premium casino-like atmosphere, shallow depth of field, dark moody background vignette"
+    },
+    {
+      "id": "hub-melate",
+      "filename": "hub-melate.jpg",
+      "size": "1536x1024",
+      "prompt": "Six deep emerald green glossy draw balls arranged in a gentle arc on pure black background, with one single polished gold ball placed slightly apart at the right end, dramatic overhead studio lighting creating soft top highlights and deep reflections on the dark polished surface below, plain unmarked spherical surfaces, luxurious minimal still life, shallow depth of field, elegant premium lottery aesthetic"
+    },
+    {
+      "id": "hub-tris",
+      "filename": "hub-tris.jpg",
+      "size": "1536x1024",
+      "prompt": "Five matte white ceramic square tiles standing upright on a warm light wooden table surface, plain blank faces with no markings, soft warm directional light from the upper left casting long gentle shadows, cream and amber color palette, minimal clean still life composition with generous negative space on the left, shallow depth of field, warm cozy editorial photography"
+    },
+    {
+      "id": "hub-chispazo",
+      "filename": "hub-chispazo.jpg",
+      "size": "1536x1024",
+      "prompt": "Five small glossy draw balls floating above a deep midnight blue velvet surface, gentle sparkles and tiny light flares scattered around them like electric sparks, cool blue and cyan lighting with a hint of magenta rim light, plain unmarked spherical surfaces, mysterious dark atmospheric background, shallow depth of field, cinematic still life"
+    },
+    {
+      "id": "hub-retro",
+      "filename": "hub-retro.jpg",
+      "size": "1536x1024",
+      "prompt": "Vintage lottery draw balls on a weathered warm wooden table, muted amber and burnt orange color palette, aged cream colored balls with plain worn surfaces and no markings, nostalgic 1970s film photography look, soft golden haze and visible light bloom, dust particles in the air, shallow depth of field, warm nostalgic still life"
+    },
+    {
+      "id": "hub-revancha",
+      "filename": "hub-revancha.jpg",
+      "size": "1536x1024",
+      "prompt": "Five glossy draw balls standing on a mirror-smooth dark glass surface that reflects them perfectly below, the reflection slightly softer and darker than the balls themselves, deep teal and gold color palette, dramatic side lighting creating a second shadow image, concept of a second chance, plain unmarked spherical surfaces, minimal elegant composition, shallow depth of field"
+    },
+    {
+      "id": "hub-gana-gato",
+      "filename": "hub-gana-gato.jpg",
+      "size": "1536x1024",
+      "prompt": "Elegant black cat silhouette sitting in profile in front of a dark charcoal background, rendered as a sleek graphic shape without visible facial detail, three polished golden draw balls resting in the foreground on a dark surface with warm reflective highlights, luxurious gold and black color palette, dramatic rim lighting outlining the silhouette, minimal sophisticated composition, shallow depth of field"
+    },
+    {
+      "id": "hub-comprobar",
+      "filename": "hub-comprobar.jpg",
+      "size": "1536x1024",
+      "prompt": "Close-up corner of a blank cream paper ticket lying on a dark wooden desk, the paper completely empty with no printing or writing of any kind, a classic wooden pencil resting diagonally beside it, soft warm desk lamp light from the upper right, cozy intimate atmosphere, shallow depth of field with the near corner of the ticket in crisp focus, editorial still life photography"
+    },
+    {
+      "id": "hub-como-cobrar",
+      "filename": "hub-como-cobrar.jpg",
+      "size": "1536x1024",
+      "prompt": "Clean bright modern office desk from above at a slight angle, a blank paper ticket and a dark leather document holder with a few white blank cards beside it, a small potted green plant at the edge of the frame, natural daylight streaming from a large window, fresh airy atmosphere, warm neutral tones, plain empty paper surfaces with absolutely no printing, organized minimal composition, shallow depth of field"
+    },
+    {
+      "id": "hub-historico",
+      "filename": "hub-historico.jpg",
+      "size": "1536x1024",
+      "prompt": "Rows of glossy draw balls receding into the distance on a dark shelf surface, ordered like an archive, the nearest balls crisp and detailed with the farthest fading into soft blur, cool green and warm amber lighting contrast, plain unmarked spherical surfaces, strong perspective lines leading the eye inward, concept of an extensive historical archive, moody atmospheric depth, shallow depth of field"
+    },
+    {
+      "id": "generador",
+      "filename": "generador.jpg",
+      "size": "1536x1024",
+      "prompt": "Draw balls scattered loosely across a warm light gray concrete surface as if just tossed, a mix of green white and gold balls at random angles, some balls rolling with motion blur trails, bright even daylight from above, playful dynamic arrangement, plain unmarked spherical surfaces, clean minimal background with negative space, shallow depth of field"
+    },
+    {
+      "id": "bolsa",
+      "filename": "bolsa.jpg",
+      "size": "1536x1024",
+      "prompt": "Golden draw balls clustered at the bottom of the frame with a radiant warm golden glow rising above them, soft light rays and floating bokeh particles in a dark background, luxurious rich amber and gold palette, dramatic backlighting creating a halo effect, plain unmarked spherical surfaces, concept of a growing accumulated prize pool, cinematic elegant still life"
+    }
+  ]
+}

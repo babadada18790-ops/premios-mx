@@ -1,0 +1,282 @@
+{% extends "base.html" %}
+{% block cuerpo %}
+<nav class="migas" aria-label="Ruta">
+  <a href="/">Inicio</a> › <a href="/{{ d.info.slug }}/">{{ d.info.nombre }}</a> › <span>Sorteo {{ s.concurso }}</span>
+</nav>
+
+
+<article>
+<section class="hero">
+  <h1>{{ d.info.nombre }} del {{ s.fecha | fecha_media }}: números ganadores (sorteo {{ s.concurso }})</h1>
+  <p>Sorteo del {{ s.fecha | fecha_larga }}{% if s.get('edicion') %} · {{ s.get('edicion') }}{% endif %}.
+  Actualizado al {{ generado }} (hora del centro de México).</p>
+</section>
+
+{% if imagen is defined and imagen and imagen_compacta %}
+<figure class="portada portada--compacta">
+  <img src="{{ imagen.src }}" alt="{{ imagen.alt }}" width="{{ imagen.ancho }}" height="{{ imagen.alto }}"
+       loading="lazy" decoding="async">
+</figure>
+{% endif %}
+
+<section class="hoja" aria-labelledby="numeros" data-sorteo="{{ s.fecha }}">
+  <h2 id="numeros" class="solo-lectores">Combinación ganadora</h2>
+  {% if d.info.slug == "gana-gato" and s.numeros|length == 8 %}
+  <div class="tablero-gato" role="img" aria-label="Tablero ganador: {{ s.numeros|join(', ') }}, casilla central comodín">
+    <span class="bola bola-grande" style="--i:0">{{ s.numeros[0] }}</span>
+    <span class="bola bola-grande" style="--i:1">{{ s.numeros[1] }}</span>
+    <span class="bola bola-grande" style="--i:2">{{ s.numeros[2] }}</span>
+    <span class="bola bola-grande" style="--i:3">{{ s.numeros[3] }}</span>
+    <span class="bola bola-grande bola-comodin" style="--i:4">Comodín</span>
+    <span class="bola bola-grande" style="--i:5">{{ s.numeros[4] }}</span>
+    <span class="bola bola-grande" style="--i:6">{{ s.numeros[5] }}</span>
+    <span class="bola bola-grande" style="--i:7">{{ s.numeros[6] }}</span>
+    <span class="bola bola-grande" style="--i:8">{{ s.numeros[7] }}</span>
+  </div>
+  <p class="chico texto-tenue">Tablero 3 × 3: la casilla central es el comodín, no es un número sorteado.
+  Las ocho posiciones se leen de izquierda a derecha y de arriba abajo.</p>
+  {% else %}
+  <div class="bolas bolas-anim">
+    {% for n in s.numeros %}<span class="bola bola-grande" style="--i:{{ loop.index0 }}">{{ n }}</span>{% endfor %}
+    {% if s.get('adicional') %}<span class="bola bola-grande bola-adicional" style="--i:{{ s.numeros|length }}" title="Número adicional">{{ s.get('adicional') }}</span>{% endif %}
+  </div>
+  {% endif %}
+  {% if s.get('adicional') %}<p class="chico texto-tenue">El número en dorado es el adicional: participa en las categorías
+  de 5 y 4 aciertos con adicional.</p>{% endif %}
+
+  <p>
+    {% if verificado %}
+    <span class="sello">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg>
+      Verificado con el PDF oficial · {{ verificado_fecha | fecha_media }}
+    </span>
+    {% else %}
+    <span class="sello sello-pendiente">Fuente: contraste — pendiente de verificación oficial</span>
+    {% endif %}
+  </p>
+
+  {% set texto_wa = d.info.nombre ~ " " ~ s.concurso ~ ": " ~ s.numeros|join(", ") ~ (" + adicional " ~ s.get('adicional')|string if s.get('adicional') else "") ~ " — Resultados en " ~ site %}
+  <div class="compartir" data-compartir data-url="{{ canonical }}">
+    <a class="boton boton-wa" href="https://wa.me/?text={{ (texto_wa ~ ' ' ~ canonical) | urlencode }}"
+       target="_blank" rel="noopener" data-accion="whatsapp">Compartir en WhatsApp</a>
+    <button class="boton boton-copiar" type="button" data-accion="copiar">Copiar enlace</button>
+    <span class="compartir-aviso" role="status"></span>
+  </div>
+
+  {% if ficha %}
+  <dl class="ficha-datos">
+    <div><dt>Suma de los números</dt><dd>{{ ficha.suma }}</dd></div>
+    <div><dt>Pares / impares</dt><dd>{{ ficha.pares }} / {{ ficha.impares }}</dd></div>
+    {% if ficha.bolsa %}<div><dt>Bolsa publicada</dt><dd>{{ ficha.bolsa }}</dd></div>{% endif %}
+    <div><dt>Sorteos en el archivo</dt><dd>{{ ficha.total_sorteos }}</dd></div>
+  </dl>
+  <p class="chico">
+    {% if ficha.bolsa %}La bolsa en juego en este sorteo fue de <strong>{{ ficha.bolsa }}</strong>. {% endif %}
+    Los {{ s.numeros|length }} números de esta combinación suman <strong>{{ ficha.suma }}</strong>
+    ({{ ficha.pares }} pares y {{ ficha.impares }} impares).
+  </p>
+  {% endif %}
+
+  {% if contexto %}
+  {% set rep = contexto.repeticion %}
+  <h3 id="repeticion">¿Se ha repetido antes esta combinación?</h3>
+  <p>En los {{ rep.total_sorteos }} sorteos de {{ d.info.nombre }} que cubre el archivo, esta combinación completa
+  ha salido <strong>{{ rep.veces }} {{ 'vez' if rep.veces == 1 else 'veces' }}</strong>, contando este sorteo.</p>
+  {% if rep.anteriores %}
+  <ul class="chico">
+    {% for a in rep.anteriores %}
+    <li><a href="/{{ d.info.slug }}/{{ a.concurso }}/">Sorteo {{ a.concurso }}</a>{% if a.fecha %} · {{ a.fecha | fecha_media }}{% endif %}</li>
+    {% endfor %}
+  </ul>
+  {% if rep.veces_anteriores > 5 %}<p class="chico texto-tenue">Se listan las cinco apariciones más recientes.</p>{% endif %}
+  {% else %}
+  <p class="chico texto-tenue">No hay ningún sorteo anterior con esta misma combinación. Que no haya salido antes
+  no cambia la probabilidad de la próxima: cada sorteo es independiente.</p>
+  {% endif %}
+  {% endif %}
+
+  <div class="aviso margen-arriba">
+    <strong>Puntos clave</strong>
+    <ul class="chico" style="margin-bottom:0">
+      <li>Sorteo <strong>#{{ s.concurso }}</strong> de {{ d.info.nombre }}, {{ s.fecha | fecha_media }}.</li>
+      <li>Combinación ganadora: <strong>{{ s.numeros|join(', ') }}</strong>{% if s.get('adicional') %} y adicional <strong>{{ s.get('adicional') }}</strong>{% endif %}.</li>
+      {% if s.get('bolsa') %}<li>Bolsa publicada: <strong>{{ s.get('bolsa') }}</strong>.</li>{% endif %}
+      <li>Plazo para cobrar: 60 días naturales desde el día siguiente al sorteo.</li>
+    </ul>
+  </div>
+</section>
+
+{% if d.premios %}
+<section class="margen-arriba hoja" aria-labelledby="premios-sorteo">
+  <h2 id="premios-sorteo">{% if es_actual %}Premios del sorteo {{ s.concurso }}{% else %}Categorías de premio de {{ d.info.nombre }}{% endif %}</h2>
+  <div class="tabla-envoltura">
+    <table>
+      <caption>{% if es_actual %}Monto pagado por ganador en cada categoría · {{ d.info.nombre }} #{{ s.concurso }}{% else %}Promedio por ganador y probabilidad de cada categoría · {{ d.info.nombre }}{% endif %}</caption>
+      <thead>
+        <tr><th>Lugar</th><th>Aciertos</th>{% if es_actual %}<th class="num">Pagado</th>{% else %}<th class="num">Promedio</th>{% endif %}<th class="num">Probabilidad</th></tr>
+      </thead>
+      <tbody>
+        {% for p in d.premios %}
+        <tr>
+          <td><strong>{{ p.lugar }}</strong></td>
+          <td>{{ p.aciertos }}</td>
+          <td class="num">{{ p.ultimo if es_actual else p.promedio }}</td>
+          <td class="num">{{ p.probabilidad }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="chico texto-tenue">
+  {% if es_actual %}
+    "Sin ganadores" significa que nadie acertó esa categoría en este sorteo; el monto pasa a la bolsa del
+    siguiente. <a href="/{{ d.info.slug }}/{{ s.concurso }}/premios/">Ver desglose y promedios históricos</a>.
+  {% else %}
+    El monto pagado por categoría solo se publica para el sorteo más reciente, que es el único con cifras
+    confirmadas. En este se muestran el promedio histórico y la probabilidad de cada categoría.
+  {% endif %}</p>
+</section>
+{% endif %}
+
+{% if s.get('premios_detalle') %}
+<section class="margen-arriba hoja" aria-labelledby="premios-detalle">
+  <h2 id="premios-detalle">Premios y número de ganadores del sorteo {{ s.concurso }}</h2>
+  <div class="tabla-envoltura">
+    <table>
+      <caption>Monto por ganador y ganadores de cada categoría · {{ d.info.nombre }} #{{ s.concurso }}</caption>
+      <thead>
+        <tr><th>Lugar</th><th>Aciertos</th><th class="num">Ganadores</th><th class="num">Premio individual</th></tr>
+      </thead>
+      <tbody>
+        {% for p in s.premios_detalle %}
+        <tr>
+          <td><strong>{{ p.lugar }}</strong></td>
+          <td>{{ p.aciertos }}</td>
+          <td class="num">{{ "{:,}".format(p.ganadores) }}</td>
+          <td class="num">{{ p.premio }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="chico texto-tenue">Montos y ganadores de este sorteo, según la fuente de contraste.
+  El premio individual es lo que cobró cada ganador de esa categoría.</p>
+</section>
+{% endif %}
+
+<section class="margen-arriba hoja" aria-labelledby="numeros-del-sorteo">
+  <h2 id="numeros-del-sorteo">Cada número de este sorteo</h2>
+  <p class="chico texto-tenue">Frecuencia histórica y última aparición de cada número de la combinación. El puesto
+  compara cada número con los {{ d.stats.filas|length }} números de la esfera: cuanto más arriba, más veces ha salido en el archivo. La frecuencia describe el pasado y no
+  cambia la probabilidad del próximo sorteo.</p>
+  <div class="tabla-envoltura">
+    <table>
+      <caption>Combinación de {{ d.info.nombre }} #{{ s.concurso }} · {{ d.stats.total_sorteos }} sorteos analizados</caption>
+      <thead><tr><th>Número</th><th class="num">Veces</th><th>Puesto</th><th>Frecuencia</th><th>Última aparición</th><th class="num">Sorteos sin salir</th></tr></thead>
+      <tbody>
+        {% for n in s.numeros | unique | list %}
+        {% set fila = (d.stats.filas | selectattr("numero", "equalto", n) | list)[0] %}
+        {% set nivel = contexto.distribucion.por_numero.get(n) %}
+        <tr>
+          <td><a href="/{{ d.info.slug }}/numero/{{ n }}/"><span class="bola bola-chica bola-gris">{{ n }}</span> Ver número {{ n }}</a></td>
+          <td class="num">{{ fila.veces }}</td>
+          <td class="num">{% if nivel %}{{ nivel.posicion }} de {{ nivel.de }}{% else %}—{% endif %}</td>
+          <td>{% if nivel %}<span class="nivel nivel-{{ nivel.nivel }}">{% if nivel.nivel == 'alta' %}Alta{% elif nivel.nivel == 'media' %}Media{% else %}Baja{% endif %}</span>{% else %}—{% endif %}</td>
+          <td>{{ fila.ultima_fecha | fecha_media if fila.ultima_fecha else "—" }}</td>
+          <td class="num">{{ fila.ausencia }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if s.numeros | unique | list | length < s.numeros | length %}
+  <p class="chico texto-tenue">Esta combinación repite algún número: en la tabla cada número aparece una sola vez,
+  aunque haya salido más de una posición.</p>
+  {% endif %}
+  {% if contexto.distribucion.grafico %}
+  <figure class="grafico">
+    <canvas height="200" data-grafico='{{ {"tipo":"barras","datos":contexto.distribucion.grafico,"alto":200} | tojson }}'></canvas>
+    <figcaption>Apariciones de cada número de este sorteo en los {{ d.stats.total_sorteos }} sorteos del archivo.</figcaption>
+  </figure>
+  {% endif %}
+  {% if contexto.distribucion.tramo %}
+  <h3>Dónde cae la suma de este sorteo</h3>
+  <p class="chico">La suma es <strong>{{ contexto.distribucion.suma }}</strong>. En el archivo,
+  {{ contexto.distribucion.veces_suma }} {{ 'sorteo sumó' if contexto.distribucion.veces_suma == 1 else 'sorteos sumaron' }}
+  exactamente eso y {{ contexto.distribucion.menores }} ({{ contexto.distribucion.porcentaje_menores }} %)
+  {{ 'sumó menos' if contexto.distribucion.menores == 1 else 'sumaron menos' }}. Cae en el tramo <strong>{{ contexto.distribucion.tramo.etiqueta }}</strong> del histograma, que reúne
+  {{ contexto.distribucion.tramo.valor }} sorteos de {{ contexto.distribucion.total_sumas }}.</p>
+  {% endif %}
+</section>
+
+{% if contexto.anio_anterior %}
+{% set comp = contexto.anio_anterior %}
+<section class="margen-arriba hoja" aria-labelledby="anio-anterior">
+  <h2 id="anio-anterior">Este sorteo frente al del año anterior</h2>
+  <p class="chico texto-tenue">Se compara con {{ comp.criterio }}. Los sorteos son independientes entre sí: la
+  comparación es informativa, no un pronóstico.</p>
+  <div class="tabla-envoltura">
+    <table>
+      <caption>{{ d.info.nombre }}: sorteo {{ s.concurso }} y su equivalente de un año antes</caption>
+      <thead><tr><th></th><th>#{{ s.concurso }}</th><th><a href="/{{ d.info.slug }}/{{ comp.concurso }}/">#{{ comp.concurso }}</a></th></tr></thead>
+      <tbody>
+        <tr><th>Fecha</th><td>{{ s.fecha | fecha_media }}</td><td>{{ comp.fecha | fecha_media }}</td></tr>
+        <tr><th>Combinación</th>
+          <td>{% for n in s.numeros %}<span class="bola bola-chica bola-gris">{{ n }}</span> {% endfor %}{% if s.get('adicional') %}<span class="bola bola-chica bola-adicional">{{ s.get('adicional') }}</span>{% endif %}</td>
+          <td>{% for n in comp.numeros %}<span class="bola bola-chica bola-gris">{{ n }}</span> {% endfor %}{% if comp.adicional %}<span class="bola bola-chica bola-adicional">{{ comp.adicional }}</span>{% endif %}</td>
+        </tr>
+        <tr><th>Suma</th><td class="num">{{ ficha.suma }}</td><td class="num">{{ comp.suma }}</td></tr>
+        <tr><th>Pares / impares</th><td class="num">{{ ficha.pares }} / {{ ficha.impares }}</td><td class="num">{{ comp.pares }} / {{ comp.impares }}</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="chico">Números en común entre los dos sorteos: <strong>{{ comp.comunes }}</strong>
+  de {{ s.numeros|length }}.</p>
+</section>
+{% endif %}
+
+<section class="margen-arriba rejilla rejilla-2">
+  <div class="hoja">
+    <h2>Comprueba tu boleto</h2>
+    <p class="chico">Escribe tus {{ d.info.bolas }} números y compara con la combinación de este sorteo y los
+    últimos 30 sorteos del juego.</p>
+    <p><a class="boton" href="/comprobar/{{ d.info.slug }}/">Comprobar boleto de {{ d.info.nombre }}</a></p>
+  </div>
+  <div class="hoja">
+    <h2>Documento oficial</h2>
+    <p class="chico">El organismo publica un documento diario con el detalle de premios por sorteo.
+    Es la referencia para revisar montos y categorías.</p>
+    <p class="chico"><a href="https://www.loterianacional.gob.mx/Mascarillas/Mascarillas" rel="nofollow noopener" target="_blank">
+      Consultar documentos oficiales de premios</a> (sitio externo)</p>
+  </div>
+</section>
+
+<section class="margen-arriba hoja">
+  <h2>Navegación entre sorteos</h2>
+  <p class="chico">
+    {% if siguiente_sorteo %}← <a href="/{{ d.info.slug }}/{{ siguiente_sorteo.concurso }}/">Sorteo {{ siguiente_sorteo.concurso }} ({{ siguiente_sorteo.fecha | fecha_media }})</a>{% endif %}
+    &nbsp;·&nbsp;
+    {% if previo %}<a href="/{{ d.info.slug }}/{{ previo.concurso }}/">Sorteo {{ previo.concurso }} ({{ previo.fecha | fecha_media }})</a> →{% endif %}
+  </p>
+  <p class="chico">
+    <a href="/{{ d.info.slug }}/historico/">Todos los sorteos de {{ d.info.nombre }}</a> ·
+    <a href="/fecha/{{ s.fecha }}/">Todos los resultados del {{ s.fecha | fecha_media }}</a> ·
+    <a href="/{{ d.info.slug }}/estadisticas/">Estadísticas de {{ d.info.nombre }}</a> ·
+    <a href="/{{ d.info.slug }}/hoy/">Resultado de hoy</a> ·
+    <a href="/{{ d.info.slug }}/como-jugar/">Cómo jugar</a>
+  </p>
+</section>
+
+{% if faqs %}
+<section class="margen-arriba hoja faq" aria-labelledby="faq-sorteo">
+  <h2 id="faq-sorteo">Preguntas sobre este sorteo</h2>
+  {% for f in faqs %}
+  <details>
+    <summary>{{ f.p }}</summary>
+    <p>{{ f.r }}</p>
+  </details>
+  {% endfor %}
+</section>
+{% endif %}
+</article>
+{% endblock %}

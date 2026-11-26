@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ titulo }}</title>
+<meta name="description" content="{{ descripcion }}">
+<link rel="canonical" href="{{ canonical }}">
+{% if noindex %}
+<meta name="robots" content="noindex, nofollow">
+{% else %}
+<meta name="robots" content="index, follow, max-image-preview:large">
+{% endif %}
+<meta name="theme-color" content="#0a7d4f">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="{{ site }}">
+<meta property="og:locale" content="es_MX">
+<meta property="og:title" content="{{ titulo }}">
+<meta property="og:description" content="{{ descripcion }}">
+<meta property="og:url" content="{{ canonical }}">
+{% if og is defined and og %}
+<meta property="og:image" content="{{ base_url }}{{ og.src }}">
+<meta property="og:image:width" content="{{ og.ancho }}">
+<meta property="og:image:height" content="{{ og.alto }}">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:alt" content="{{ titulo }}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="{{ base_url }}{{ og.src }}">
+{% elif imagen is defined and imagen %}
+<meta property="og:image" content="{{ base_url }}{{ imagen.src }}">
+<meta property="og:image:width" content="{{ imagen.ancho }}">
+<meta property="og:image:height" content="{{ imagen.alto }}">
+<meta name="twitter:card" content="summary_large_image">
+{% endif %}
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/base.css">
+<script type="application/ld+json">{{ jsonld | safe }}</script>
+</head>
+{% set acento = acento_pagina if acento_pagina is defined else (juegos[juego].color if (juego is defined and juego in juegos) else '#0a7d4f') %}
+<body{% if juego is defined and juego in juegos %} class="juego-{{ juego|replace('_','-') }}"{% endif %} data-resultado="{{ resultado_fecha|default('', true) }}" style="--acento:{{ acento }}">
+<a class="skip" href="#contenido">Saltar al contenido</a>
+
+<header class="cabecera">
+  <div class="envoltura cabecera-fila">
+    <a class="marca" href="/">
+      <span class="marca-icono" aria-hidden="true">MX</span>
+      <span class="marca-texto">{{ site }}<small>Sorteos electrónicos</small></span>
+    </a>
+    <nav class="nav" aria-label="Principal">
+      <a href="/melate/">Melate</a>
+      <a href="/tris/">Tris</a>
+      <a href="/chispazo/">Chispazo</a>
+      <a href="/melate-retro/">Retro</a>
+      <a href="/gana-gato/">Gana Gato</a>
+      <a href="/comprobar/">Comprobar</a>
+    </nav>
+    <nav class="nav-secundaria" aria-label="Herramientas">
+      <a href="/generador/">Generador</a>
+      <a href="/bolsa-acumulada/">Bolsa</a>
+      <a href="/historico/">Histórico</a>
+      <a href="/como-cobrar/">Cómo cobrar</a>
+    </nav>
+  </div>
+</header>
+
+<main id="contenido" class="envoltura">
+{% if imagen is defined and imagen and (imagen_compacta is not defined or not imagen_compacta) %}
+  <figure class="portada">
+    <img src="{{ imagen.src }}" alt="{{ imagen.alt }}" width="{{ imagen.ancho }}" height="{{ imagen.alto }}"
+         {% if ruta == "/" %}loading="eager" fetchpriority="high"{% else %}loading="lazy" decoding="async"{% endif %}>
+  </figure>
+{% endif %}
+
+{% if contador_juego is defined and contador_juego %}
+  {% set prox = (proximos_json | from_json).get(contador_juego) %}
+  <section class="contador" data-contador="{{ contador_juego }}" aria-label="Próximo sorteo">
+    <div class="contador-caja">
+      <p class="contador-titulo">
+        <span class="contador-punto" aria-hidden="true"></span>
+        Próximo sorteo{% if prox %} · {{ prox.etiqueta }}{% endif %}
+      </p>
+      <p class="contador-reloj" data-cd-reloj aria-live="off">
+        {%- if prox -%}
+          {{ prox.dia_semana }} {{ prox.fecha_texto }} · {{ prox.hora }} h (CDMX)
+        {%- else -%}—{%- endif -%}
+      </p>
+      <p class="contador-nota" data-cd-nota>
+        {%- if prox -%}Consulta la hora del próximo sorteo.
+        {%- endif -%}
+      </p>
+      <noscript><p class="contador-nota">Activa JavaScript para ver la cuenta regresiva.
+        {% if prox %}Próximo sorteo: {{ prox.dia_semana }} {{ prox.fecha_texto }}, {{ prox.hora }} h (CDMX).{% endif %}
+      </p></noscript>
+    </div>
+  </section>
+{% endif %}
+
+{% block cuerpo %}{% endblock %}
+</main>
+
+<footer class="pie">
+  <div class="envoltura">
+    <div class="pie-grid">
+      <div>
+        <p class="pie-marca">{{ site }}</p>
+        <p class="pie-texto">{{ tagline }}. Sitio informativo independiente: no vendemos boletos y no tenemos
+        relación oficial con Pronósticos para la Asistencia Pública ni con Lotería Nacional.</p>
+      </div>
+      <div>
+        <p class="pie-titulo">Sorteos</p>
+        <ul>
+          {% for clave, j in juegos.items() %}
+          <li><a href="/{{ j.slug }}/">{{ j.nombre }}</a></li>
+          {% endfor %}
+        </ul>
+      </div>
+      <div>
+        <p class="pie-titulo">Herramientas</p>
+        <ul>
+          <li><a href="/comprobar/">Comprobar boleto</a></li>
+          <li><a href="/generador/">Generador de números</a></li>
+          <li><a href="/bolsa-acumulada/">Bolsa acumulada</a></li>
+          <li><a href="/historico/">Archivo histórico</a></li>
+          <li><a href="/como-cobrar/">Cómo cobrar un premio</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="pie-titulo">Sobre el sitio</p>
+        <ul>
+          <li><a href="/sobre-nosotros/">Sobre nosotros</a></li>
+          <li><a href="/contacto/">Contacto</a></li>
+          <li><a href="/fuentes/">Fuentes de los datos</a></li>
+          <li><a href="/metodologia/">Metodología</a></li>
+          <li><a href="/privacidad/">Privacidad</a></li>
+          <li><a href="/terminos/">Términos de uso</a></li>
+          <li>Solo para mayores de 18 años.</li>
+        </ul>
+      </div>
+    </div>
+    <p class="pie-legal">© {{ anio }} {{ site }} · Información actualizada al {{ generado }} (hora del centro de México).
+    Los datos se publican con fines informativos y estadísticos. Verifica siempre tu boleto en un punto autorizado.</p>
+    <p class="pie-legal">Sitio independiente, no afiliado a Pronósticos para la Asistencia Pública ni a Lotería Nacional.</p>
+  </div>
+</footer>
+<script type="application/json" id="datos-horarios">{{ horarios_json | safe }}</script>
+{% if fechas_json is defined and fechas_json %}
+<script type="application/json" id="datos-fechas" data-src="/assets/data/fechas.json"></script>
+{% endif %}
+<script src="/assets/app.js" defer></script>
+</body>
+</html>

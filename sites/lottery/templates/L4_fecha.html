@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block cuerpo %}
+<nav class="migas" aria-label="Ruta"><a href="/">Inicio</a> › <span>Resultados del {{ fecha | fecha_media }}</span></nav>
+
+<section class="hero">
+  <h1>Resultados de todos los sorteos del {{ fecha | fecha_larga }}</h1>
+  <p>Todas las combinaciones ganadoras del día en México, ordenadas por sorteo. Horarios en tiempo del centro
+  de México (CDMX).</p>
+</section>
+
+<div class="rejilla rejilla-2">
+{% for juego, lista in deldia.items() %}
+  <section class="hoja hoja-compacta">
+    <h2><a href="/{{ juegos[juego].slug }}/{{ lista[0].concurso }}/">{{ juegos[juego].nombre }}</a></h2>
+    {% for s in lista %}
+    <div class="bola-fila">
+      <span class="bola-etiqueta"><a href="/{{ juegos[juego].slug }}/{{ s.concurso }}/">{% if s.get('edicion') %}{{ s.get('edicion') }}{% else %}Sorteo{% endif %} #{{ s.concurso }}</a></span>
+      {% for n in s.numeros %}<span class="bola bola-chica">{{ n }}</span>{% endfor %}
+      {% if s.get('adicional') %}<span class="bola bola-chica bola-adicional">{{ s.get('adicional') }}</span>{% endif %}
+    </div>
+    {% endfor %}
+    <p class="chico">{% for s in lista %}<a href="/{{ juegos[juego].slug }}/{{ s.concurso }}/">Ver sorteo #{{ s.concurso }} de {{ juegos[juego].nombre }}</a>{% if not loop.last %} · {% endif %}{% endfor %}</p>
+  </section>
+{% endfor %}
+</div>
+
+<section class="margen-arriba hoja">
+  <h2>Otros días</h2>
+  <p class="chico">Puedes cambiar la fecha en la barra de direcciones con el formato
+  <code>/fecha/AAAA-MM-DD/</code>, por ejemplo <code>/fecha/{{ fecha }}/</code>. El archivo por juego y por año
+  está en <a href="/historico/">histórico completo</a>.</p>
+  <p class="chico">Los resultados se publican tal como quedan confirmados; si un sorteo del día no aparece, es
+  porque la fuente aún no lo había publicado al momento de actualizar esta página.</p>
+</section>
+{% endblock %}

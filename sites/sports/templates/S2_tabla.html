@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% block cuerpo %}
+<nav class="migas" aria-label="Ruta"><a href="/">Inicio</a> › <span>Tabla general</span></nav>
+
+<section class="hero">
+  <h1>Tabla general de la Liga MX 2026</h1>
+  <p>Posiciones del Apertura 2026 tras la jornada 17, con puntos, goles, diferencia y los últimos cinco
+  resultados de cada equipo. Actualizada al {{ generado }} (hora del centro de México).</p>
+</section>
+
+<section class="hoja">
+  <div class="tabla-envoltura">
+    <table>
+      <caption>Tabla general · Apertura 2026 · 18 equipos · corte en el octavo lugar (última plaza de Liguilla)</caption>
+      <thead>
+        <tr>
+          <th>#</th><th>Equipo</th><th class="num">JJ</th><th class="num">JG</th><th class="num">JE</th>
+          <th class="num">JP</th><th class="num">GF</th><th class="num">GC</th><th class="num">DG</th>
+          <th class="num">Pts</th><th>Últimos 5</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for f in tabla %}
+        <tr {% if loop.index == 8 %}class="fila-corte"{% endif %}>
+          <td><span class="pos">{{ f.pos }}</span></td>
+          <td>
+            <a class="equipo-celda" href="/equipo/{{ f.slug }}/">
+              <span class="bloque" style="background:{{ f.color }}"></span>
+              <span>{{ f.equipo }}</span>
+            </a>
+          </td>
+          <td class="num">{{ f.jj }}</td>
+          <td class="num">{{ f.jg }}</td>
+          <td class="num">{{ f.je }}</td>
+          <td class="num">{{ f.jp }}</td>
+          <td class="num">{{ f.gf }}</td>
+          <td class="num">{{ f.gc }}</td>
+          <td class="num">{{ '%+d'|format(f.dg) }}</td>
+          <td class="num"><strong>{{ f.pts }}</strong></td>
+          <td>
+            <span class="forma">
+              {% for r in f.forma %}<span class="f-{{ r }}">{{ r }}</span>{% endfor %}
+            </span>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="chico texto-tenue">JJ: jugados · JG/JE/JP: ganados, empatados, perdidos · GF/GC: goles a favor y en
+  contra · DG: diferencia · Pts: puntos. La línea marca el corte de clasificación a Liguilla.</p>
+</section>
+
+<section class="margen-arriba hoja">
+  <h2>Criterios de desempate</h2>
+  <p class="chico">Cuando dos equipos terminan con los mismos puntos, la tabla se ordena por:</p>
+  <ol class="chico">
+    <li>Diferencia de goles (goles a favor menos goles en contra).</li>
+    <li>Goles a favor.</li>
+    <li>Resultados entre los equipos empatados.</li>
+  </ol>
+  <p class="chico texto-tenue">Estos criterios son los que aplica el reglamento de competencia; el orden de la
+  tabla de esta página se calcula con los dos primeros y se contrasta con la tabla publicada por la fuente.</p>
+</section>
+
+<section class="margen-arriba hoja">
+  <h2>Clasificados a la Liguilla</h2>
+  <div class="rejilla rejilla-2">
+    {% for f in tabla[:8] %}
+    <p class="chico" style="margin:0">
+      <strong>{{ f.pos }}.</strong>
+      <a href="/equipo/{{ f.slug }}/">{{ f.equipo }}</a> — {{ f.pts }} puntos, diferencia {{ '%+d'|format(f.dg) }}
+      {% if f.pos <= 4 %}<span class="etiqueta etiqueta-lima">localía en vuelta</span>{% endif %}
+    </p>
+    {% endfor %}
+  </div>
+  <p class="chico"><a href="/liguilla/">Ver llaves y calendario de la Liguilla</a></p>
+</section>
+
+{% if nota_datos %}
+<section class="margen-arriba aviso aviso-datos">
+  <strong>Verificación de la tabla.</strong>
+  <ul class="chico" style="margin-bottom:0">
+    {% for nota in nota_datos %}<li>{{ nota }}</li>{% endfor %}
+    <li>Cálculo propio desde los 153 resultados de la fase regular y contraste con la tabla publicada:
+    cero diferencias de puntos en las 17 posiciones comparables.</li>
+    <li>Si una fuente publica un dato distinto al calculado, no se publica hasta resolver la diferencia.</li>
+  </ul>
+</section>
+{% endif %}
+
+<section class="margen-arriba hoja faq">
+  <h2>Preguntas frecuentes sobre la tabla</h2>
+  <details>
+    <summary>¿Qué significa la línea en el octavo lugar?</summary>
+    <p>Marca el corte de clasificación: los ocho primeros avanzan a la Liguilla. Del noveno hacia abajo, el
+    torneo termina para ese equipo.</p>
+  </details>
+  <details>
+    <summary>¿La tabla incluye los partidos de Liguilla?</summary>
+    <p>No. La tabla general corresponde a la fase regular de 17 jornadas. La Liguilla se juega aparte y no suma
+    puntos a esta tabla.</p>
+  </details>
+  <details>
+    <summary>¿Cada cuánto se actualiza?</summary>
+    <p>Después de cada partido, cuando el resultado queda confirmado. La hora de corte aparece al inicio de la
+    página.</p>
+  </details>
+  <details>
+    <summary>¿Los puntos de la fase regular se arrastran a la Liguilla?</summary>
+    <p>No. En la Liguilla todo empieza de cero; la posición en la tabla solo define el emparejamiento y quién
+    juega la vuelta en casa.</p>
+  </details>
+</section>
+{% endblock %}

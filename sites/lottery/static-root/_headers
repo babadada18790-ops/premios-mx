@@ -1,0 +1,35 @@
+# Cloudflare Pages · cabeceras HTTP
+# Ojo: los archivos de /assets/ NO llevan hash en el nombre, así que no se pueden
+# marcar como immutable. Si algún día renombras base.css / app.js con hash,
+# sube max-age a 31536000 y añade "immutable".
+
+# --- Cabeceras comunes a todo el sitio ---
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: SAMEORIGIN
+  Permissions-Policy: geolocation=(), microphone=(), camera=(), payment=(), interest-cohort=()
+  Cache-Control: public, max-age=0, must-revalidate
+
+# --- HTML: siempre revalidar (el sitio se reconstruye a diario) ---
+/*.html
+  Cache-Control: public, max-age=0, must-revalidate
+
+# --- Estáticos: caché corta, se pueden revalidar por ETag ---
+/assets/*
+  Cache-Control: public, max-age=86400
+
+/assets/img/*
+  Cache-Control: public, max-age=604800
+
+# --- Sitemap y robots: nunca cachear agresivamente ---
+/sitemap.xml
+  Cache-Control: public, max-age=3600
+  Content-Type: application/xml; charset=utf-8
+
+/robots.txt
+  Cache-Control: public, max-age=3600
+
+# --- 404 no debe cachearse ---
+/404.html
+  Cache-Control: no-store

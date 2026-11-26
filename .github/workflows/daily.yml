@@ -1,0 +1,125 @@
+name: Actualización diaria
+
+# Recolecta los resultados del día, reconstruye el sitio, verifica que pase la
+# validación y dispara el despliegue en Cloudflare Pages. Si algo falla, avisa.
+#
+# Horarios en UTC. Ciudad de México es UTC-6 todo el año (no aplica horario de
+# verano desde 2022), así que cada línea lleva su equivalente local:
+#   19:20 UTC = 13:20 CDMX  (Tris 13:00)
+#   21:20 UTC = 15:20 CDMX  (Chispazo 15:00, Tris 15:00)
+#   23:20 UTC = 17:20 CDMX  (Tris 17:00)
+#   01:20 UTC = 19:20 CDMX  (Tris 19:00)
+#   03:05 UTC = 21:05 CDMX  (Melate, Revancha, Revanchita, Retro, Chispazo, Tris 21:00)
+#   05:40 UTC = 23:40 CDMX  (cierre del día y reconstrucción completa)
+
+on:
+  schedule:
+    - cron: "20 19 * * *"
+    - cron: "20 21 * * *"
+    - cron: "20 23 * * *"
+    - cron: "20 1 * * *"
+    - cron: "5 3 * * *"
+    - cron: "40 5 * * *"
+  workflow_dispatch:
+    inputs:
+      dias:
+        description: "Días hacia atrás para rellenar sorteos perdidos"
+        required: false
+        default: "7"
+
+concurrency:
+  group: actualizacion-diaria
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  actualizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    steps:
+      - name: Descargar el repositorio
+        uses: actions/checkout@v4
+
+      - name: Preparar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Instalar dependencias
+        run: pip install -r requirements.txt
+
+      - name: Rellenar sorteos que falten
+        run: python3 collectors/lottery/catchup.py --dias "${{ inputs.dias || '7' }}"
+
+      - name: Recolectar los resultados de hoy
+        run: python3 collectors/lottery/collect.py --offline
+
+      - name: Reconstruir y verificar
+        run: bash build.sh
+
+      - name: Guardar los datos nuevos en el repositorio
+        run: |
+          git config user.name "premiosmx-bot"
+          git config user.email "bot@premiosmx.com"
+          git add data
+          if git diff --cached --quiet; then
+            # Sin sorteos nuevos. GitHub desactiva los flujos programados cuando el
+            # repositorio pasa 60 días sin actividad, así que se deja un latido una
+            # vez al día (no en cada pasada) para que el cron siga vivo.
+            HOY=$(date -u +%F)
+            ULTIMO=$(python3 -c "import json,pathlib;p=pathlib.Path('data/lottery/ultima-ejecucion.json');print(json.loads(p.read_text())['ultima'][:10] if p.exists() else '')")
+            if [ "$HOY" != "$ULTIMO" ]; then
+              printf '{"ultima":"%s"}\n' "$(date -u +%FT%TZ)" > data/lottery/ultima-ejecucion.json
+              git add data/lottery/ultima-ejecucion.json
+            fi
+          fi
+          if git diff --cached --quiet; then
+            echo "Sin cambios que guardar."
+          else
+            git commit -m "datos: actualización $(date -u +'%Y-%m-%d %H:%M UTC')"
+            git push
+          fi
+
+      - name: Desplegar en Cloudflare Pages
+        env:
+          CF_PAGES_DEPLOY_HOOK: ${{ secrets.CF_PAGES_DEPLOY_HOOK }}
+        run: |
+          if [ -z "${CF_PAGES_DEPLOY_HOOK}" ]; then
+            echo "::error::Falta el secreto CF_PAGES_DEPLOY_HOOK (URL del Deploy Hook de Cloudflare Pages)."
+            exit 1
+          fi
+          curl -fsS --max-time 60 -X POST "${CF_PAGES_DEPLOY_HOOK}" -o /dev/null \
+            -w "Deploy hook: HTTP %{http_code}\n"
+
+      - name: Avisar del fallo
+        if: failure()
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          ALERT_WEBHOOK_URL: ${{ secrets.ALERT_WEBHOOK_URL }}
+        run: bash tools/notify-failure.sh
+
+      - name: Resumen
+        if: always()
+        run: |
+          {
+            echo "### Actualización diaria"
+            echo ""
+            echo "- Estado: ${{ job.status }}"
+            if [ -f logs/catchup.json ]; then
+              echo "- Sorteos añadidos por juego:"
+              echo '```json'
+              python3 -c "import json;print(json.dumps(json.load(open('logs/catchup.json'))['agregados'], ensure_ascii=False))"
+              echo '```'
+            fi
+            if [ -f logs/last_run.json ]; then
+              echo "- Colecta:"
+              echo '```json'
+              cat logs/last_run.json
+              echo '```'
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"

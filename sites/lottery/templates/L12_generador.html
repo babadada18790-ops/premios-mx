@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block cuerpo %}
+<nav class="migas" aria-label="Ruta"><a href="/">Inicio</a> › <span>Generador de números</span></nav>
+
+<section class="hero">
+  <h1>Generador de números al azar</h1>
+  <p>Genera una combinación aleatoria para el sorteo que elijas. Todo se ejecuta en tu navegador: no se guarda
+  nada ni se envía a ningún servidor.</p>
+</section>
+
+<section class="hoja" id="generador">
+  <div class="comprobar-campos">
+    <label>Sorteo
+      <select id="generador-juego">
+        {% for clave, d in datos.items() %}
+        <option value="{{ clave }}">{{ d.info.nombre }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label id="generador-adicional-caja">Incluir adicional
+      <span><input type="checkbox" id="generador-adicional" checked></span>
+    </label>
+  </div>
+
+  <div class="generador-salida" id="generador-salida" aria-live="polite"></div>
+
+  <div class="boton-fila">
+    <button class="boton" type="button" id="generador-accion">Generar otra combinación</button>
+    <button class="boton boton-copiar" type="button" id="generador-copiar">Copiar números</button>
+    <span class="compartir-aviso" id="generador-aviso" role="status"></span>
+  </div>
+
+  <div class="aviso margen-arriba">
+    <strong>Generado al azar. No aumenta la probabilidad de ganar.</strong>
+    <p class="chico" style="margin:8px 0 0">Cada combinación tiene exactamente la misma probabilidad que
+    cualquier otra, la hayas elegido tú o la haya generado este sitio. No hay números "calientes" ni
+    "atrasados" que tengan más posibilidades.</p>
+  </div>
+
+  <noscript>
+    <p class="chico">Este generador necesita JavaScript para funcionar. Mientras tanto puedes consultar las
+    <a href="/melate/estadisticas/">estadísticas históricas</a> o el
+    <a href="/historico/">archivo de resultados</a>.</p>
+  </noscript>
+</section>
+
+<section class="margen-arriba hoja">
+  <h2>Cómo se generan los números</h2>
+  <ul class="chico">
+    <li>Cada sorteo tiene su propio rango: Melate y Revancha usan 6 números del 1 al 56, Melate Retro 6 del 1
+    al 39, Chispazo 5 del 1 al 28, Tris 5 dígitos del 0 al 9 y Gana Gato 5 posiciones del 1 al 5.</li>
+    <li>Los números se extraen al azar con el generador aleatorio del navegador, sin repetir dentro de la misma
+    combinación (salvo Tris y Gana Gato, que admiten repetición por su propio formato).</li>
+    <li>Puedes fijar un número pulsándolo: se queda igual al volver a generar y el resto cambia.</li>
+    <li>La combinación que generes no se guarda: si cierras la página, desaparece.</li>
+  </ul>
+  <p class="chico"><a href="/comprobar/">Comprobar un boleto</a> ·
+  <a href="/bolsa-acumulada/">Bolsa acumulada</a> ·
+  <a href="/fuentes/">Fuentes de los datos</a></p>
+</section>
+
+{% if faqs %}
+<section class="margen-arriba hoja faq" aria-labelledby="faq-generador">
+  <h2 id="faq-generador">Preguntas frecuentes</h2>
+  {% for f in faqs %}
+  <details>
+    <summary>{{ f.p }}</summary>
+    <p>{{ f.r }}</p>
+  </details>
+  {% endfor %}
+</section>
+{% endif %}
+{% endblock %}

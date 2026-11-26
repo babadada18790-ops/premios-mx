@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% block cuerpo %}
+<nav class="migas" aria-label="Ruta">
+  <a href="/">Inicio</a> › <a href="/{{ d.info.slug }}/">{{ d.info.nombre }}</a> › <span>Cómo jugar</span>
+</nav>
+
+<section class="hero">
+  <h1>Cómo jugar {{ d.info.nombre }}: reglas y premios</h1>
+  <p>Cuántos números se eligen, cuándo se sortea, cómo se reparten las categorías y cómo se cobra un premio.
+  Esta página explica el juego; no vende boletos ni da recomendaciones de números.</p>
+</section>
+
+<section class="hoja" aria-labelledby="reglas">
+  <h2 id="reglas">Reglas del juego</h2>
+  <div class="tabla-envoltura">
+    <table>
+      <caption>Ficha de {{ d.info.nombre }}</caption>
+      <tbody>
+        <tr><th>Números por jugada</th><td>{{ d.info.bolas }}{% if d.info.adicional %} + 1 adicional{% endif %}</td></tr>
+        <tr><th>Rango de la esfera</th><td>{{ "0 al 9" if d.info.slug == "tris" else "1 al " ~ d.info.esfera }}</td></tr>
+        <tr><th>Días de sorteo</th><td>{{ d.info.dias }}</td></tr>
+        <tr><th>Hora del sorteo</th><td>{{ d.info.hora }}</td></tr>
+        <tr><th>Costo por jugada</th><td>{{ d.info.precio }}</td></tr>
+        <tr><th>Categorías de premio</th><td>{% if d.premios %}{{ d.premios|length }} categorías{% else %}Se detallan en la tabla del sorteo más reciente{% endif %}</td></tr>
+        <tr><th>Plazo para cobrar</th><td>60 días naturales desde el día siguiente al sorteo</td></tr>
+      </tbody>
+    </table>
+  </div>
+  {% if d.info.adicional %}
+  <p class="chico texto-tenue">El adicional es una bola extra que se sortea junto con la combinación principal.
+  No cuenta como acierto normal: participa en las categorías que lo requieren (por ejemplo, 5 aciertos más
+  adicional).</p>
+  {% endif %}
+  {% if d.info.slug in ["tris", "gana_gato"] %}
+  <p class="chico texto-tenue">En {{ d.info.nombre }} el formato del juego admite que un mismo valor se repita
+  dentro de la combinación; no es un error de la fuente ni de esta página.</p>
+  {% endif %}
+</section>
+
+{% if d.premios %}
+<section class="margen-arriba hoja" aria-labelledby="categorias">
+  <h2 id="categorias">Cómo se reparten las categorías</h2>
+  <p class="chico texto-tenue">Cada categoría tiene su propia probabilidad. El monto se reparte entre todos los
+  ganadores de la categoría, por eso varía de un sorteo a otro.</p>
+  <div class="tabla-envoltura">
+    <table>
+      <caption>Categorías de {{ d.info.nombre }} y probabilidad de cada una</caption>
+      <thead><tr><th>Lugar</th><th>Aciertos</th><th class="num">Probabilidad</th><th class="num">Promedio por ganador</th></tr></thead>
+      <tbody>
+        {% for p in d.premios %}
+        <tr>
+          <td><strong>{{ p.lugar }}</strong></td>
+          <td>{{ p.aciertos }}</td>
+          <td class="num">{{ p.probabilidad }}</td>
+          <td class="num">{{ p.promedio }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endif %}
+
+<section class="margen-arriba rejilla rejilla-2">
+  <div class="hoja">
+    <h2>Cómo se cobra un premio</h2>
+    <ul class="chico">
+      <li>Firma el boleto por el reverso antes de moverlo de lugar.</li>
+      <li>No lo plastifiques, no lo enmiendes y no lo rompas: un boleto alterado puede rechazarse.</li>
+      <li>Tienes 60 días naturales desde el día siguiente al sorteo.</li>
+      <li>Lleva el boleto original y una identificación oficial vigente.</li>
+    </ul>
+    <p><a class="boton boton-secundario" href="/como-cobrar/">Guía completa para cobrar un premio</a></p>
+  </div>
+  <div class="hoja">
+    <h2>Antes de tirar un boleto</h2>
+    <ul class="chico">
+      <li>Compara tus números con la combinación publicada en la página del sorteo.</li>
+      <li>Revisa también el número adicional si el juego lo tiene.</li>
+      <li>Usa el <a href="/comprobar/{{ d.info.slug }}/">comprobador de boleto</a> para ver aciertos en los
+      últimos 30 sorteos.</li>
+      <li>La validación definitiva se hace siempre en un punto de venta autorizado.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="margen-arriba hoja">
+  <h2>Más sobre {{ d.info.nombre }}</h2>
+  <p class="chico">
+    <a href="/{{ d.info.slug }}/">Resultados y tabla de premios</a> ·
+    <a href="/{{ d.info.slug }}/hoy/">Resultado de hoy</a> ·
+    <a href="/{{ d.info.slug }}/estadisticas/">Estadísticas históricas</a> ·
+    <a href="/{{ d.info.slug }}/historico/">Archivo por año</a> ·
+    <a href="/generador/">Generador de números</a>
+  </p>
+</section>
+
+{% if faqs %}
+<section class="margen-arriba hoja faq" aria-labelledby="faq-como-jugar">
+  <h2 id="faq-como-jugar">Preguntas frecuentes</h2>
+  {% for f in faqs %}
+  <details>
+    <summary>{{ f.p }}</summary>
+    <p>{{ f.r }}</p>
+  </details>
+  {% endfor %}
+</section>
+{% endif %}
+{% endblock %}

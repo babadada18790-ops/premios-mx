@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block cuerpo %}
+<nav class="migas" aria-label="Ruta">
+  <a href="/">Inicio</a>{% if juego_fijo is defined and juego_fijo %} › <a href="/comprobar/">Comprobar boleto</a> › <span>{{ juegos[juego_fijo].nombre }}</span>{% else %} › <span>Comprobar boleto</span>{% endif %}
+</nav>
+
+<section class="hero">
+  <h1>{% if juego_fijo is defined and juego_fijo %}Comprobar boleto de {{ juegos[juego_fijo].nombre }}{% else %}Comprobar boleto de lotería{% endif %}</h1>
+  <p>Elige el sorteo, escribe los números de tu boleto y te decimos cuántos aciertos tienes en los
+  <strong>últimos 30 sorteos</strong>, en qué sorteo apareció esa combinación exacta y cuáles fueron tus mejores
+  coincidencias. Gratis, sin registro y todo en tu navegador.</p>
+</section>
+
+<section class="hoja">
+  <form id="formulario-comprobar" class="comprobar-campos" novalidate>
+    <label>Sorteo
+      <select id="juego" name="juego">
+        {% for clave, d in datos.items() %}
+        <option value="{{ clave }}" {% if juego_fijo is defined and juego_fijo == clave %}selected{% endif %}>{{ d.info.nombre }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    {% for i in range(8) %}
+    <label>Número {{ i + 1 }} <input type="number" inputmode="numeric" name="n" min="0"></label>
+    {% endfor %}
+    <button class="boton" type="submit">Comprobar</button>
+  </form>
+  <div id="resultado" aria-live="polite"></div>
+  <p class="chico texto-tenue">El comprobador usa los últimos 30 sorteos publicados en este sitio. Tus números
+  se guardan solo en tu navegador para que no tengas que escribirlos otra vez. La validación oficial se hace
+  únicamente en un punto de venta autorizado: este resultado es informativo.</p>
+</section>
+
+<section class="margen-arriba hoja">
+  <h2>Cómo se cuentan los aciertos</h2>
+  <ul class="chico">
+    <li><strong>Aciertos</strong>: números de tu boleto que coinciden con la combinación ganadora de ese
+    sorteo.</li>
+    <li><strong>Adicional</strong>: en los sorteos que lo tienen, el número dorado cuenta para las categorías
+    que lo requieren; no suma como acierto normal.</li>
+    <li><strong>Combinación exacta</strong>: si tus números coinciden con todos los de un sorteo, se
+    indica en qué sorteo ocurrió. Si no aparece en los últimos 30, se dice con claridad.</li>
+    <li><strong>Categorías</strong>: cada sorteo paga desde un mínimo de aciertos; las tablas de cada juego
+    muestran el detalle.</li>
+  </ul>
+  <p class="chico"><a href="/melate/">Tabla de premios de Melate</a> ·
+  <a href="/chispazo/">Tabla de Chispazo</a> ·
+  <a href="/tris/">Tabla de Tris</a></p>
+</section>
+
+<section class="margen-arriba hoja faq">
+  <h2>Preguntas frecuentes</h2>
+  <details>
+    <summary>¿El comprobador guarda mis números?</summary>
+    <p>Se guardan únicamente en tu propio navegador, para que no tengas que volver a escribirlos. No se envían
+    a ningún servidor y no se comparten con nadie.</p>
+  </details>
+  <details>
+    <summary>¿Qué hago si tengo un premio?</summary>
+    <p>Firma tu boleto por el reverso, no lo plastifiques ni lo enmiendes y revisa la guía
+    <a href="/como-cobrar/">Cómo cobrar un premio</a> para saber dónde y con qué documentos cobrarlo.</p>
+  </details>
+  <details>
+    <summary>¿Con cuántos aciertos ya gano algo?</summary>
+    <p>Depende del sorteo. En Melate se gana desde dos aciertos; en Chispazo y Tris, desde dos o tres según la
+    categoría. Consulta la tabla de cada juego.</p>
+  </details>
+  <details>
+    <summary>¿Por qué solo compara 30 sorteos?</summary>
+    <p>Porque cargar todo el archivo en tu navegador haría la página mucho más pesada en un teléfono. Los 30
+    sorteos más recientes son los que se revisan de verdad para cobrar un boleto. Para buscar más atrás está el
+    <a href="/historico/">archivo histórico</a>.</p>
+  </details>
+</section>
+
+<script type="application/json" id="datos-sorteos">{{ sorteos_json | safe }}</script>
+{% endblock %}

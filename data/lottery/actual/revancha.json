@@ -1,0 +1,22 @@
+{
+  "concurso": "4295",
+  "fecha": "2026-11-22",
+  "numeros": [
+    3,
+    5,
+    9,
+    32,
+    41,
+    46
+  ],
+  "adicional": null,
+  "edicion": "",
+  "fuentes": [
+    "contraste"
+  ],
+  "verificado": false,
+  "bolsa": "$20,100,000.00",
+  "hora_sorteo": "21:00",
+  "zona": "America/Mexico_City",
+  "generado_en": "2026-11-25T12:33:52+00:00"
+}

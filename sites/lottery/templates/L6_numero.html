@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block cuerpo %}
+<nav class="migas" aria-label="Ruta">
+  <a href="/">Inicio</a> › <a href="/{{ d.info.slug }}/">{{ d.info.nombre }}</a> ›
+  <a href="/{{ d.info.slug }}/estadisticas/">Estadísticas</a> › <span>Número {{ n }}</span>
+</nav>
+
+<section class="hero">
+  <h1>El número {{ n }} en {{ d.info.nombre }}</h1>
+  <p>Cuántas veces ha salido, en qué posición del ranking de frecuencia está, cuándo apareció por última vez y
+  cuántos sorteos lleva sin salir. Datos descriptivos sobre {{ d.stats.total_sorteos }} sorteos registrados.</p>
+</section>
+
+<div class="metricas">
+  <div class="metrica"><b>{{ fila.veces }}</b><span>veces ha salido</span></div>
+  <div class="metrica"><b>#{{ fila.posicion }}</b><span>en frecuencia histórica</span></div>
+  <div class="metrica"><b>{{ fila.ausencia }}</b><span>sorteos sin salir</span></div>
+  <div class="metrica"><b>{{ fila.ultima_fecha | fecha_media if fila.ultima_fecha else "—" }}</b><span>última aparición</span></div>
+</div>
+
+<section class="hoja">
+  <div class="bola-fila">
+    <span class="bola-etiqueta">Número</span>
+    <span class="bola bola-grande">{{ n }}</span>
+  </div>
+  <p class="chico texto-tenue">Periodo analizado: del {{ d.stats.desde | fecha_media }} al {{ d.stats.hasta | fecha_media }}
+  ({{ d.stats.total_sorteos }} sorteos).</p>
+  <div class="aviso">
+    <strong>Importante:</strong> que un número lleve muchos sorteos sin salir no aumenta su probabilidad en el
+    siguiente. Cada sorteo es independiente y todas las combinaciones tienen la misma probabilidad. Estas cifras
+    describen el pasado.
+  </div>
+</section>
+
+<section class="margen-arriba hoja">
+  <h2>Últimas apariciones del número {{ n }}</h2>
+  <div class="tabla-envoltura">
+    <table>
+      <caption>Combinaciones en las que apareció el {{ n }}</caption>
+      <thead><tr><th>Sorteo</th><th>Fecha</th><th>Combinación ganadora</th></tr></thead>
+      <tbody>
+        {% for s in apariciones %}
+        <tr>
+          <td><a href="/{{ d.info.slug }}/{{ s.concurso }}/">#{{ s.concurso }}</a></td>
+          <td>{{ s.fecha | fecha_media }}</td>
+          <td>{% for x in s.numeros %}<span class="bola bola-chica bola-gris">{{ x }}</span> {% endfor %}{% if s.get('adicional') %}<span class="bola bola-chica bola-adicional">{{ s.get('adicional') }}</span>{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="margen-arriba hoja">
+  <h2>Apariciones del {{ n }} por año</h2>
+  <figure class="grafico">
+    <canvas height="200" data-grafico='{{ {"tipo":"barras","datos":grafico_anio,"alto":200} | tojson }}'></canvas>
+    <figcaption>Cuántas veces salió el {{ n }} en cada año del archivo. La frecuencia histórica no predice los
+    resultados futuros.</figcaption>
+  </figure>
+</section>
+
+{% if d.stats.pares %}
+<section class="margen-arriba hoja">
+  <h2>Con qué números suele salir el {{ n }}</h2>
+  <p class="chico texto-tenue">Parejas más repetidas junto al {{ n }} en el mismo sorteo.</p>
+  <div class="tabla-envoltura">
+    <table>
+      <thead><tr><th>Pareja</th><th class="num">Veces juntos</th></tr></thead>
+      <tbody>
+        {% for (a, b), veces in d.stats.pares %}
+          {% if a == n or b == n %}
+          <tr><td>{{ a }} y {{ b }}</td><td class="num">{{ veces }}</td></tr>
+          {% endif %}
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endif %}
+
+{% if faqs %}
+<section class="margen-arriba hoja faq">
+  <h2>Preguntas frecuentes</h2>
+  {% for f in faqs %}
+  <details>
+    <summary>{{ f.p }}</summary>
+    <p>{{ f.r }}</p>
+  </details>
+  {% endfor %}
+</section>
+{% endif %}
+
+<p class="chico"><a href="/{{ d.info.slug }}/numero/{{ siguiente }}/">Número {{ siguiente }}</a>
+ · <a href="/{{ d.info.slug }}/estadisticas/">Todas las estadísticas de {{ d.info.nombre }}</a></p>
+{% endblock %}

@@ -1,0 +1,162 @@
+/* Marcador MX — hoja única, sin dependencias externas ni fuentes remotas. */
+
+:root{
+  --noche:#0b1220;
+  --noche-2:#141d2f;
+  --hueso:#f5f7fa;
+  --blanco:#ffffff;
+  --lima:#c8f04a;
+  --lima-oscuro:#8fb827;
+  --cielo:#2f6bff;
+  --gris:#5b6780;
+  --linea:#e2e7ef;
+  --rojo:#d93b3b;
+  --sombra:0 1px 2px rgba(11,18,32,.06),0 10px 30px rgba(11,18,32,.06);
+  --radio:12px;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--hueso);color:var(--noche);
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  font-size:16px;line-height:1.58}
+a{color:#1841a8;text-decoration:none}
+a:hover{text-decoration:underline}
+h1,h2,h3{margin:0 0 .45em;line-height:1.2;letter-spacing:-.01em}
+h1{font-size:1.65rem;font-weight:800}
+h2{font-size:1.18rem;font-weight:750}
+h3{font-size:1rem;font-weight:700}
+p{margin:0 0 1em}
+ul{margin:0 0 1em;padding-left:1.1em}
+.envoltura{max-width:1100px;margin:0 auto;padding:0 16px}
+.skip{position:absolute;left:-9999px}
+.skip:focus{left:8px;top:8px;background:#fff;padding:8px;z-index:99}
+
+/* Cabecera oscura + cinta de aviso */
+.cabecera{background:var(--noche);color:#eaf0f8;position:sticky;top:0;z-index:20}
+.cabecera-fila{display:flex;align-items:center;gap:18px;padding:12px 16px;flex-wrap:wrap}
+.marca{display:flex;align-items:center;gap:10px;color:#fff;font-weight:800}
+.marca:hover{text-decoration:none}
+.marca-icono{width:34px;height:34px;border-radius:9px;background:var(--lima);color:var(--noche);
+  display:grid;place-items:center;font-weight:900}
+.marca-texto{display:flex;flex-direction:column;line-height:1.05;font-size:1.02rem}
+.marca-texto small{font-weight:500;font-size:.66rem;color:#9fb0c9;letter-spacing:.04em;text-transform:uppercase}
+.nav{display:flex;gap:16px;flex-wrap:wrap;font-size:.9rem;font-weight:600;margin-left:auto}
+.nav a{color:#dbe4f2}
+.nav a:hover{color:var(--lima);text-decoration:none}
+.cinta{background:var(--noche-2);color:#b9c6da;font-size:.76rem;padding:8px 0}
+.cinta .envoltura{display:flex;align-items:center;gap:10px}
+.sello-18{flex:0 0 auto;width:26px;height:26px;border-radius:50%;border:1.5px solid #7e8ea6;color:#cfd9e8;
+  display:grid;place-items:center;font-size:.66rem;font-weight:800}
+
+/* Migas */
+.migas{font-size:.78rem;color:var(--gris);margin:16px 0 6px;display:flex;gap:6px;flex-wrap:wrap}
+.migas a{color:var(--gris)}
+
+/* Bloques */
+.hero{margin:10px 0 20px}
+.hero p{color:var(--gris);max-width:66ch}
+.hoja{background:var(--blanco);border:1px solid var(--linea);border-radius:var(--radio);padding:18px;
+  box-shadow:var(--sombra);margin-bottom:16px}
+.rejilla{display:grid;gap:14px}
+@media(min-width:760px){.rejilla-2{grid-template-columns:1fr 1fr}.rejilla-3{grid-template-columns:repeat(3,1fr)}}
+
+/* Tabla general */
+.tabla-envoltura{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+caption{text-align:left;font-size:.78rem;color:var(--gris);padding-bottom:8px}
+th,td{padding:9px 8px;border-bottom:1px solid var(--linea);text-align:left;white-space:nowrap}
+th{font-size:.72rem;text-transform:uppercase;letter-spacing:.05em;color:var(--gris);font-weight:700}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+.fila-corte{border-bottom:2px solid var(--lima-oscuro)}
+.equipo-celda{display:flex;align-items:center;gap:9px;min-width:170px;white-space:normal}
+.bloque{width:8px;height:26px;border-radius:3px;flex:0 0 auto}
+.pos{font-variant-numeric:tabular-nums;font-weight:800;color:var(--gris);width:22px;display:inline-block}
+
+/* Forma reciente */
+.forma{display:inline-flex;gap:3px}
+.forma span{width:19px;height:19px;border-radius:4px;display:grid;place-items:center;font-size:.66rem;font-weight:800;color:#fff}
+.f-G{background:#0e8a4f}
+.f-E{background:#8a8f9c}
+.f-P{background:#c0392b}
+
+/* Tarjetas de partido */
+.partido{display:block;background:var(--blanco);border:1px solid var(--linea);border-radius:var(--radio);
+  padding:13px 14px;box-shadow:var(--sombra);color:var(--noche)}
+.partido:hover{border-color:var(--lima-oscuro);text-decoration:none}
+.partido-fecha{font-size:.74rem;color:var(--gris);text-transform:uppercase;letter-spacing:.04em}
+.partido-fila{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px}
+.partido-equipo{display:flex;align-items:center;gap:8px;font-weight:650}
+.partido-marcador{font-weight:800;font-variant-numeric:tabular-nums;font-size:1.05rem}
+.partido-meta{margin-top:8px;font-size:.76rem;color:var(--gris);display:flex;justify-content:space-between;gap:8px}
+
+/* Etiquetas */
+.etiqueta{display:inline-block;font-size:.7rem;font-weight:800;padding:3px 8px;border-radius:999px;
+  background:#eef2f8;color:#2b3a52;letter-spacing:.03em}
+.etiqueta-lima{background:var(--lima);color:var(--noche)}
+.etiqueta-roja{background:#fdeaea;color:#a32222}
+.aviso{border-left:4px solid var(--lima-oscuro);background:#f7fbe9;padding:12px 14px;border-radius:8px;font-size:.9rem}
+.aviso-datos{border-left-color:var(--cielo);background:#eef3ff}
+
+/* Métricas */
+.metricas{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:14px 0}
+@media(min-width:700px){.metricas{grid-template-columns:repeat(4,1fr)}}
+.metrica{background:var(--blanco);border:1px solid var(--linea);border-radius:11px;padding:12px}
+.metrica b{display:block;font-size:1.36rem;font-variant-numeric:tabular-nums}
+.metrica span{font-size:.74rem;color:var(--gris)}
+
+/* Botones */
+.boton{display:inline-block;background:var(--noche);color:#fff;font-weight:700;padding:11px 18px;
+  border-radius:10px;font-size:.94rem;border:0;cursor:pointer}
+.boton:hover{background:#1b2a44;text-decoration:none;color:#fff}
+.boton-claro{background:var(--lima);color:var(--noche)}
+.boton-claro:hover{background:var(--lima-oscuro);color:var(--noche)}
+.boton-linea{background:transparent;border:1.5px solid var(--noche);color:var(--noche)}
+
+/* Módulos del partido */
+.modulo{border-top:1px solid var(--linea);padding-top:14px;margin-top:14px}
+.modulo:first-of-type{border-top:0;margin-top:0;padding-top:0}
+.hechos{display:grid;gap:10px;grid-template-columns:repeat(2,1fr)}
+@media(min-width:700px){.hechos{grid-template-columns:repeat(4,1fr)}}
+.hecho{background:#fbfcfe;border:1px solid var(--linea);border-radius:10px;padding:10px}
+.hecho b{display:block;font-size:.95rem}
+.hecho span{font-size:.72rem;color:var(--gris);text-transform:uppercase;letter-spacing:.04em}
+.resumen-30{background:var(--noche);color:#e9eef7;border-radius:var(--radio);padding:16px}
+.resumen-30 strong{color:var(--lima)}
+.pendiente{background:#fff8e6;border:1px dashed #d8b45a;border-radius:10px;padding:12px;font-size:.88rem;color:#6b5320}
+
+/* Escala de cuotas */
+.cuotas{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.cuota{border:1px solid var(--linea);border-radius:10px;padding:10px;text-align:center;background:#fbfcfe}
+.cuota b{display:block;font-size:1.1rem}
+.cuota span{font-size:.72rem;color:var(--gris)}
+
+/* Operadores */
+.tarjeta-op{background:var(--blanco);border:1px solid var(--linea);border-radius:var(--radio);padding:16px;box-shadow:var(--sombra)}
+.lista-pros,.lista-contras{list-style:none;padding:0;margin:0 0 10px}
+.lista-pros li,.lista-contras li{padding-left:20px;position:relative;font-size:.9rem;margin-bottom:5px}
+.lista-pros li::before{content:"+";position:absolute;left:4px;color:#0e8a4f;font-weight:900}
+.lista-contras li::before{content:"–";position:absolute;left:4px;color:var(--rojo);font-weight:900}
+
+/* FAQ */
+.faq details{border-bottom:1px solid var(--linea);padding:12px 0}
+.faq summary{cursor:pointer;font-weight:700;list-style:none}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::before{content:"+ ";color:var(--lima-oscuro);font-weight:900}
+.faq details[open] summary::before{content:"- "}
+.faq p{margin:8px 0 0;color:var(--gris)}
+
+/* Pie */
+.pie{background:var(--noche);color:#a9b8cf;margin-top:34px;padding:28px 0 18px;font-size:.85rem}
+.pie a{color:#dfe8f5}
+.pie-grid{display:grid;gap:18px}
+@media(min-width:760px){.pie-grid{grid-template-columns:1.6fr 1fr 1fr 1.3fr}}
+.pie-marca{color:#fff;font-weight:800;margin-bottom:6px}
+.pie-titulo{color:#fff;font-weight:700;font-size:.86rem;margin-bottom:6px}
+.pie ul{list-style:none;padding:0;margin:0}
+.pie li{margin-bottom:4px}
+.pie-texto,.pie-legal{color:#8b9cb5;font-size:.79rem}
+.pie-legal{margin-top:16px;border-top:1px solid #22304a;padding-top:12px}
+
+.solo-lectores{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.texto-tenue{color:var(--gris)}
+.chico{font-size:.85rem}
+.margen-arriba{margen-top:18px;margin-top:18px}

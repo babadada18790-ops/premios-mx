@@ -1,0 +1,13 @@
+{
+  "name": "mx-sites",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Dos sitios estáticos para México: resultados de lotería y datos de Liga MX",
+  "scripts": {
+    "build": "bash build.sh",
+    "validate": "python3 tools/validate.py",
+    "collect:lottery": "python3 collectors/lottery/collect.py --offline",
+    "collect:sports": "python3 collectors/sports/collect.py",
+    "keywords": "python3 tools/keyword_map.py"
+  }
+}

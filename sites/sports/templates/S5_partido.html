@@ -1,0 +1,228 @@
+{% extends "base.html" %}
+{% block cuerpo %}
+<nav class="migas" aria-label="Ruta">
+  <a href="/">Inicio</a> › <a href="/calendario/">Calendario</a> ›
+  <a href="/liguilla/">Liguilla</a> › <span>{{ p.local }} vs {{ p.visita }}</span>
+</nav>
+
+<section class="hero">
+  <h1>{{ p.local }} vs {{ p.visita }}: previa y datos</h1>
+  <p>{{ p.jornada }} · {{ p.fecha_local | fecha_larga }} (hora del centro de México). Sede: {{ p.sede }}{% if p.ciudad %}, {{ p.ciudad }}{% endif %}.</p>
+</section>
+
+<section class="resumen-30">
+  <strong>Resumen en 30 segundos.</strong>
+  {{ p.local }} llega {{ fila_local.pos }}º con {{ fila_local.pts }} puntos ({{ fila_local.jg }}G {{ fila_local.je }}E
+  {{ fila_local.jp }}P, diferencia {{ '%+d'|format(fila_local.dg) }}); {{ p.visita }} es {{ fila_visita.pos }}º con
+  {{ fila_visita.pts }} puntos (diferencia {{ '%+d'|format(fila_visita.dg) }}). Serie a visita recíproca: en caso de
+  empate global avanza el mejor clasificado, que aquí es {{ p.local if fila_local.pos < fila_visita.pos else p.visita }}.
+</section>
+
+<section class="hoja margen-arriba">
+  <h2>1. Ficha del partido</h2>
+  <div class="hechos">
+    <div class="hecho"><span>Fecha</span><b>{{ p.fecha_local | fecha_larga }}</b></div>
+    <div class="hecho"><span>Sede</span><b>{{ p.sede }}</b></div>
+    <div class="hecho"><span>Ciudad</span><b>{{ p.ciudad if p.ciudad else "—" }}</b></div>
+    <div class="hecho"><span>Fase</span><b>{{ p.jornada }}</b></div>
+  </div>
+  <p class="chico texto-tenue">La ficha se llena con el registro del partido; si la sede reportada no corresponde
+  al club local, la ficha lo marca en lugar de publicar un dato dudoso.</p>
+</section>
+
+<section class="hoja margen-arriba">
+  <h2>2. Dónde se puede seguir</h2>
+  <p class="chico">La transmisión de cada partido la define el titular de los derechos en México. Consulta la
+  programación de tu proveedor de televisión o de la plataforma de streaming que tengas contratada: no publicamos
+  canales ni enlaces que no podamos verificar para este partido.</p>
+</section>
+
+<section class="hoja margen-arriba">
+  <h2>3. Horarios en seis zonas</h2>
+  <div class="tabla-envoltura">
+    <table>
+      <caption>Mismo partido, seis husos horarios</caption>
+      <thead><tr><th>Ciudad</th><th>Zona</th><th>Fecha y hora</th></tr></thead>
+      <tbody>
+        {% for zona, ciudad in zonas %}
+        <tr>
+          <td>{{ ciudad }}</td>
+          <td>{{ zona }}</td>
+          <td>{{ p.horas[zona] if p.horas and zona in p.horas else "—" }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="hoja margen-arriba">
+  <h2>4. Cómo llegan los dos equipos</h2>
+  <div class="rejilla rejilla-2">
+    <div>
+      <h3>{{ p.local }}</h3>
+      <p class="chico">Posición {{ fila_local.pos }} · {{ fila_local.pts }} puntos ·
+      {{ fila_local.gf }} goles a favor, {{ fila_local.gc }} en contra.</p>
+      <p class="chico">Últimos cinco:
+        <span class="forma">{% for r in fila_local.forma %}<span class="f-{{ r }}">{{ r }}</span>{% endfor %}</span>
+      </p>
+    </div>
+    <div>
+      <h3>{{ p.visita }}</h3>
+      <p class="chico">Posición {{ fila_visita.pos }} · {{ fila_visita.pts }} puntos ·
+      {{ fila_visita.gf }} goles a favor, {{ fila_visita.gc }} en contra.</p>
+      <p class="chico">Últimos cinco:
+        <span class="forma">{% for r in fila_visita.forma %}<span class="f-{{ r }}">{{ r }}</span>{% endfor %}</span>
+      </p>
+    </div>
+  </div>
+</section>
+
+<section class="hoja margen-arriba">
+  <h2>5. Bajas y convocatoria</h2>
+  <div class="pendiente">
+    <strong>Información no disponible todavía.</strong> Las bajas y la convocatoria se publican cuando el club
+    las confirma, normalmente en las 24 horas previas al partido. No completamos este bloque con datos de
+    temporadas anteriores ni con suposiciones: si no hay confirmación, queda vacío.
+  </div>
+</section>
+
+<section class="hoja margen-arriba">
+  <h2>6. Alineaciones probables</h2>
+  <div class="pendiente">
+    <strong>Pendiente de confirmación.</strong> Este sitio no publica onces probables sin fuente verificada.
+    Cuando el club publica la alineación, se añade aquí con la hora de confirmación.
+  </div>
+</section>
+
+<section class="hoja margen-arriba">
+  <h2>7. Antecedentes del enfrentamiento</h2>
+  {% if h2h %}
+  <div class="tabla-envoltura">
+    <table>
+      <caption>Enfrentamientos registrados en el torneo</caption>
+      <thead><tr><th>Fecha</th><th>Partido</th><th class="num">Marcador</th><th>Sede</th></tr></thead>
+      <tbody>
+        {% for x in h2h %}
+        <tr>
+          <td>{{ x.fecha_local | fecha_larga }}</td>
+          <td><a href="/partido/{{ x.slug }}/">{{ x.local }} vs {{ x.visita }}</a></td>
+          <td class="num">{% if x.completado %}{{ x.goles_local }} - {{ x.goles_visita }}{% else %}—{% endif %}</td>
+          <td>{{ x.sede }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="chico texto-tenue">El archivo disponible en esta versión cubre la temporada en curso. El historial de
+  temporadas anteriores se incorporará cuando la fuente esté validada.</p>
+  {% else %}
+  <p class="chico texto-tenue">No hay enfrentamientos previos registrados en esta temporada entre ambos equipos.</p>
+  {% endif %}
+</section>
+
+<section class="hoja margen-arriba">
+  <h2>8. Datos del torneo</h2>
+  <div class="tabla-envoltura">
+    <table>
+      <caption>Promedios por partido en la fase regular</caption>
+      <thead><tr><th>Equipo</th><th class="num">Goles a favor</th><th class="num">Goles en contra</th><th class="num">Puntos por partido</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>{{ p.local }}</td>
+          <td class="num">{{ (fila_local.gf / fila_local.jj) | round(2) }}</td>
+          <td class="num">{{ (fila_local.gc / fila_local.jj) | round(2) }}</td>
+          <td class="num">{{ (fila_local.pts / fila_local.jj) | round(2) }}</td>
+        </tr>
+        <tr>
+          <td>{{ p.visita }}</td>
+          <td class="num">{{ (fila_visita.gf / fila_visita.jj) | round(2) }}</td>
+          <td class="num">{{ (fila_visita.gc / fila_visita.jj) | round(2) }}</td>
+          <td class="num">{{ (fila_visita.pts / fila_visita.jj) | round(2) }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="chico texto-tenue">Los datos de xG (goles esperados) y percentiles no se publican porque no tenemos
+  una fuente verificada para este torneo. Preferimos dejar el bloque vacío antes que mostrar cifras inventadas.</p>
+</section>
+
+<section class="hoja margen-arriba">
+  <h2>9. Las claves del partido</h2>
+  <ol class="chico">
+    <li>Diferencia de goles: {{ p.local }} {{ '%+d'|format(fila_local.dg) }} contra
+    {{ '%+d'|format(fila_visita.dg) }} de {{ p.visita }}.</li>
+    <li>El mejor clasificado define la localía de la vuelta; aquí la vuelta corresponde a
+    {{ p.local if fila_local.pos < fila_visita.pos else p.visita }}.</li>
+    <li>En caso de empate global avanza {{ p.local if fila_local.pos < fila_visita.pos else p.visita }}, así que
+    el otro equipo necesita ganar la serie en el marcador.</li>
+    <li>Promedio de goles: {{ p.local }} {{ (fila_local.gf / fila_local.jj) | round(2) }} por partido,
+    {{ p.visita }} {{ (fila_visita.gf / fila_visita.jj) | round(2) }}.</li>
+  </ol>
+</section>
+
+<section class="hoja margen-arriba">
+  <h2>10. Cuotas</h2>
+  <div class="pendiente">
+    <strong>Sin cuotas publicadas.</strong> Este sitio no tiene todavía un proveedor de cuotas con licencia para
+    mostrar precios de los operadores autorizados en México, y no vamos a publicar cuotas de casas sin licencia ni
+    cifras de referencia no verificadas. Cuando exista el acuerdo con un operador con licencia, esta tabla mostrará
+    la cuota y la casa que la ofrece, con la etiqueta de contenido patrocinado cuando corresponda.
+  </div>
+</section>
+
+<section class="hoja margen-arriba">
+  <h2>11. Análisis</h2>
+  <p class="chico">{{ p.local }} ocupa la {{ fila_local.pos }}ª posición con {{ fila_local.pts }} puntos en
+  {{ fila_local.jj }} partidos. Su diferencia de goles es {{ '%+d'|format(fila_local.dg) }} y en los últimos cinco
+  partidos registra {{ fila_local.forma }}.</p>
+  <p class="chico">{{ p.visita }} está en la {{ fila_visita.pos }}ª posición con {{ fila_visita.pts }} puntos,
+  diferencia {{ '%+d'|format(fila_visita.dg) }} y forma reciente {{ fila_visita.forma }}.</p>
+  <p class="chico">En una serie a dos partidos, el criterio de desempate favorece a
+  {{ p.local if fila_local.pos < fila_visita.pos else p.visita }}: si el global termina igualado, avanza sin
+  necesidad de tiempo extra. Eso condiciona la gestión del resultado, sobre todo en el partido de ida.</p>
+</section>
+
+<section class="hoja margen-arriba">
+  <h2>12. Mercados y cómo se liquidan</h2>
+  <ul class="chico">
+    <li><strong>1X2</strong>: se liquida con los 90 minutos reglamentarios y el descuento.</li>
+    <li><strong>Hándicap asiático</strong>: la línea se aplica sobre el marcador de los 90 minutos;
+    <a href="/guia/handicap-asiatico/">cómo funcionan las líneas de cuarto de gol</a>.</li>
+    <li><strong>Total de goles</strong>: cuenta el total de los dos equipos en los 90 minutos;
+    <a href="/guia/mas-de-2-5-goles/">ejemplo con la línea de 2.5</a>.</li>
+    <li><strong>Clasificación de la serie</strong>: mercados que incluyen los dos partidos y el criterio de
+    desempate por posición en la tabla.</li>
+  </ul>
+</section>
+
+<section class="hoja margen-arriba">
+  <h2>13. Casas con licencia</h2>
+  <p class="chico">Solo documentamos operadores con licencia en México. No aparecen casas sin permiso de SEGOB,
+  ni en esta tabla ni en ninguna otra página del sitio.</p>
+  <div class="tabla-envoltura">
+    <table>
+      <thead><tr><th>Operador</th><th>Situación regulatoria</th><th>Ficha</th></tr></thead>
+      <tbody>
+        {% for op in operadores %}
+        <tr>
+          <td>{{ op.nombre }}</td>
+          <td>{{ op.estado }}{% if op.licencia %} · {{ op.licencia }}{% endif %}</td>
+          <td><a href="/casas-de-apuestas/{{ op.slug }}/">Ver ficha</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="hoja margen-arriba">
+  <h2>14. Sobre esta previa</h2>
+  <p class="chico">Publicado el {{ generado }} (hora del centro de México). Los datos de partidos y tabla se
+  verifican contra un segundo origen; las secciones sin fuente confirmada se dejan marcadas como pendientes y no se
+  completan con estimaciones. Cuando el resultado esté confirmado, esta página conservará la previa original sin
+  editarla y añadirá el marcador final.</p>
+  <p class="chico"><a href="/como-trabajamos/">Cómo trabajamos</a> · <a href="/politica-editorial/">Política
+  editorial</a></p>
+</section>
+{% endblock %}

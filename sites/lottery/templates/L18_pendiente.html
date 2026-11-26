@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block cuerpo %}
+<nav class="migas" aria-label="Ruta"><a href="/">Inicio</a> › <span>{{ p.nombre }}</span></nav>
+
+<section class="hero">
+  <h1>{{ p.nombre }}: resultados y estado del archivo</h1>
+  <p>{{ p.nombre }} es un sorteo de {{ p.operador }}. Esta página explica qué publicamos hoy de este
+  sorteo y por qué todavía no hay una tabla de resultados.</p>
+</section>
+
+<section class="hoja" aria-labelledby="estado">
+  <h2 id="estado">Estado del archivo de {{ p.nombre }}</h2>
+  <div class="aviso">
+    <strong>Sin resultados publicados todavía.</strong>
+    <p class="chico" style="margin:6px 0 0">{{ p.nota }}</p>
+  </div>
+  <p>La regla del sitio es simple: una combinación ganadora se publica solo cuando se puede cotejar con
+  el documento oficial. Si no hay cotejo, no escribimos números —ni aquí ni en ningún otro formato—,
+  porque una cifra inventada en una página de resultados no se puede distinguir de una verdadera.</p>
+  <p class="chico texto-tenue">Cuando el cotejo esté disponible, esta página se completará con la misma
+  estructura que los demás sorteos: combinación ganadora, tabla de categorías, archivo por año y
+  comprobador. El <a href="/metodologia/">método de trabajo</a> ya está publicado.</p>
+</section>
+
+<section class="margen-arriba hoja" aria-labelledby="mientras">
+  <h2 id="mientras">Mientras tanto</h2>
+  <ul class="chico">
+    <li><a href="/fuentes/">De dónde salen los datos</a> y qué hace el sitio cuando dos fuentes no coinciden.</li>
+    <li><a href="/metodologia/">Metodología y política de correcciones</a>.</li>
+    <li><a href="/historico/">Archivo de los sorteos que sí están cotejados</a>.</li>
+  </ul>
+</section>
+
+{% if faqs %}
+<section class="margen-arriba hoja faq" aria-labelledby="faq-pendiente">
+  <h2 id="faq-pendiente">Preguntas frecuentes</h2>
+  {% for f in faqs %}
+  <details>
+    <summary>{{ f.p }}</summary>
+    <p>{{ f.r }}</p>
+  </details>
+  {% endfor %}
+</section>
+{% endif %}
+{% endblock %}

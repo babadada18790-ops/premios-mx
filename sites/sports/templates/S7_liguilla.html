@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block cuerpo %}
+<nav class="migas" aria-label="Ruta"><a href="/">Inicio</a> › <span>Liguilla</span></nav>
+
+<section class="hero">
+  <h1>{{ fase|default("Liguilla de la Liga MX") }} del Apertura 2026</h1>
+  <p>Cuatro llaves a visita recíproca. Avanza quien haga más goles en el marcador global; si la serie termina
+  empatada, pasa el equipo mejor clasificado en la tabla general. Sin tiempo extra ni penales en esta ronda.</p>
+</section>
+
+<div class="metricas">
+  <div class="metrica"><b>8</b><span>equipos clasificados</span></div>
+  <div class="metrica"><b>4</b><span>llaves</span></div>
+  <div class="metrica"><b>{{ liguilla|length }}</b><span>partidos programados</span></div>
+  <div class="metrica"><b>2</b><span>partidos por llave</span></div>
+</div>
+
+<section class="margen-arriba">
+  <h2>Llaves</h2>
+  <div class="rejilla rejilla-2">
+    {% for llave in llaves %}
+    <div class="hoja">
+      <p class="chico texto-tenue" style="margin-bottom:8px">
+        Llave {{ loop.index }} · {{ llave.equipos[0] }} vs {{ llave.equipos[1] }}
+      </p>
+      {% for x in llave.partidos %}
+      <div class="partido" style="margin-bottom:8px;box-shadow:none">
+        <div class="partido-fecha">{{ x.fecha_local | fecha_larga }} · {{ "Ida" if loop.first else "Vuelta" }}</div>
+        <div class="partido-fila">
+          <span class="partido-equipo"><span class="bloque" style="background:{{ equipos[x.local].color }}"></span>{{ x.local }}</span>
+          <span class="partido-marcador">{% if x.completado %}{{ x.goles_local }} - {{ x.goles_visita }}{% else %}—{% endif %}</span>
+          <span class="partido-equipo">{{ x.visita }}<span class="bloque" style="background:{{ equipos[x.visita].color }}"></span></span>
+        </div>
+        <div class="partido-meta">
+          <span>{{ x.sede }}</span>
+          <a href="/partido/{{ x.slug }}/">Previa</a>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="margen-arriba hoja">
+  <h2>Tabla general al cierre de la fase regular</h2>
+  <div class="tabla-envoltura">
+    <table>
+      <caption>Los ocho clasificados y su posición; el mejor clasificado define la localía de la vuelta</caption>
+      <thead><tr><th>#</th><th>Equipo</th><th class="num">Pts</th><th class="num">DG</th><th>Últimos 5</th></tr></thead>
+      <tbody>
+        {% for f in tabla[:8] %}
+        <tr>
+          <td><span class="pos">{{ f.pos }}</span></td>
+          <td><a class="equipo-celda" href="/equipo/{{ f.slug }}/"><span class="bloque" style="background:{{ f.color }}"></span>{{ f.equipo }}</a></td>
+          <td class="num"><strong>{{ f.pts }}</strong></td>
+          <td class="num">{{ '%+d'|format(f.dg) }}</td>
+          <td><span class="forma">{% for r in f.forma %}<span class="f-{{ r }}">{{ r }}</span>{% endfor %}</span></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="margen-arriba hoja">
+  <h2>Reglas de la serie</h2>
+  <ul class="chico">
+    <li><strong>Emparejamiento</strong>: 1º vs 8º, 2º vs 7º, 3º vs 6º y 4º vs 5º.</li>
+    <li><strong>Localía</strong>: el mejor clasificado juega la vuelta en casa.</li>
+    <li><strong>Desempate</strong>: si el global termina igualado, avanza el mejor clasificado en la tabla.</li>
+    <li><strong>Sin tiempo extra</strong> en cuartos ni semifinales; la final tampoco se define por penales en
+    este formato.</li>
+  </ul>
+  <p class="chico"><a href="/guia/liguilla-explicada/">Guía completa de la Liguilla</a></p>
+</section>
+
+<section class="margen-arriba hoja faq">
+  <h2>Preguntas frecuentes</h2>
+  <details>
+    <summary>¿Qué pasa si una llave queda empatada en el global?</summary>
+    <p>Avanza el equipo mejor clasificado en la tabla general. No se juega tiempo extra ni penales en esta
+    ronda.</p>
+  </details>
+  <details>
+    <summary>¿Los puntos de la fase regular cuentan en la Liguilla?</summary>
+    <p>No. Solo determinan el emparejamiento y la localía; en la Liguilla se juega desde cero.</p>
+  </details>
+  <details>
+    <summary>¿Cuándo se juegan las semifinales?</summary>
+    <p>Cuando la fuente publica el calendario de la siguiente ronda. Esta página se actualiza en cuanto haya
+    fechas confirmadas.</p>
+  </details>
+</section>
+{% endblock %}

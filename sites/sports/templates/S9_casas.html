@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% block cuerpo %}
+<nav class="migas" aria-label="Ruta">
+  <a href="/">Inicio</a> › <a href="/casas-de-apuestas/">Casas de apuestas</a>{% if operador %} › <span>{{ operador.nombre }}</span>{% endif %}
+</nav>
+
+{% if operador %}
+<section class="hero">
+  <h1>{{ operador.nombre }}: licencia, ventajas e inconvenientes</h1>
+  <p>{{ operador.resumen }}</p>
+</section>
+
+<section class="hoja">
+  <div class="hechos">
+    <div class="hecho"><span>Situación regulatoria</span><b>{{ operador.estado }}</b></div>
+    <div class="hecho"><span>Licencia</span><b>{{ operador.licencia if operador.licencia else "No es titular directa" }}</b></div>
+    <div class="hecho"><span>País</span><b>México</b></div>
+    <div class="hecho"><span>Contenido comercial</span><b>Ninguno contratado</b></div>
+  </div>
+  {% if operador.slug == "stake-mx" %}
+  <p class="chico texto-tenue" style="margin-top:10px">Stake.mx no es titular directa de una licencia de SEGOB:
+  opera bajo el marco de permisos de SEGOB mediante un acuerdo de agencia con un permisionario. Por eso no
+  afirmamos que "tenga licencia propia".</p>
+  {% endif %}
+</section>
+
+<section class="margen-arriba rejilla rejilla-2">
+  <div class="hoja">
+    <h2>Ventajas</h2>
+    <ul class="lista-pros">
+      {% for item in operador.pros %}<li>{{ item }}</li>{% endfor %}
+    </ul>
+  </div>
+  <div class="hoja">
+    <h2>Inconvenientes</h2>
+    <ul class="lista-contras">
+      {% for item in operador.contras %}<li>{{ item }}</li>{% endfor %}
+    </ul>
+  </div>
+</section>
+
+<section class="margen-arriba hoja">
+  <h2>Qué no publicamos de {{ operador.nombre }}</h2>
+  <ul class="chico">
+    <li><strong>Bonos y montos de bienvenida</strong>: sin contrato de afiliación no podemos verificar las
+    condiciones ni el rollover, así que no los mostramos.</li>
+    <li><strong>Cuotas de partidos</strong>: no hay feed de cuotas contratado; publicar precios sin fuente sería
+    inventar.</li>
+    <li><strong>Enlaces de registro</strong>: no hay afiliación activa; los enlaces de esta página son solo
+    informativos.</li>
+  </ul>
+  <p class="chico">Cuando exista un acuerdo comercial, el enlace se marcará como "Patrocinado" en la misma línea,
+  conforme a la <a href="/politica-editorial/">política editorial</a>.</p>
+</section>
+
+<section class="margen-arriba hoja">
+  <h2>Otros operadores autorizados</h2>
+  <ul class="chico">
+    {% for op in operadores if op.slug != operador.slug %}
+    <li><a href="/casas-de-apuestas/{{ op.slug }}/">{{ op.nombre }}</a> —
+      {% if op.licencia %}{{ op.licencia }}{% else %}opera bajo el marco de permisos de SEGOB{% endif %}</li>
+    {% endfor %}
+  </ul>
+</section>
+{% else %}
+<section class="hero">
+  <h1>Casas de apuestas con licencia en México</h1>
+  <p>Solo aparecen operadores con licencia o permiso de SEGOB para operar en México. Sin listas de "mejores
+  casas" pagadas y sin operadores sin permiso.</p>
+</section>
+
+<div class="rejilla rejilla-2">
+  {% for op in operadores %}
+  <section class="tarjeta-op">
+    <h2><a href="/casas-de-apuestas/{{ op.slug }}/">{{ op.nombre }}</a></h2>
+    <p class="chico"><span class="etiqueta">{{ op.estado }}</span>
+    {% if op.licencia %}<span class="etiqueta">{{ op.licencia }}</span>{% endif %}</p>
+    <p class="chico texto-tenue">{{ op.resumen }}</p>
+    <p class="chico"><a href="/casas-de-apuestas/{{ op.slug }}/">Ver ficha completa</a></p>
+  </section>
+  {% endfor %}
+</div>
+
+<section class="margen-arriba aviso">
+  <strong>Criterio de esta lista.</strong> Un operador entra solo si podemos identificar su situación
+  regulatoria en México: licencia propia con número, o marco de permiso verificable. Las licencias "paraguas" que
+  varias marcas comparten no se presentan como licencia propia. No incluimos marcas sin permiso, aunque sean
+  grandes a nivel internacional.
+</section>
+
+<section class="margen-arriba hoja faq">
+  <h2>Preguntas frecuentes</h2>
+  <details>
+    <summary>¿Este sitio recibe dinero de las casas de apuestas?</summary>
+    <p>Actualmente no hay ningún acuerdo comercial activo. Si en el futuro lo hay, cada enlace llevará la etiqueta
+    "Patrocinado" y la política editorial explicará el criterio.</p>
+  </details>
+  <details>
+    <summary>¿Por qué no aparece mi casa de apuestas favorita?</summary>
+    <p>Porque no pudimos verificar que tenga licencia o permiso vigente en México. No publicamos operadores sin
+    situación regulatoria comprobable.</p>
+  </details>
+  <details>
+    <summary>¿Puedo apostar desde este sitio?</summary>
+    <p>No. Este sitio no opera apuestas ni procesa pagos: solo publica información y análisis.</p>
+  </details>
+</section>
+{% endif %}
+{% endblock %}

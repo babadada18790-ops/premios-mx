@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block cuerpo %}
+<nav class="migas" aria-label="Ruta">
+  <a href="/">Inicio</a> › <span>{{ legal.nav }}</span>
+</nav>
+
+<section class="hero">
+  <h1>{{ legal.h1 }}</h1>
+  <p>{{ legal.entradilla }}</p>
+</section>
+
+<section class="hoja legal">
+  {% for bloque in legal.bloques %}
+  <h2>{{ bloque.titulo }}</h2>
+  {% for parrafo in bloque.parrafos %}
+  <p>{{ parrafo }}</p>
+  {% endfor %}
+  {% if bloque.get("lista") %}
+  <ul>
+    {% for item in bloque["lista"] %}
+    <li>{{ item }}</li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+  {% endfor %}
+
+  {% if legal.get("contacto") %}
+  <h2>Cómo contactarnos</h2>
+  <p>Escribe a <a href="mailto:{{ contacto_email }}">{{ contacto_email }}</a>. Es el único canal oficial de
+  contacto del sitio; no usamos teléfono ni atención en mostrador.</p>
+  {% endif %}
+
+  <p class="chico texto-tenue">Última actualización: {{ legal.actualizado }}.</p>
+</section>
+{% endblock %}

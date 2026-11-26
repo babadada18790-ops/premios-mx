@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% block cuerpo %}
+<nav class="migas" aria-label="Ruta">
+  <a href="/">Inicio</a> › <a href="/{{ d.info.slug }}/">{{ d.info.nombre }}</a> › <span>Hoy</span>
+</nav>
+
+<section class="hero">
+  <h1>{{ d.info.nombre }} de hoy: resultado y próxima hora</h1>
+  <p>El resultado más reciente de {{ d.info.nombre }}, la hora del próximo sorteo y el resultado del sorteo
+  anterior. Actualizado al {{ generado }} (hora del centro de México).</p>
+</section>
+
+{# Estado real del sorteo de hoy. Sin este bloque la página dice "de hoy" y muestra
+   la combinación de hace días, que es justo lo que hace que el usuario se vaya. #}
+{% if esperando_hoy %}
+<div class="aviso margen-abajo" role="status">
+  <strong>El sorteo de hoy ({{ hoy_texto }}) ya se realizó y la combinación todavía no está publicada.</strong>
+  <p class="chico">Estamos cotejando el resultado con la fuente oficial; suele tardar unos minutos.
+  Abajo está el último resultado ya verificado.</p>
+</div>
+{% elif not es_de_hoy %}
+<div class="aviso margen-abajo" role="status">
+  <strong>Todavía no hay resultado de {{ d.info.nombre }} de hoy ({{ hoy_texto }}).</strong>
+  <p class="chico">
+    {%- if pendientes_hoy %}El sorteo de hoy es a las {{ pendientes_hoy[0].hora }} h (CDMX).
+    {%- else %}Hoy no hay sorteo programado de este juego.{% endif %}
+    El último resultado publicado es del {{ d.actual.fecha | fecha_media }} y aparece abajo.
+  </p>
+</div>
+{% endif %}
+
+<section class="hoja" aria-labelledby="resultado-hoy">
+  <div class="tarjeta-cabecera">
+    <h2 id="resultado-hoy" class="solo-lectores">
+      {%- if es_de_hoy %}Resultado de hoy{% else %}Último resultado publicado{% endif -%}
+    </h2>
+    <span class="etiqueta">Sorteo #{{ d.actual['concurso'] }}</span>
+    <span class="etiqueta etiqueta-oro">{{ d.actual.fecha | fecha_media }}</span>
+  </div>
+  <div class="bolas bolas-anim">
+    {% for n in d.actual.numeros %}<span class="bola bola-grande" style="--i:{{ loop.index0 }}">{{ n }}</span>{% endfor %}
+    {% if d.actual.get('adicional') %}<span class="bola bola-grande bola-adicional" style="--i:{{ d.actual.numeros|length }}" title="Número adicional">{{ d.actual.get('adicional') }}</span>{% endif %}
+  </div>
+  {% if d.actual.get('edicion') %}<p class="chico texto-tenue">Edición: {{ d.actual.get('edicion') }}</p>{% endif %}
+
+  {% set texto_wa = d.info.nombre ~ " " ~ d.actual['concurso'] ~ ": " ~ d.actual.numeros|join(", ") ~ (" + adicional " ~ d.actual.get('adicional')|string if d.actual.get('adicional') else "") ~ " — Resultados en " ~ site %}
+  <div class="compartir" data-compartir data-url="{{ canonical }}">
+    <a class="boton boton-wa" href="https://wa.me/?text={{ (texto_wa ~ ' ' ~ canonical) | urlencode }}"
+       target="_blank" rel="noopener" data-accion="whatsapp">Compartir en WhatsApp</a>
+    <button class="boton boton-copiar" type="button" data-accion="copiar">Copiar enlace</button>
+    <span class="compartir-aviso" role="status"></span>
+  </div>
+
+  <div class="boton-fila">
+    <a class="boton" href="/{{ d.info.slug }}/{{ d.actual['concurso'] }}/">Ver el sorteo completo</a>
+    <a class="boton boton-secundario" href="/comprobar/{{ d.info.slug }}/">Comprobar mi boleto</a>
+  </div>
+</section>
+
+{% if d.premios %}
+<section class="margen-arriba hoja" aria-labelledby="premios-hoy">
+  <h2 id="premios-hoy">Lo que pagó este sorteo</h2>
+  <div class="tabla-envoltura">
+    <table>
+      <caption>{{ d.info.nombre }} #{{ d.actual['concurso'] }} · monto por ganador en cada categoría</caption>
+      <thead><tr><th>Lugar</th><th>Aciertos</th><th class="num">Pagado</th></tr></thead>
+      <tbody>
+        {% for p in d.premios %}
+        <tr><td><strong>{{ p.lugar }}</strong></td><td>{{ p.aciertos }}</td><td class="num">{{ p.ultimo }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="chico"><a href="/{{ d.info.slug }}/{{ d.actual['concurso'] }}/premios/">Desglose completo con promedios y probabilidades</a></p>
+</section>
+{% endif %}
+
+{% set anterior = d.sorteos[1] if d.sorteos|length > 1 else None %}
+{% if anterior %}
+<section class="margen-arriba hoja" aria-labelledby="anterior">
+  <h2 id="anterior">Sorteo anterior</h2>
+  <p class="chico texto-tenue">Sorteo #{{ anterior.concurso }} del {{ anterior.fecha | fecha_larga }}.</p>
+  <div class="bolas">
+    {% for n in anterior.numeros %}<a href="/{{ d.info.slug }}/numero/{{ n }}/" aria-label="Número {{ n }}"><span class="bola bola-chica bola-gris">{{ n }}</span></a>{% endfor %}
+    {% if anterior.get('adicional') %}<span class="bola bola-chica bola-adicional">{{ anterior.get('adicional') }}</span>{% endif %}
+  </div>
+  <p class="chico">
+    <a href="/{{ d.info.slug }}/{{ anterior.concurso }}/">Ver el sorteo {{ anterior.concurso }}</a> ·
+    <a href="/fecha/{{ anterior.fecha }}/">Todos los sorteos del {{ anterior.fecha | fecha_media }}</a>
+  </p>
+</section>
+{% endif %}
+
+<section class="margen-arriba hoja" aria-labelledby="horario">
+  <h2 id="horario">Cuándo se sortea {{ d.info.nombre }}</h2>
+  <p>{{ d.info.nombre }} se sortea {{ d.info.dias }}. La hora de cada sorteo es {{ d.info.hora }}.</p>
+  {% if d.proximo %}
+  <p class="chico texto-tenue">Próximo sorteo según el calendario publicado por el organismo:
+  {{ d.proximo.dia_semana }} {{ d.proximo.fecha_texto }} a las {{ d.proximo.hora }} h (CDMX).</p>
+  {% endif %}
+  <p class="chico"><a href="/{{ d.info.slug }}/como-jugar/">Reglas y categorías de {{ d.info.nombre }}</a> ·
+  <a href="/{{ d.info.slug }}/ayer/">Resultado de ayer</a> ·
+  <a href="/{{ d.info.slug }}/estadisticas/">Estadísticas</a> ·
+  <a href="/{{ d.info.slug }}/historico/">Histórico</a></p>
+</section>
+
+{% if faqs %}
+<section class="margen-arriba hoja faq" aria-labelledby="faq-hoy">
+  <h2 id="faq-hoy">Preguntas frecuentes de hoy</h2>
+  {% for f in faqs %}
+  <details>
+    <summary>{{ f.p }}</summary>
+    <p>{{ f.r }}</p>
+  </details>
+  {% endfor %}
+</section>
+{% endif %}
+{% endblock %}
