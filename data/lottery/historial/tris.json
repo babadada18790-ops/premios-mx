@@ -1,5 +1,26 @@
 [
   {
+    "concurso": "37000",
+    "fecha": "2026-11-26",
+    "numeros": [
+      9,
+      0,
+      9,
+      0,
+      4
+    ],
+    "adicional": null,
+    "edicion": "Tris Extra",
+    "bolsa": "",
+    "hora_sorteo": "13:00",
+    "zona": "America/Mexico_City",
+    "verificado": false,
+    "fuentes": [
+      "contraste"
+    ],
+    "generado_en": "2026-11-27T00:09:24+00:00"
+  },
+  {
     "concurso": "36999",
     "fecha": "2026-11-26",
     "numeros": [
@@ -18,7 +39,7 @@
     "fuentes": [
       "contraste"
     ],
-    "generado_en": "2026-11-26T22:07:02+00:00"
+    "generado_en": "2026-11-27T00:09:24+00:00"
   },
   {
     "concurso": "36998",
@@ -39,7 +60,7 @@
     "fuentes": [
       "contraste"
     ],
-    "generado_en": "2026-11-26T22:07:02+00:00"
+    "generado_en": "2026-11-27T00:09:24+00:00"
   },
   {
     "concurso": "36997",
