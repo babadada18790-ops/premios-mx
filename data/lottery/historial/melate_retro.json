@@ -1,5 +1,28 @@
 [
   {
+    "concurso": "1690",
+    "fecha": "2026-11-28",
+    "numeros": [
+      13,
+      19,
+      24,
+      25,
+      27,
+      30,
+      1
+    ],
+    "adicional": 1,
+    "edicion": "",
+    "bolsa": "$28,000,000",
+    "hora_sorteo": "21:00",
+    "zona": "America/Mexico_City",
+    "verificado": false,
+    "fuentes": [
+      "contraste"
+    ],
+    "generado_en": "2026-11-29T06:32:15+00:00"
+  },
+  {
     "concurso": "1689",
     "fecha": "2026-11-24",
     "numeros": [
