@@ -1,5 +1,26 @@
 [
   {
+    "concurso": "37012",
+    "fecha": "2026-11-28",
+    "numeros": [
+      8,
+      8,
+      0,
+      0,
+      3
+    ],
+    "adicional": null,
+    "edicion": "Tris Clásico",
+    "bolsa": "",
+    "hora_sorteo": "13:00",
+    "zona": "America/Mexico_City",
+    "verificado": false,
+    "fuentes": [
+      "contraste"
+    ],
+    "generado_en": "2026-11-29T03:57:13+00:00"
+  },
+  {
     "concurso": "37011",
     "fecha": "2026-11-28",
     "numeros": [
@@ -18,7 +39,7 @@
     "fuentes": [
       "contraste"
     ],
-    "generado_en": "2026-11-29T02:24:22+00:00"
+    "generado_en": "2026-11-29T03:57:13+00:00"
   },
   {
     "concurso": "37010",
@@ -39,7 +60,7 @@
     "fuentes": [
       "contraste"
     ],
-    "generado_en": "2026-11-29T02:24:22+00:00"
+    "generado_en": "2026-11-29T03:57:13+00:00"
   },
   {
     "concurso": "37009",
@@ -60,7 +81,7 @@
     "fuentes": [
       "contraste"
     ],
-    "generado_en": "2026-11-29T02:24:22+00:00"
+    "generado_en": "2026-11-29T03:57:13+00:00"
   },
   {
     "concurso": "37008",
@@ -81,7 +102,7 @@
     "fuentes": [
       "contraste"
     ],
-    "generado_en": "2026-11-29T02:24:22+00:00"
+    "generado_en": "2026-11-29T03:57:13+00:00"
   },
   {
     "concurso": "37007",
