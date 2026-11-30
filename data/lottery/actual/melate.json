@@ -1,16 +1,16 @@
 {
-  "concurso": "4297",
-  "fecha": "2026-11-27",
+  "concurso": "4298",
+  "fecha": "2026-11-29",
   "numeros": [
-    4,
-    6,
-    7,
-    8,
-    18,
-    53,
-    54
+    24,
+    32,
+    35,
+    47,
+    49,
+    52,
+    45
   ],
-  "adicional": 54,
+  "adicional": 45,
   "edicion": "",
   "bolsa": "",
   "hora_sorteo": "21:00",
@@ -19,5 +19,5 @@
   "fuentes": [
     "contraste"
   ],
-  "generado_en": "2026-11-30T04:10:46+00:00"
+  "generado_en": "2026-11-30T06:55:46+00:00"
 }
