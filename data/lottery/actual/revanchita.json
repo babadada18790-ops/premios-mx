@@ -11,12 +11,15 @@
   ],
   "adicional": null,
   "edicion": "",
-  "bolsa": "",
+  "bolsa": "$210,400,000",
   "hora_sorteo": "21:00",
   "zona": "America/Mexico_City",
   "verificado": false,
   "fuentes": [
     "contraste"
   ],
-  "generado_en": "2026-12-01T05:14:32+00:00"
+  "generado_en": "2026-12-01T05:58:53+00:00",
+  "bolsa_siguiente": "$212,700,000",
+  "bolsa_siguiente_concurso": "4299",
+  "hubo_ganador": false
 }
