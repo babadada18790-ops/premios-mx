@@ -17,6 +17,7 @@
   --verde-oscuro:#075c3a;
   --verde-claro:#e6f3ec;
   --oro:#b8860b;
+  --oro-oscuro:#2b1d00;
   --oro-claro:#fdf6e3;
   --linea:#dfe6e0;
   --sombra:0 1px 2px rgba(15,36,25,.06),0 8px 24px rgba(15,36,25,.05);
@@ -85,6 +86,10 @@ ul,ol{margin:0 0 1em;padding-left:1.2em}
 .contador-reloj{margin:0;font-size:clamp(1.5rem,5vw,2.1rem);font-weight:800;letter-spacing:.02em;
   font-variant-numeric:tabular-nums;color:#fff;line-height:1.2}
 .contador-reloj.fin{color:#ffd479}
+/* El importe del premio dentro de una tarjeta blanca usa tinta oscura:
+   .contador-reloj es blanco por defecto para el contador sobre el
+   degradado verde oscuro de .contador-caja; en .tarjeta sería 1:1. */
+.tarjeta .contador-reloj{color:var(--tinta)}
 .contador-nota{margin:4px 0 0;font-size:.86rem;color:#b7d6c6}
 .contador-nota a{color:#fff;text-decoration:underline}
 
@@ -127,6 +132,10 @@ ul,ol{margin:0 0 1em;padding-left:1.2em}
 }
 .bola-adicional{
   background:radial-gradient(circle at 32% 28%,#e8c86a,#c9971b 55%,#9a7008);
+  /* Texto oscuro: el blanco sobre el dorado es 1.63:1. Un color fijo (no
+     --acento-oscuro, que según el sorteo queda en 3.0–4.1:1 sobre el
+     dorado medio) garantiza ≥4.5:1 en todos los juegos. */
+  color:var(--oro-oscuro);
 }
 .bola-grande{width:62px;height:62px;font-size:1.55rem}
 .bola-chica{width:38px;height:38px;font-size:1.02rem;box-shadow:inset 0 -1px 4px rgba(0,0,0,.14)}
