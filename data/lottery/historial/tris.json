@@ -12,13 +12,13 @@
     "adicional": null,
     "edicion": "Tris Clásico",
     "bolsa": "",
-    "hora_sorteo": "13:00",
+    "hora_sorteo": "21:00",
     "zona": "America/Mexico_City",
     "verificado": false,
     "fuentes": [
       "contraste"
     ],
-    "generado_en": "2026-12-01T04:51:14+00:00"
+    "generado_en": "2026-12-01T05:03:52+00:00"
   },
   {
     "concurso": "37021",
@@ -33,13 +33,13 @@
     "adicional": null,
     "edicion": "Tris de las Siete",
     "bolsa": "",
-    "hora_sorteo": "13:00",
+    "hora_sorteo": "19:00",
     "zona": "America/Mexico_City",
     "verificado": false,
     "fuentes": [
       "contraste"
     ],
-    "generado_en": "2026-12-01T04:51:14+00:00"
+    "generado_en": "2026-12-01T05:03:52+00:00"
   },
   {
     "concurso": "37020",
@@ -54,13 +54,13 @@
     "adicional": null,
     "edicion": "Tris Extra",
     "bolsa": "",
-    "hora_sorteo": "13:00",
+    "hora_sorteo": "17:00",
     "zona": "America/Mexico_City",
     "verificado": false,
     "fuentes": [
       "contraste"
     ],
-    "generado_en": "2026-12-01T04:51:14+00:00"
+    "generado_en": "2026-12-01T05:03:52+00:00"
   },
   {
     "concurso": "37019",
@@ -75,13 +75,13 @@
     "adicional": null,
     "edicion": "Tris de las Tres",
     "bolsa": "",
-    "hora_sorteo": "13:00",
+    "hora_sorteo": "15:00",
     "zona": "America/Mexico_City",
     "verificado": false,
     "fuentes": [
       "contraste"
     ],
-    "generado_en": "2026-12-01T04:51:14+00:00"
+    "generado_en": "2026-12-01T05:03:52+00:00"
   },
   {
     "concurso": "37018",
@@ -102,7 +102,7 @@
     "fuentes": [
       "contraste"
     ],
-    "generado_en": "2026-12-01T04:51:14+00:00"
+    "generado_en": "2026-12-01T05:03:52+00:00"
   },
   {
     "concurso": "37017",
