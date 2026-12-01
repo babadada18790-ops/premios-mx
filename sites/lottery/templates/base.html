@@ -36,8 +36,7 @@
 <link rel="stylesheet" href="/assets/base.css">
 <script type="application/ld+json">{{ jsonld | safe }}</script>
 </head>
-{% set acento = acento_pagina if acento_pagina is defined else (juegos[juego].color if (juego is defined and juego in juegos) else '#0a7d4f') %}
-<body{% if juego is defined and juego in juegos %} class="juego-{{ juego|replace('_','-') }}"{% endif %} data-resultado="{{ resultado_fecha|default('', true) }}" style="--acento:{{ acento }}">
+<body{% if juego is defined and (juego in juegos or juego in pendientes) %} class="juego-{{ juego|replace('_','-') }}"{% endif %} data-resultado="{{ resultado_fecha|default('', true) }}">
 <a class="skip" href="#contenido">Saltar al contenido</a>
 
 <header class="cabecera">
@@ -82,7 +81,7 @@
       <p class="contador-reloj" data-cd-reloj aria-live="off">
         {%- if prox -%}
           {{ prox.dia_semana }} {{ prox.fecha_texto }} · {{ prox.hora }} h (CDMX)
-        {%- else -%}—{%- endif -%}
+        {%- else -%}Fecha por confirmar.{%- endif -%}
       </p>
       <p class="contador-nota" data-cd-nota>
         {%- if prox -%}Consulta la hora del próximo sorteo.

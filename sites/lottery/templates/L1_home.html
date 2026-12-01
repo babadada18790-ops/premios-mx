@@ -3,7 +3,7 @@
 <section class="hero">
   <h1>Resultados de lotería de hoy en México</h1>
   <p>Combinaciones ganadoras de Melate, Revancha, Revanchita, Melate Retro, Chispazo, Tris y Gana Gato,
-  con la tabla de premios de cada sorteo. Actualizado al {{ generado }} (hora del centro de México).</p>
+  con premios, frecuencia histórica y comprobador de boleto. Actualizado al {{ generado }} (hora del centro de México).</p>
 </section>
 
 <section class="margen-arriba hoja" aria-labelledby="agenda">
@@ -126,9 +126,9 @@
   <h2 id="calendario">Resultados por fecha</h2>
   <p class="chico texto-tenue">Elige un día con sorteo para ver todas las combinaciones ganadoras de esa fecha.</p>
   <div class="calendario">
-    <button class="boton boton-secundario" type="button" data-calendario-prev aria-label="Mes anterior">←</button>
+    <button class="boton boton-secundario" type="button" data-calendario-prev aria-label="Mes anterior"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <strong data-calendario-titulo></strong>
-    <button class="boton boton-secundario" type="button" data-calendario-next aria-label="Mes siguiente">→</button>
+    <button class="boton boton-secundario" type="button" data-calendario-next aria-label="Mes siguiente"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   </div>
   <div data-calendario-mes></div>
   <noscript><p class="chico">Activa JavaScript para usar el calendario, o consulta el
@@ -141,14 +141,15 @@
     {% for clave, d in datos.items() %}
     <div class="hoja hoja-compacta">
       <h3><a href="/{{ d.info.slug }}/">{{ d.info.nombre }}</a></h3>
-      <p class="chico texto-tenue">{{ d.info.dias }} · {{ d.info.hora }} · {{ d.info.precio }} por jugada ·
+      <p class="chico texto-tenue">{{ d.info.dias }}, {{ d.info.hora }}<br>
+      {{ d.info.precio }}{% if d.info.paquete %} por paquete{% else %} por jugada{% endif %},
       {% if d.info.adicional %}{{ d.info.bolas }} números + adicional{% else %}{{ d.info.bolas }} números{% endif %}</p>
-      <p class="chico">
-        <a href="/{{ d.info.slug }}/hoy/">Hoy</a> ·
-        <a href="/{{ d.info.slug }}/como-jugar/">Cómo jugar</a> ·
-        <a href="/{{ d.info.slug }}/historico/">Histórico</a> ·
+      <div class="lista-enlaces chico">
+        <a href="/{{ d.info.slug }}/hoy/">Hoy</a>
+        <a href="/{{ d.info.slug }}/como-jugar/">Cómo jugar</a>
+        <a href="/{{ d.info.slug }}/historico/">Histórico</a>
         <a href="/{{ d.info.slug }}/estadisticas/">Estadísticas</a>
-      </p>
+      </div>
     </div>
     {% endfor %}
   </div>
@@ -161,7 +162,7 @@
   podamos comprobar.</p>
   <ul class="chico">
     {% for clave, p in pendientes.items() %}
-    <li><a href="/{{ p.slug }}/">{{ p.nombre }}</a> — archivo en preparación.</li>
+    <li><a href="/{{ p.slug }}/">{{ p.nombre }}</a>, archivo en preparación.</li>
     {% endfor %}
   </ul>
 </section>

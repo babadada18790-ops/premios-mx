@@ -19,7 +19,7 @@
       {% if s.get('adicional') %}<span class="bola bola-chica bola-adicional">{{ s.get('adicional') }}</span>{% endif %}
     </div>
     {% endfor %}
-    <p class="chico">{% for s in lista %}<a href="/{{ juegos[juego].slug }}/{{ s.concurso }}/">Ver sorteo #{{ s.concurso }} de {{ juegos[juego].nombre }}</a>{% if not loop.last %} · {% endif %}{% endfor %}</p>
+    <div class="lista-enlaces chico">{% for s in lista %}<a href="/{{ juegos[juego].slug }}/{{ s.concurso }}/">Ver sorteo #{{ s.concurso }} de {{ juegos[juego].nombre }}</a>{% endfor %}</div>
   </section>
 {% endfor %}
 </div>

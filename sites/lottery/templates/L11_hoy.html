@@ -98,10 +98,12 @@
   <p class="chico texto-tenue">Próximo sorteo según el calendario publicado por el organismo:
   {{ d.proximo.dia_semana }} {{ d.proximo.fecha_texto }} a las {{ d.proximo.hora }} h (CDMX).</p>
   {% endif %}
-  <p class="chico"><a href="/{{ d.info.slug }}/como-jugar/">Reglas y categorías de {{ d.info.nombre }}</a> ·
-  <a href="/{{ d.info.slug }}/ayer/">Resultado de ayer</a> ·
-  <a href="/{{ d.info.slug }}/estadisticas/">Estadísticas</a> ·
-  <a href="/{{ d.info.slug }}/historico/">Histórico</a></p>
+  <div class="lista-enlaces chico">
+    <a href="/{{ d.info.slug }}/como-jugar/">Reglas y categorías de {{ d.info.nombre }}</a>
+    <a href="/{{ d.info.slug }}/ayer/">Resultado de ayer</a>
+    <a href="/{{ d.info.slug }}/estadisticas/">Estadísticas</a>
+    <a href="/{{ d.info.slug }}/historico/">Histórico</a>
+  </div>
 </section>
 
 {% if faqs %}

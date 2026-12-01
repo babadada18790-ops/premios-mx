@@ -22,7 +22,7 @@
   <figure class="grafico">
     <canvas height="240" data-grafico='{{ {"tipo":"barras","datos":d.stats.frecuencia_grafico,"alto":240} | tojson }}'></canvas>
     <figcaption>Apariciones de cada número en {{ d.stats.total_sorteos }} sorteos
-    ({{ d.stats.desde | fecha_media }} – {{ d.stats.hasta | fecha_media }}).
+    ({{ d.stats.desde | fecha_media }} a {{ d.stats.hasta | fecha_media }}).
     La frecuencia histórica no predice los resultados futuros.</figcaption>
   </figure>
   <p class="chico texto-tenue">La gráfica es una mejora visual: si tu navegador no la muestra, la misma
@@ -97,7 +97,7 @@
   <section class="hoja">
     <h2>Distribución de la suma de cada sorteo</h2>
     <figure class="grafico">
-      <canvas height="220" data-grafico='{{ {"tipo":"barras","datos":d.stats.histograma_sumas,"alto":220} | tojson }}'></canvas>
+      <canvas height="220" aria-hidden="true" data-grafico='{{ {"tipo":"barras","datos":d.stats.histograma_sumas,"alto":220} | tojson }}'></canvas>
       <figcaption>Sorteos agrupados por la suma de sus números. Rango observado: {{ d.stats.suma_min }} a
       {{ d.stats.suma_max }}. La frecuencia histórica no predice los resultados futuros.</figcaption>
     </figure>
@@ -106,7 +106,7 @@
   <section class="hoja">
     <h2>Pares e impares por sorteo</h2>
     <figure class="grafico">
-      <canvas height="220" data-grafico='{{ {"tipo":"barras","datos":d.stats.paridad,"alto":220} | tojson }}'></canvas>
+      <canvas height="220" aria-hidden="true" data-grafico='{{ {"tipo":"barras","datos":d.stats.paridad,"alto":220} | tojson }}'></canvas>
       <figcaption>Sorteos según cuántos números pares (P) e impares (I) salieron. La frecuencia histórica no
       predice los resultados futuros.</figcaption>
     </figure>
@@ -116,7 +116,7 @@
 <section class="margen-arriba hoja">
   <h2>Reparto entre números bajos y altos</h2>
   <figure class="grafico">
-    <canvas height="220" data-grafico='{{ {"tipo":"barras","datos":d.stats.tamano,"alto":220} | tojson }}'></canvas>
+    <canvas height="220" aria-hidden="true" data-grafico='{{ {"tipo":"barras","datos":d.stats.tamano,"alto":220} | tojson }}'></canvas>
     <figcaption>Sorteos según cuántos números bajos (B) y altos (A) salieron, tomando la mitad de la esfera como
     corte. La frecuencia histórica no predice los resultados futuros.</figcaption>
   </figure>
@@ -125,7 +125,7 @@
 <section class="margen-arriba hoja">
   <h2>Suma de los últimos {{ d.stats.serie_reciente|length }} sorteos</h2>
   <figure class="grafico">
-    <canvas height="230" data-grafico='{{ {"tipo":"linea","datos":d.stats.serie_reciente,"alto":230} | tojson }}'></canvas>
+    <canvas height="230" aria-hidden="true" data-grafico='{{ {"tipo":"linea","datos":d.stats.serie_reciente,"alto":230} | tojson }}'></canvas>
     <figcaption>Cada punto es la suma de los números de un sorteo, del más antiguo al más reciente del tramo.
     La frecuencia histórica no predice los resultados futuros.</figcaption>
   </figure>
@@ -176,13 +176,13 @@
 
 <section class="margen-arriba hoja">
   <h2>Sigue explorando</h2>
-  <p class="chico">
-    <a href="/{{ d.info.slug }}/">Resultados de {{ d.info.nombre }}</a> ·
-    <a href="/{{ d.info.slug }}/hoy/">Resultado de hoy</a> ·
-    <a href="/{{ d.info.slug }}/historico/">Histórico por año</a> ·
-    <a href="/{{ d.info.slug }}/como-jugar/">Cómo jugar</a> ·
+  <div class="lista-enlaces chico">
+    <a href="/{{ d.info.slug }}/">Resultados de {{ d.info.nombre }}</a>
+    <a href="/{{ d.info.slug }}/hoy/">Resultado de hoy</a>
+    <a href="/{{ d.info.slug }}/historico/">Histórico por año</a>
+    <a href="/{{ d.info.slug }}/como-jugar/">Cómo jugar</a>
     <a href="/generador/">Generador de números</a>
-  </p>
+  </div>
 </section>
 
 {% if faqs %}

@@ -13,14 +13,17 @@
     ],
     "adicional": 45,
     "edicion": "",
-    "bolsa": "",
+    "bolsa": "$30,300,000",
     "hora_sorteo": "21:00",
     "zona": "America/Mexico_City",
     "verificado": false,
     "fuentes": [
       "contraste"
     ],
-    "generado_en": "2026-12-01T05:14:32+00:00"
+    "generado_en": "2026-12-01T05:14:32+00:00",
+    "bolsa_siguiente": "$30,400,000",
+    "bolsa_siguiente_concurso": "4299",
+    "hubo_ganador": false
   },
   {
     "concurso": "4297",
@@ -36,14 +39,17 @@
     ],
     "adicional": 54,
     "edicion": "",
-    "bolsa": "",
+    "bolsa": "$30,200,000",
     "hora_sorteo": "21:00",
     "zona": "America/Mexico_City",
     "verificado": false,
     "fuentes": [
       "contraste"
     ],
-    "generado_en": "2026-11-30T04:10:46+00:00"
+    "generado_en": "2026-11-30T04:10:46+00:00",
+    "bolsa_siguiente": "$30,300,000",
+    "bolsa_siguiente_concurso": "4298",
+    "hubo_ganador": false
   },
   {
     "concurso": "4296",
@@ -66,7 +72,10 @@
     "fuentes": [
       "contraste"
     ],
-    "generado_en": "2026-11-28T03:56:08+00:00"
+    "generado_en": "2026-11-28T03:56:08+00:00",
+    "bolsa_siguiente": "$30,200,000",
+    "bolsa_siguiente_concurso": "4297",
+    "hubo_ganador": false
   },
   {
     "concurso": "4295",
@@ -181,7 +190,7 @@
       "contraste"
     ],
     "verificado": false,
-    "bolsa": "$51,600,000",
+    "bolsa": "$51,600,000.00",
     "bolsa_siguiente": "$56,000,000",
     "hubo_ganador": false,
     "bolsa_siguiente_concurso": "4292"
@@ -204,8 +213,8 @@
       "contraste"
     ],
     "verificado": false,
-    "bolsa": "$48,100,000",
-    "bolsa_siguiente": "$51,600,000",
+    "bolsa": "$48,100,000.00",
+    "bolsa_siguiente": "$51,600,000.00",
     "hubo_ganador": false,
     "bolsa_siguiente_concurso": "4291"
   },
@@ -228,7 +237,7 @@
     ],
     "verificado": false,
     "bolsa": "$44,400,000.00",
-    "bolsa_siguiente": "$48,100,000",
+    "bolsa_siguiente": "$48,100,000.00",
     "hubo_ganador": false,
     "bolsa_siguiente_concurso": "4290"
   },

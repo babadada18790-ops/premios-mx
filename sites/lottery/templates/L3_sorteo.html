@@ -51,7 +51,7 @@
       Verificado con el PDF oficial · {{ verificado_fecha | fecha_media }}
     </span>
     {% else %}
-    <span class="sello sello-pendiente">Fuente: contraste — pendiente de verificación oficial</span>
+    <span class="sello sello-pendiente">Fuente: contraste (pendiente de verificación oficial)</span>
     {% endif %}
   </p>
 
@@ -254,17 +254,17 @@
 <section class="margen-arriba hoja">
   <h2>Navegación entre sorteos</h2>
   <p class="chico">
-    {% if siguiente_sorteo %}← <a href="/{{ d.info.slug }}/{{ siguiente_sorteo.concurso }}/">Sorteo {{ siguiente_sorteo.concurso }} ({{ siguiente_sorteo.fecha | fecha_media }})</a>{% endif %}
-    &nbsp;·&nbsp;
-    {% if previo %}<a href="/{{ d.info.slug }}/{{ previo.concurso }}/">Sorteo {{ previo.concurso }} ({{ previo.fecha | fecha_media }})</a> →{% endif %}
+    {% if siguiente_sorteo %}<a href="/{{ d.info.slug }}/{{ siguiente_sorteo.concurso }}/">Sorteo siguiente: {{ siguiente_sorteo.concurso }} ({{ siguiente_sorteo.fecha | fecha_media }})</a>{% endif %}
+    {% if siguiente_sorteo and previo %}&nbsp;·&nbsp;{% endif %}
+    {% if previo %}<a href="/{{ d.info.slug }}/{{ previo.concurso }}/">Sorteo anterior: {{ previo.concurso }} ({{ previo.fecha | fecha_media }})</a>{% endif %}
   </p>
-  <p class="chico">
-    <a href="/{{ d.info.slug }}/historico/">Todos los sorteos de {{ d.info.nombre }}</a> ·
-    <a href="/fecha/{{ s.fecha }}/">Todos los resultados del {{ s.fecha | fecha_media }}</a> ·
-    <a href="/{{ d.info.slug }}/estadisticas/">Estadísticas de {{ d.info.nombre }}</a> ·
-    <a href="/{{ d.info.slug }}/hoy/">Resultado de hoy</a> ·
+  <div class="lista-enlaces chico">
+    <a href="/{{ d.info.slug }}/historico/">Todos los sorteos de {{ d.info.nombre }}</a>
+    <a href="/fecha/{{ s.fecha }}/">Todos los resultados del {{ s.fecha | fecha_media }}</a>
+    <a href="/{{ d.info.slug }}/estadisticas/">Estadísticas de {{ d.info.nombre }}</a>
+    <a href="/{{ d.info.slug }}/hoy/">Resultado de hoy</a>
     <a href="/{{ d.info.slug }}/como-jugar/">Cómo jugar</a>
-  </p>
+  </div>
 </section>
 
 {% if faqs %}

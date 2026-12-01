@@ -7,15 +7,22 @@
 
 <section class="hero">
   <h1>Premios de {{ d.info.nombre }}: cuánto paga cada acierto</h1>
+  {% if d.premios %}
   <p>Referencia por categoría: promedio por ganador, rango histórico y probabilidad de acertar.</p>
+  {% elif s.get('premios_detalle') %}
+  <p>Montos y ganadores del sorteo {{ s.concurso }}, según la fuente de contraste.</p>
+  {% endif %}
 </section>
 
+{% if d.premios %}
 <div class="aviso margen-abajo" role="note">
   <strong>Estos importes son de referencia, no el desglose cerrado del sorteo {{ s.concurso }}.</strong>
   <p class="chico">La columna «Último publicado» muestra el último monto que la fuente reportó para esa
   categoría, que puede pertenecer a otro sorteo. Los montos definitivos los publica el organismo oficial.</p>
 </div>
+{% endif %}
 
+{% if d.premios %}
 <section class="hoja">
   <div class="bolas">
     {% for n in s.numeros %}<span class="bola bola-grande">{{ n }}</span>{% endfor %}
@@ -46,8 +53,42 @@
   por eso cambian en cada sorteo. Cuando una categoría queda sin ganadores, el monto no se paga y se acumula
   según las reglas del sorteo.</p>
 </section>
+{% elif s.get('premios_detalle') %}
+<section class="hoja">
+  <div class="bolas">
+    {% for n in s.numeros %}<span class="bola bola-grande">{{ n }}</span>{% endfor %}
+    {% if s.get('adicional') %}<span class="bola bola-grande bola-adicional">{{ s.get('adicional') }}</span>{% endif %}
+  </div>
+  <div class="tabla-envoltura">
+    <table>
+      <caption>Monto por ganador y ganadores de cada categoría · {{ d.info.nombre }} #{{ s.concurso }}</caption>
+      <thead>
+        <tr><th>Lugar</th><th>Aciertos</th><th class="num">Ganadores</th><th class="num">Premio individual</th></tr>
+      </thead>
+      <tbody>
+        {% for p in s.premios_detalle %}
+        <tr>
+          <td><strong>{{ p.lugar }}</strong></td>
+          <td>{{ p.aciertos }}</td>
+          <td class="num">{{ "{:,}".format(p.ganadores) }}</td>
+          <td class="num">{{ p.premio }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="chico texto-tenue">Montos y ganadores de este sorteo, según la fuente de contraste.
+  El premio individual es lo que cobró cada ganador de esa categoría.</p>
+</section>
+{% else %}
+<section class="hoja">
+  <p>El desglose de montos por categoría se publica cuando el documento oficial del sorteo está
+  disponible para esta redacción. Mientras tanto no mostramos cifras estimadas.</p>
+</section>
+{% endif %}
 
 <section class="margen-arriba rejilla rejilla-2">
+  {% if d.premios %}
   <div class="hoja">
     <h2>Cómo leer esta tabla</h2>
     <ul class="chico">
@@ -58,6 +99,13 @@
       <li><strong>Probabilidad</strong>: posibilidad de acertar esa categoría con una jugada sencilla.</li>
     </ul>
   </div>
+  {% elif s.get('premios_detalle') %}
+  <div class="hoja">
+    <h2>Cómo leer esta tabla</h2>
+    <p class="chico">Son los montos y ganadores de este sorteo, no un promedio: cada categoría reparte
+    su pozo entre sus ganadores, por eso el premio individual cambia de un sorteo a otro.</p>
+  </div>
+  {% endif %}
   <div class="hoja">
     <h2>Comprueba tu boleto</h2>
     <p class="chico">Si jugaste este sorteo, compara tus números con la combinación ganadora.</p>

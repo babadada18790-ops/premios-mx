@@ -20,8 +20,8 @@
         <tr><th>Rango de la esfera</th><td>{{ "0 al 9" if d.info.slug == "tris" else "1 al " ~ d.info.esfera }}</td></tr>
         <tr><th>Días de sorteo</th><td>{{ d.info.dias }}</td></tr>
         <tr><th>Hora del sorteo</th><td>{{ d.info.hora }}</td></tr>
-        <tr><th>Costo por jugada</th><td>{{ d.info.precio }}</td></tr>
-        <tr><th>Categorías de premio</th><td>{% if d.premios %}{{ d.premios|length }} categorías{% else %}Se detallan en la tabla del sorteo más reciente{% endif %}</td></tr>
+        <tr><th>{% if d.info.paquete %}Costo por paquete{% else %}Costo por jugada{% endif %}</th><td>{{ d.info.precio }}{% if d.info.precio_nota %}<br><span class="chico texto-tenue">{{ d.info.precio_nota }}</span>{% endif %}</td></tr>
+        <tr><th>Categorías de premio</th><td>{% if d.premios %}{{ d.premios|length }} categorías{% elif d.actual.get('premios_detalle') %}{{ d.actual.premios_detalle|length }} categorías en el sorteo más reciente{% else %}Se publican cuando el documento oficial del sorteo está disponible{% endif %}</td></tr>
         <tr><th>Plazo para cobrar</th><td>60 días naturales desde el día siguiente al sorteo</td></tr>
       </tbody>
     </table>
@@ -59,6 +59,28 @@
     </table>
   </div>
 </section>
+{% elif d.actual.get('premios_detalle') %}
+<section class="margen-arriba hoja" aria-labelledby="categorias">
+  <h2 id="categorias">Cómo se reparten las categorías</h2>
+  <p class="chico texto-tenue">Montos y ganadores del sorteo más reciente, según la fuente de contraste.
+  El premio individual es lo que cobró cada ganador de esa categoría.</p>
+  <div class="tabla-envoltura">
+    <table>
+      <caption>Categorías de {{ d.info.nombre }} en el sorteo más reciente</caption>
+      <thead><tr><th>Lugar</th><th>Aciertos</th><th class="num">Ganadores</th><th class="num">Premio individual</th></tr></thead>
+      <tbody>
+        {% for p in d.actual.premios_detalle %}
+        <tr>
+          <td><strong>{{ p.lugar }}</strong></td>
+          <td>{{ p.aciertos }}</td>
+          <td class="num">{{ "{:,}".format(p.ganadores) }}</td>
+          <td class="num">{{ p.premio }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
 {% endif %}
 
 <section class="margen-arriba rejilla rejilla-2">
@@ -86,13 +108,13 @@
 
 <section class="margen-arriba hoja">
   <h2>Más sobre {{ d.info.nombre }}</h2>
-  <p class="chico">
-    <a href="/{{ d.info.slug }}/">Resultados y tabla de premios</a> ·
-    <a href="/{{ d.info.slug }}/hoy/">Resultado de hoy</a> ·
-    <a href="/{{ d.info.slug }}/estadisticas/">Estadísticas históricas</a> ·
-    <a href="/{{ d.info.slug }}/historico/">Archivo por año</a> ·
+  <div class="lista-enlaces chico">
+    <a href="/{{ d.info.slug }}/">Resultados y tabla de premios</a>
+    <a href="/{{ d.info.slug }}/hoy/">Resultado de hoy</a>
+    <a href="/{{ d.info.slug }}/estadisticas/">Estadísticas históricas</a>
+    <a href="/{{ d.info.slug }}/historico/">Archivo por año</a>
     <a href="/generador/">Generador de números</a>
-  </p>
+  </div>
 </section>
 
 {% if faqs %}

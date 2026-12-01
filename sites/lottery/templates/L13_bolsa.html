@@ -71,7 +71,7 @@
             <td><a href="/{{ datos[clave].info.slug }}/{{ item.concurso }}/">#{{ item.concurso }}</a></td>
             <td>{{ item.fecha | fecha_media }}</td>
             <td class="num">{{ item.valor }}</td>
-            <td class="num">{{ item.siguiente or "—" }}</td>
+            <td class="num">{{ item.siguiente or "Pendiente" }}</td>
           </tr>
           {% endfor %}
         {% endfor %}
@@ -91,9 +91,11 @@
   {% endif %}
   <p class="chico">Melate se sortea {{ datos.melate.info.dias }}. Revancha y Revanchita se juegan con la misma
   combinación en la misma fecha.</p>
-  <p class="chico"><a href="/melate/hoy/">Resultado de Melate de hoy</a> ·
-  <a href="/generador/">Generador de números</a> ·
-  <a href="/como-cobrar/">Cómo cobrar un premio</a></p>
+  <div class="lista-enlaces chico">
+    <a href="/melate/hoy/">Resultado de Melate de hoy</a>
+    <a href="/generador/">Generador de números</a>
+    <a href="/como-cobrar/">Cómo cobrar un premio</a>
+  </div>
 </section>
 
 {% if faqs %}

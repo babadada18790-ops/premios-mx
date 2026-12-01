@@ -11,7 +11,7 @@
         <td>{% if compacto %}{{ s.fecha[8:10] }}/{{ s.fecha[5:7] }}/{{ s.fecha[0:4] }}{% else %}{{ s.fecha | fecha_media }}{% endif %}</td>
         <td>
           {% if compacto %}
-          <span class="num-combo">{{ s.numeros | join(' · ') }}{% if s.get('adicional') %} <em>+ {{ s.get('adicional') }}</em>{% endif %}</span>
+          <span class="num-combo">{{ s.numeros | join(', ') }}{% if s.get('adicional') %} <em>+ {{ s.get('adicional') }}</em>{% endif %}</span>
           {% else %}
           {% for n in s.numeros %}<span class="bola bola-chica bola-gris">{{ n }}</span> {% endfor %}
           {% if s.get('adicional') %}<span class="bola bola-chica bola-adicional">{{ s.get('adicional') }}</span>{% endif %}
@@ -45,12 +45,12 @@
     <h2><a href="/{{ d.info.slug }}/historico/">{{ d.info.nombre }}</a></h2>
     <p class="chico texto-tenue">{{ d.sorteos|length }} sorteos registrados ·
     del {{ d.sorteos[-1].fecha | fecha_media if d.sorteos else "—" }} al {{ d.sorteos[0].fecha | fecha_media if d.sorteos else "—" }}</p>
-    <p class="chico">
+    <div class="lista-enlaces chico">
       {% for a in anios_por_juego[clave][:6] %}
-        <a href="/{{ d.info.slug }}/historico/{{ a }}/">{{ a }}</a> ·
+        <a href="/{{ d.info.slug }}/historico/{{ a }}/">{{ a }}</a>
       {% endfor %}
       <a href="/{{ d.info.slug }}/historico/">todo</a>
-    </p>
+    </div>
   </section>
   {% endfor %}
 </div>
@@ -59,9 +59,9 @@
   <h2 id="calendario-historico">Buscar por fecha</h2>
   <p class="chico texto-tenue">Elige un día con sorteo para ver todas las combinaciones de esa fecha.</p>
   <div class="calendario">
-    <button class="boton boton-secundario" type="button" data-calendario-prev aria-label="Mes anterior">←</button>
+    <button class="boton boton-secundario" type="button" data-calendario-prev aria-label="Mes anterior"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <strong data-calendario-titulo></strong>
-    <button class="boton boton-secundario" type="button" data-calendario-next aria-label="Mes siguiente">→</button>
+    <button class="boton boton-secundario" type="button" data-calendario-next aria-label="Mes siguiente"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   </div>
   <div data-calendario-mes></div>
 </section>
@@ -95,7 +95,7 @@
 <section class="margen-arriba hoja">
   <h2>Los {{ ultimos|length }} sorteos más recientes</h2>
   {{ tabla(ultimos, d.info.slug, false) }}
-  <p class="chico"><a href="/{{ d.info.slug }}/historico/{{ anios_resumen[0].anio }}/">Ver todo {{ anios_resumen[0].anio }} →</a></p>
+  <p class="chico"><a href="/{{ d.info.slug }}/historico/{{ anios_resumen[0].anio }}/">Ver todo {{ anios_resumen[0].anio }}</a></p>
   <p class="chico texto-tenue">Fuente: resultados publicados por el organismo. El archivo se actualiza con cada sorteo.</p>
 </section>
 
@@ -137,7 +137,7 @@
 <section class="hoja">
   <p class="chico">
     {% for fila in meses_resumen %}
-    <a href="/{{ d.info.slug }}/historico/{{ anio_filtro }}/{{ fila.mes }}/" class="etiqueta" {% if fila.mes == mes_filtro %}style="background:var(--verde);color:#fff"{% endif %}>{{ fila.nombre | capitalize }}</a>
+    <a href="/{{ d.info.slug }}/historico/{{ anio_filtro }}/{{ fila.mes }}/" class="etiqueta{% if fila.mes == mes_filtro %} etiqueta-activa{% endif %}">{{ fila.nombre | capitalize }}</a>
     {% endfor %}
     <a href="/{{ d.info.slug }}/historico/{{ anio_filtro }}/" class="etiqueta">Todo {{ anio_filtro }}</a>
   </p>

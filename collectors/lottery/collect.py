@@ -292,7 +292,7 @@ def recolectar(offline: bool = False) -> dict:
             resumen["juegos"][juego] = nuevo["concurso"]
 
     # --- tabla de premios (por juego, si el agregador la publica) ---
-    for juego in ("melate", "melate_retro", "chispazo", "tris", "gana_gato"):
+    for juego in ("melate", "melate_retro", "revancha", "revanchita", "chispazo", "tris", "gana_gato"):
         try:
             filas = crosscheck.fetch_premios(juego)
             if filas:

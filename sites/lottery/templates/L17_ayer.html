@@ -20,8 +20,7 @@
   <div class="bloque-sorteo">
     <p class="bloque-titulo">
       <a href="/{{ d.info.slug }}/{{ s.concurso }}/">Sorteo #{{ s.concurso }}</a>
-      {% if s.get('edicion') %}<span class="chico texto-tenue"> · {{ s.get('edicion') }}</span>{% endif %}
-      {% if s.get('hora_sorteo') %}<span class="chico texto-tenue"> · {{ s.get('hora_sorteo') }} h</span>{% endif %}
+      {% if s.get('edicion') or s.get('hora_sorteo') %}<span class="chico texto-tenue">({% if s.get('edicion') %}{{ s.get('edicion') }}{% endif %}{% if s.get('edicion') and s.get('hora_sorteo') %}, {% endif %}{% if s.get('hora_sorteo') %}{{ s.get('hora_sorteo') }} h{% endif %})</span>{% endif %}
     </p>
     <div class="bolas bolas-anim">
       {% for n in s.numeros %}<span class="bola bola-grande" style="--i:{{ loop.index0 }}">{{ n }}</span>{% endfor %}

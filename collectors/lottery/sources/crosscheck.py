@@ -445,7 +445,10 @@ def fetch_sorteo(juego: str, concurso: int | str) -> dict:
 # ---------------------------------------------------------------------------
 
 def parse_premios(html: str) -> list[dict]:
-    """Tabla 'Lugar | Aciertos | Promedio | Sorteo #N | Mín-máx | Probabilidad'."""
+    """Tabla 'Lugar | Aciertos | Promedio | Sorteo #N | Mín-máx | Probabilidad'.
+
+    Chispazo solo tiene 4 categorías, así que el mínimo es 4, no 5.
+    """
     tablas = re.findall(r"<table.*?</table>", html, re.S)
     for tb in tablas:
         filas = []
@@ -460,7 +463,7 @@ def parse_premios(html: str) -> list[dict]:
                     "rango": celdas[4],
                     "probabilidad": celdas[5],
                 })
-        if len(filas) >= 5:
+        if len(filas) >= 4:
             return filas
     return []
 

@@ -77,7 +77,7 @@ LEGAL_PAGINAS = [
                       "desde ahí.",
         "meta_titulo": "Contacto | Premios MX",
         "meta_desc": "Cómo reportar un error en un resultado, enviar una sugerencia o escribir por un asunto "
-                     "de privacidad en Premios MX.",
+                     "de privacidad en Premios MX. Te respondemos y corregimos el dato.",
         "contacto": True,
         "bloques": [
             {
@@ -120,7 +120,7 @@ LEGAL_PAGINAS = [
                       "boleto. Aquí está el detalle de lo poco que sí se guarda.",
         "meta_titulo": "Política de privacidad | Premios MX",
         "meta_desc": "Qué datos trata Premios MX, qué se guarda en tu navegador, uso de cookies y "
-                     "publicidad de terceros, y cómo ejercer tus derechos.",
+                     "publicidad de terceros, y cómo ejercer tus derechos. Lee qué se guarda.",
         "contacto": True,
         "bloques": [
             {
@@ -203,7 +203,7 @@ LEGAL_PAGINAS = [
                       "organismo, y el resultado válido es siempre el oficial.",
         "meta_titulo": "Términos de uso | Premios MX",
         "meta_desc": "Condiciones de uso de Premios MX: carácter informativo, exactitud de los datos, "
-                     "propiedad del contenido y límites de responsabilidad.",
+                     "propiedad del contenido y límites de responsabilidad. Léelas antes de usarlo.",
         "contacto": True,
         "bloques": [
             {

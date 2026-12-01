@@ -50,42 +50,53 @@ JUEGOS = {
         "color": "#0a7d4f",
         "nombre": "Melate", "slug": "melate", "esfera": 56, "bolas": 6, "adicional": True,
         "dias": "miércoles, viernes y domingo", "hora": "21:00 h (CDMX)", "precio": "$15 MXN",
+        "paquete": False, "precio_nota": None,
         "archivo": "melate", "premios": 9,
     },
     "revancha": {
         "color": "#1b4fa8",
         "nombre": "Revancha", "slug": "revancha", "esfera": 56, "bolas": 6, "adicional": False,
         "dias": "miércoles, viernes y domingo", "hora": "21:00 h (CDMX)", "precio": "$25 MXN",
+        "precio_nota": "Paquete Melate + Revancha: Melate $15 + Revancha $10. Revancha no se juega sola.",
+        "paquete": True,
         "archivo": "revancha", "premios": None,
     },
     "revanchita": {
         "color": "#a3136b",
         "nombre": "Revanchita", "slug": "revanchita", "esfera": 56, "bolas": 6, "adicional": False,
         "dias": "miércoles, viernes y domingo", "hora": "21:00 h (CDMX)", "precio": "$30 MXN",
+        "precio_nota": "Paquete completo: Melate $15 + Revancha $10 + Revanchita $5, con la misma combinación.",
+        "paquete": True,
         "archivo": "revanchita", "premios": None,
     },
     "melate_retro": {
         "color": "#9a5b06",
         "nombre": "Melate Retro", "slug": "melate-retro", "esfera": 39, "bolas": 6, "adicional": True,
         "dias": "martes y sábado", "hora": "21:00 h (CDMX)", "precio": "$10 MXN",
+        "paquete": False, "precio_nota": None,
         "archivo": "melate_retro", "premios": 7,
     },
     "chispazo": {
         "color": "#5b21b6",
         "nombre": "Chispazo", "slug": "chispazo", "esfera": 28, "bolas": 5, "adicional": False,
         "dias": "todos los días (2 sorteos)", "hora": "15:00 y 21:00 h (CDMX)", "precio": "$10 MXN",
+        "paquete": False, "precio_nota": None,
         "archivo": "chispazo", "premios": None,
     },
     "tris": {
         "color": "#b8450a",
         "nombre": "Tris", "slug": "tris", "esfera": 10, "bolas": 5, "adicional": False,
         "dias": "todos los días (5 sorteos)", "hora": "13:00, 15:00, 17:00, 19:00 y 21:00 h (CDMX)",
-        "precio": "$5 MXN", "archivo": "tris", "premios": None,
+        "precio": "Desde $1 MXN",
+        "precio_nota": "El costo varía según la modalidad elegida.",
+        "paquete": False,
+        "archivo": "tris", "premios": None,
     },
     "gana_gato": {
         "color": "#2f3b46",
         "nombre": "Gana Gato", "slug": "gana-gato", "esfera": 5, "bolas": 8, "adicional": False,
         "dias": "martes, jueves y sábado", "hora": "21:00 h (CDMX)", "precio": "$10 MXN",
+        "paquete": False, "precio_nota": None,
         "archivo": "gana_gato", "premios": None,
     },
 }
@@ -556,7 +567,15 @@ def cargar(juego: str) -> list[dict]:
 def premios(juego: str) -> list[dict]:
     path = DATA / "premios" / f"{juego}.json"
     if path.exists():
-        return json.loads(path.read_text(encoding="utf-8"))
+        filas = json.loads(path.read_text(encoding="utf-8"))
+        # La fuente escribe los rangos con raya ("$X – $Y"); en pantalla se
+        # escribe con "a" ("$X a $Y"), que es la forma habitual en español
+        # y evita la raya en el texto visible. El archivo JSON conserva
+        # la cadena tal como la publica la fuente.
+        for f in filas:
+            if isinstance(f.get("rango"), str):
+                f["rango"] = f["rango"].replace(" – ", " a ")
+        return filas
     return []
 
 
@@ -590,6 +609,26 @@ def titulo_sorteo(nombre: str, iso: str) -> str:
     ": resultado") y alargaban el título sin aportar búsquedas.
     """
     return f"{nombre} del {fecha_media(iso)}: resultado"
+
+
+def descripcion_sorteo(nombre: str, s: dict) -> str:
+    """Descripción de una ficha de sorteo, siempre entre 140 y 160 caracteres.
+
+    El núcleo varía (concurso de 4-5 dígitos, fecha corta o larga, 5-8 números):
+    la cola se elige por longitud para que todas las fichas caigan en el rango.
+    """
+    nucleo = (f"Resultado del sorteo {s['concurso']} de {nombre} "
+              f"del {fecha_media(s.get('fecha', ''))}: combinación ganadora "
+              f"{', '.join(str(n) for n in s.get('numeros', []))}"
+              + (f" + adicional {s.get('adicional')}" if s.get('adicional') else "")
+              + ".")
+    if len(nucleo) <= 102:
+        cola = " Consulta premios por categoría y el comprobador."
+    elif len(nucleo) <= 118:
+        cola = " Premios por categoría y comprobador."
+    else:
+        cola = " Con premios por categoría."
+    return nucleo + cola
 
 
 def proximo_sorteo(juego: str, ahora: datetime) -> dict:
@@ -1046,9 +1085,15 @@ def build() -> dict:
         # escrito a mano ("seis") y ya no coincidía con VERIFICADOS, que tiene más.
         "verificados_total": len(VERIFICADOS),
         "juegos": {k: v["info"] for k, v in datos.items()},
+        "pendientes": JUEGOS_PENDIENTES,
         "horarios_json": json.dumps(tabla_horarios(), ensure_ascii=False, separators=(",", ":")),
         "proximos_json": json.dumps(
-            {j: d["proximo"] for j, d in datos.items()}, ensure_ascii=False, separators=(",", ":")),
+            {**{j: d["proximo"] for j, d in datos.items()},
+             # La portada usa "_todos": el próximo sorteo de todos los juegos,
+             # para que el contador tenga cifra del servidor y no un guion.
+             "_todos": min((d["proximo"] for d in datos.values() if d.get("proximo")),
+                           key=lambda p: p["iso"], default={})},
+            ensure_ascii=False, separators=(",", ":")),
     }
 
     def render(plantilla: str, salida: str, migas: list[tuple[str, str]],
@@ -1117,10 +1162,8 @@ def build() -> dict:
            contador_juego="_todos", fechas_json=fechas_json,
            agenda=agenda_del_dia(ahora),
            bolsas_ultimas=bolsas_ultimas,
-           pendientes=JUEGOS_PENDIENTES,
            titulo=f"Resultados de lotería de hoy en México | {SITE_NAME}",
-           descripcion="Resultados de Melate, Chispazo, Tris, Melate Retro y Gana Gato actualizados, "
-                       "con premios, frecuencia histórica y comprobador de boleto.")
+           descripcion="Resultados de Melate, Chispazo, Tris, Melate Retro y Gana Gato actualizados cada sorteo, con premios por categoría, frecuencia y comprobador de boleto.")
 
     # --- L2 · Hub por juego -------------------------------------------------
     for juego, d in datos.items():
@@ -1129,10 +1172,11 @@ def build() -> dict:
                faqs=faq_juego(d["info"], d),
                juego=juego, d=d, imagen=imagen(juego), contador_juego=juego,
                rango_bolsa=rango_bolsas(d),
+               bolsa_siguiente=bolsas_ultimas.get(juego),
                lastmod=(d["actual"].get("fecha") or "")[:10] or None,
                titulo=f"{d['info']['nombre']}: resultados y premios | {SITE_NAME}",
                descripcion=f"Resultados de {d['info']['nombre']}, tabla de premios por acierto, "
-                           f"frecuencia histórica y comprobador de boleto.")
+                           f"frecuencia histórica y comprobador de boleto. Consulta el último sorteo y la bolsa en juego.")
 
     # --- L3 · Página de sorteo + L5 · premios -------------------------------
     for juego, d in datos.items():
@@ -1161,26 +1205,28 @@ def build() -> dict:
                    # noviembre"). El número de concurso solo no lo busca nadie fuera
                    # del propio boleto; se queda en la descripción y en el H1.
                    titulo=titulo_sorteo(d['info']['nombre'], s.get('fecha', '')),
-                   descripcion=f"Resultado del sorteo {s['concurso']} de {d['info']['nombre']} "
-                               f"del {fecha_media(s.get('fecha',''))}: combinación ganadora "
-                               f"{', '.join(str(n) for n in s.get('numeros', []))}"
-                               + (f" + adicional {s.get('adicional')}" if s.get('adicional') else "")
-                               + ".")
-            if d["premios"] and s["concurso"] == d["actual"]["concurso"]:
+                   descripcion=descripcion_sorteo(d['info']['nombre'], s))
+            if (d["premios"] or s.get("premios_detalle")) and s["concurso"] == d["actual"]["concurso"]:
                 # OJO: data/premios/<juego>.json NO está indexado por concurso. Son
                 # nueve filas de referencia (promedio, rango histórico, último monto
                 # publicado) y no el desglose de ESTE sorteo. Por eso la página no
                 # lleva el número de concurso en el título ni en el H1: si lo lleva,
                 # el usuario lee "$63.070.272" como si fuera la bolsa de esta semana.
+                # Gana Gato no tiene tabla de referencia, pero el sorteo más reciente
+                # sí trae su desglose (premios_detalle): su página muestra ese desglose.
                 render("L5_premios.html", f"/{slug}/{s['concurso']}/premios/",
                        migas=migas + [("Premios", f"/{slug}/{s['concurso']}/premios/")],
                        faqs=None,
                        juego=juego, d=d, s=s,
                        lastmod=(s.get("fecha") or "")[:10] or None,
                        titulo=f"Premios de {d['info']['nombre']}: cuánto paga cada acierto",
-                       descripcion=f"Cuánto paga cada categoría de {d['info']['nombre']}: "
+                       descripcion=(f"Cuánto paga cada categoría de {d['info']['nombre']}: "
                                    f"promedio por ganador, rango histórico y probabilidad "
-                                   f"de acertar en cada nivel.")
+                                   f"de acertar en cada nivel. Datos de los últimos cien sorteos.")
+                                   if d["premios"] else
+                                   f"Montos y ganadores por categoría del sorteo {s['concurso']} de "
+                                   f"{d['info']['nombre']}, según la fuente de contraste. "
+                                   f"El premio individual es lo que cobró cada ganador.")
 
     # --- L4 · Archivo por fecha --------------------------------------------
     for fecha in fechas:
@@ -1192,7 +1238,7 @@ def build() -> dict:
                fecha=fecha, deldia=deldia, lastmod=fecha,
                titulo=f"Resultados de todos los sorteos del {fecha_media(fecha)}",
                descripcion=f"Todos los resultados de lotería del {fecha_media(fecha)} en México: "
-                           f"Melate, Chispazo, Tris, Retro y Gana Gato.")
+                           f"Melate, Chispazo, Tris, Retro y Gana Gato, con premios, comprobador y archivo.")
 
     # --- L6 · Página por número --------------------------------------------
     for juego in JUEGOS_ESTADISTICA:
@@ -1217,7 +1263,7 @@ def build() -> dict:
                    lastmod=(d["actual"].get("fecha") or "")[:10] or None,
                    titulo=f"Número {n} en {info['nombre']}: frecuencia",
                    descripcion=f"Cuántas veces ha salido el número {n} en {info['nombre']}, cuándo salió "
-                               f"por última vez y cuántos sorteos lleva sin aparecer.")
+                               f"por última vez y cuántos sorteos lleva sin aparecer. Y su frecuencia histórica completa.")
 
     # --- L7 · Estadísticas -------------------------------------------------
     for juego in JUEGOS_ESTADISTICA:
@@ -1229,7 +1275,7 @@ def build() -> dict:
                juego=juego, d=d,
                titulo=f"Estadísticas de {d['info']['nombre']}: frecuencia",
                descripcion=f"Frecuencia histórica, números ausentes y combinaciones repetidas de "
-                           f"{d['info']['nombre']}. Datos descriptivos, no predicciones.")
+                           f"{d['info']['nombre']}. Datos descriptivos, no predicciones. Consulta gráficos y tablas por número.")
 
     # --- L8 · Comprobador --------------------------------------------------
     ver_30 = {j: d["sorteos"][:30] for j, d in datos.items()}
@@ -1245,7 +1291,7 @@ def build() -> dict:
            datos=datos, ver_30=ver_30, sorteos_json=sorteos_json,
            titulo=f"Comprobar boleto de lotería en México | {SITE_NAME}",
            descripcion="Compara tu boleto con la combinación ganadora de Melate, Chispazo, Tris, "
-                       "Retro y Gana Gato. Resultado inmediato y gratuito.")
+                       "Retro y Gana Gato. Resultado inmediato y gratuito, sin registro ni costo.")
     for juego in JUEGOS_ESTADISTICA:
         d = datos[juego]
         render("L8_comprobar.html", f"/comprobar/{d['info']['slug']}/",
@@ -1255,7 +1301,7 @@ def build() -> dict:
                datos=datos, ver_30=ver_30, sorteos_json=sorteos_json, juego_fijo=juego,
                titulo=f"Comprobar boleto de {d['info']['nombre']}",
                descripcion=f"Verifica tu boleto de {d['info']['nombre']} contra los últimos 30 "
-                           f"sorteos. Te decimos cuántos aciertos tienes.")
+                           f"sorteos y descubre cuántos aciertos tienes. Resultado inmediato, sin registro, gratis y al momento.")
 
     # --- L9 · Cómo cobrar --------------------------------------------------
     render("L9_como_cobrar.html", "/como-cobrar/",
@@ -1264,7 +1310,7 @@ def build() -> dict:
            datos=datos, imagen=imagen("como-cobrar"),
            titulo=f"Cómo cobrar un premio de lotería en México | {SITE_NAME}",
            descripcion="Plazo de 60 días, dónde cobrar según el monto, qué documentos llevar y "
-                       "cómo se pagan los premios de Pronósticos y Lotería Nacional.")
+                       "cómo se pagan los premios de Pronósticos y Lotería Nacional. Guía completa.")
     for juego in JUEGOS_ESTADISTICA:
         d = datos[juego]
         render("L9_como_cobrar.html", f"/como-cobrar/{d['info']['slug']}/",
@@ -1274,7 +1320,7 @@ def build() -> dict:
                datos=datos, juego_fijo=juego,
                titulo=f"Cómo cobrar un premio de {d['info']['nombre']}",
                descripcion=f"Requisitos, plazo y puntos de pago para cobrar un premio de "
-                           f"{d['info']['nombre']} en México.")
+                           f"{d['info']['nombre']} en México. Lleva el boleto original y una identificación oficial vigente a la mano.")
 
     # --- L10 · Histórico ---------------------------------------------------
     anios_por_juego = {
@@ -1288,7 +1334,7 @@ def build() -> dict:
            fechas_json=fechas_json,
            titulo=f"Histórico completo de sorteos en México | {SITE_NAME}",
            descripcion="Archivo de resultados por juego y por año: combinaciones ganadoras y número "
-                       "de sorteo de Melate, Retro, Chispazo, Tris y Gana Gato.")
+                       "de sorteo de Melate, Retro, Chispazo, Tris y Gana Gato. Consulta por fecha.")
     for juego, d in datos.items():
         anios = sorted({(s.get("fecha") or "")[:4] for s in d["sorteos"] if s.get("fecha")},
                        reverse=True)
@@ -1311,7 +1357,7 @@ def build() -> dict:
                lastmod=(d["actual"].get("fecha") or "")[:10] or None,
                titulo=f"Histórico de {nombre} por año",
                descripcion=f"Archivo completo de {nombre} año por año: cuántos sorteos hay en cada "
-                           f"uno y acceso al detalle mes por mes.")
+                           f"uno y acceso al detalle mes por mes. Combinación ganadora y número de sorteo.")
         for anio in anios:
             sorteos_anio = por_anio.get(anio, [])
             if not sorteos_anio:
@@ -1332,8 +1378,8 @@ def build() -> dict:
                    meses_resumen=resumen_meses, ultimos=sorteos_anio[:20],
                    total_anio=len(sorteos_anio),
                    titulo=f"{nombre} {anio}: resultados por mes",
-                   descripcion=f"Los {len(sorteos_anio)} sorteos de {nombre} de {anio}, mes por mes, "
-                               f"con la combinación ganadora y el número de sorteo.")
+                   descripcion=f"Los {len(sorteos_anio)} sorteos de {nombre} de {anio}, mes por mes: "
+                               f"combinación ganadora, número de sorteo y enlace a cada ficha. Consulta el archivo por mes y por sorteo.")
             anio_previo = str(int(anio) - 1)
             meses_previo: dict[str, list[dict]] = {}
             for s_prev in por_anio.get(anio_previo, []):
@@ -1358,7 +1404,7 @@ def build() -> dict:
                        mismo_mes_previo=mismo_mes_previo,
                        titulo=f"{nombre} {mes_nombre} {anio}: resultados del mes",
                        descripcion=f"Los {len(sorteos_mes)} resultados de {nombre} de {mes_nombre} de "
-                                   f"{anio}: combinación ganadora y número de sorteo de cada uno.")
+                                   f"{anio}: combinación ganadora y número de sorteo de cada uno. Consulta cada sorteo por su número y su fecha.")
 
     # --- L11 · Página "hoy" por juego --------------------------------------
     for juego, d in datos.items():
@@ -1383,7 +1429,7 @@ def build() -> dict:
                hoy_texto=fecha_media(hoy_iso),
                titulo=f"{d['info']['nombre']} de hoy: resultado y próxima hora",
                descripcion=f"Resultado de {d['info']['nombre']} de hoy, cuenta regresiva para el "
-                           f"próximo sorteo y el resultado del día anterior.")
+                           f"próximo sorteo y el resultado del día anterior. Actualizado en cuanto se confirma el sorteo.")
 
     # --- L17 · Página "ayer" por juego -------------------------------------
     for juego, d in datos.items():
@@ -1395,7 +1441,7 @@ def build() -> dict:
                juego=juego, d=d, ayer=ayer, imagen=imagen(juego), contador_juego=juego,
                titulo=f"{d['info']['nombre']} de ayer: resultados del sorteo",
                descripcion=f"Resultados de {d['info']['nombre']} del día anterior, con la combinación "
-                           f"ganadora, la fecha exacta del sorteo y el enlace a cada número de sorteo.")
+                           f"ganadora y la fecha exacta del sorteo. Consulta también el resultado de hoy y su horario.")
 
     # --- L12 · Generador ---------------------------------------------------
     render("L12_generador.html", "/generador/",
@@ -1404,7 +1450,7 @@ def build() -> dict:
            datos=datos, imagen=imagen("generador"),
            titulo=f"Generador de números al azar | {SITE_NAME}",
            descripcion="Genera combinaciones al azar para Melate, Chispazo, Tris, Retro y Gana Gato. "
-                       "Sin registro, en tu navegador.")
+                       "Sin registro, en tu navegador. Con números fijos si quieres conservar algunos.")
 
     # --- L13 · Bolsa acumulada --------------------------------------------
     bolsas = {}
@@ -1434,7 +1480,7 @@ def build() -> dict:
            imagen=imagen("bolsa"), serie_bolsa=serie_bolsa,
            titulo=f"Bolsa acumulada de Melate | {SITE_NAME}",
            descripcion="Cuánto ofrece el primer premio de Melate, Revancha y Revanchita, con la fecha "
-                       "de la última cifra publicada por la fuente.")
+                       "de la última cifra publicada por la fuente. Serie histórica y próximo sorteo.")
 
     # --- L14 · Fuentes y metodología --------------------------------------
     render("L14_fuentes.html", "/fuentes/",
@@ -1443,14 +1489,14 @@ def build() -> dict:
            datos=datos,
            titulo=f"Fuentes de los resultados | {SITE_NAME}",
            descripcion="De dónde salen los resultados publicados en Premios MX, qué aporta cada fuente "
-                       "y qué se hace cuando dos fuentes no coinciden.")
+                       "y qué se hace cuando dos fuentes no coinciden. Lee la metodología.")
     render("L15_metodologia.html", "/metodologia/",
            migas=[("Inicio", "/"), ("Metodología", "/metodologia/")],
            faqs=faq_metodologia(),
            datos=datos,
            titulo=f"Metodología y política de correcciones | {SITE_NAME}",
            descripcion="Cómo se recopilan, contrastan y corrigen los resultados de lotería que publica "
-                       "Premios MX, y cada cuánto se actualizan.")
+                       "Premios MX, y cada cuánto se actualizan. Política de correcciones incluida.")
 
     # --- L16 · Cómo jugar --------------------------------------------------
     for juego, d in datos.items():
@@ -1461,7 +1507,7 @@ def build() -> dict:
                juego=juego, d=d,
                titulo=f"Cómo jugar {d['info']['nombre']}: reglas y premios",
                descripcion=f"Cuántos números se eligen en {d['info']['nombre']}, cuándo se sortea, "
-                           f"cuántas categorías hay y cómo se cobra un premio.")
+                           f"cuántas categorías hay y cómo se cobra un premio. Reglas oficiales, sin venta de boletos.")
 
     # --- L19 · Páginas institucionales -------------------------------------
     # Privacidad, quiénes somos, contacto y términos. No llevan FAQ ni datos del
@@ -1485,7 +1531,7 @@ def build() -> dict:
                en_sitemap=False,
                titulo=f"{p_info['nombre']}: resultados y estado del archivo",
                descripcion=f"Qué publica Premios MX sobre {p_info['nombre']}: estado del archivo, "
-                           f"por qué aún no hay resultados y cómo se cotejan los datos.")
+                           f"por qué aún no hay resultados y cómo se cotejan los datos. Lee el método de trabajo.")
 
     # --- Archivos estáticos ------------------------------------------------
     destino_assets = DIST / "assets"

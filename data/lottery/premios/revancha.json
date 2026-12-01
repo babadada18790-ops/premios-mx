@@ -1,0 +1,42 @@
+[
+  {
+    "lugar": "1er",
+    "aciertos": "6 naturales",
+    "promedio": "$66,280,000",
+    "ultimo": "sin ganadores",
+    "rango": "$20,000,000 – $127,300,000",
+    "probabilidad": "1 en 32,468,436"
+  },
+  {
+    "lugar": "2do",
+    "aciertos": "5 naturales",
+    "promedio": "$92,274.96",
+    "ultimo": "$50,508.77",
+    "rango": "$19,505.85 – $581,522",
+    "probabilidad": "1 en 108,228"
+  },
+  {
+    "lugar": "3ro",
+    "aciertos": "4 naturales",
+    "promedio": "$1,074.02",
+    "ultimo": "$950.69",
+    "rango": "$384.38 – $2,391.00",
+    "probabilidad": "1 en 1,767"
+  },
+  {
+    "lugar": "4to",
+    "aciertos": "3 naturales",
+    "promedio": "$26.88",
+    "ultimo": "$26.88",
+    "rango": "$26.88",
+    "probabilidad": "1 en 83"
+  },
+  {
+    "lugar": "5to",
+    "aciertos": "2 naturales",
+    "promedio": "$10.75",
+    "ultimo": "$10.75",
+    "rango": "$10.75",
+    "probabilidad": "1 en 9.4"
+  }
+]

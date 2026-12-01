@@ -5,7 +5,7 @@
 <section class="hero">
   <h1>Resultados de {{ d.info.nombre }}</h1>
   <p>{{ d.info.nombre }} se juega {{ d.info.dias }} a las {{ d.info.hora }}. Aquí están la combinación ganadora
-  más reciente, la tabla de premios por acierto y el archivo de sorteos anteriores.</p>
+  más reciente{% if d.premios or d.actual.get('premios_detalle') %}, la tabla de premios por acierto{% endif %} y el archivo de sorteos anteriores.</p>
 </section>
 
 <section class="hoja" aria-labelledby="ultimo">
@@ -35,11 +35,21 @@
   </div>
 </section>
 
+{% if bolsa_siguiente %}
+<section class="margen-arriba hoja" aria-labelledby="proxima-bolsa">
+  <h2 id="proxima-bolsa">Bolsa del próximo sorteo</h2>
+  <p>El sorteo #{{ bolsa_siguiente.concurso }} se juega por <strong>{{ bolsa_siguiente.valor }}</strong>{% if d.proximo %} el {{ d.proximo.dia_semana }} {{ d.proximo.fecha_texto }} a las {{ d.proximo.hora }} h (CDMX){% endif %}.</p>
+  <p class="chico texto-tenue">Cifra publicada por la fuente junto al sorteo #{{ bolsa_siguiente.origen }}
+  ({{ bolsa_siguiente.fecha | fecha_media }}): es la bolsa que pasa al siguiente sorteo, no un estimado.</p>
+</section>
+{% endif %}
+
 {% if d.premios %}
 <section class="margen-arriba hoja" aria-labelledby="tabla-premios">
   <h2 id="tabla-premios">Cuánto paga {{ d.info.nombre }} por aciertos</h2>
   <p class="chico texto-tenue">Promedio real por ganador en los últimos sorteos y lo pagado en el sorteo
-  {{ d.actual['concurso'] }}. Los montos cambian en cada sorteo según la venta y el número de ganadores.</p>
+  {{ d.actual['concurso'] }}. Los montos cambian en cada sorteo según la venta y el número de ganadores.
+  {% if bolsa_siguiente %}Este promedio es histórico: la bolsa del próximo sorteo está en el bloque anterior.{% endif %}</p>
   <div class="tabla-envoltura">
     <table>
       <caption>Tabla de premios de {{ d.info.nombre }}</caption>
@@ -54,6 +64,31 @@
           <td class="num">{{ p.promedio }}</td>
           <td class="num">{{ p.ultimo }}</td>
           <td class="num">{{ p.probabilidad }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="chico"><a href="/{{ d.info.slug }}/{{ d.actual['concurso'] }}/premios/">Ver el desglose completo del sorteo {{ d.actual['concurso'] }}</a></p>
+</section>
+{% elif d.actual.get('premios_detalle') %}
+<section class="margen-arriba hoja" aria-labelledby="tabla-premios">
+  <h2 id="tabla-premios">Premios y ganadores del sorteo {{ d.actual['concurso'] }}</h2>
+  <p class="chico texto-tenue">Montos y ganadores del sorteo más reciente, según la fuente de contraste.
+  El premio individual es lo que cobró cada ganador de esa categoría.</p>
+  <div class="tabla-envoltura">
+    <table>
+      <caption>Monto por ganador y ganadores de cada categoría · {{ d.info.nombre }} #{{ d.actual['concurso'] }}</caption>
+      <thead>
+        <tr><th>Lugar</th><th>Aciertos</th><th class="num">Ganadores</th><th class="num">Premio individual</th></tr>
+      </thead>
+      <tbody>
+        {% for p in d.actual.premios_detalle %}
+        <tr>
+          <td><strong>{{ p.lugar }}</strong></td>
+          <td>{{ p.aciertos }}</td>
+          <td class="num">{{ "{:,}".format(p.ganadores) }}</td>
+          <td class="num">{{ p.premio }}</td>
         </tr>
         {% endfor %}
       </tbody>
@@ -192,7 +227,7 @@
       <li>Se eligen {{ d.info.bolas }} números{% if d.info.adicional %} más un adicional{% endif %} de una esfera de {{ d.info.esfera }}.</li>
       <li>Días de sorteo: {{ d.info.dias }}.</li>
       <li>Hora: {{ d.info.hora }}.</li>
-      <li>Costo por jugada: {{ d.info.precio }}.</li>
+      <li>Costo por {% if d.info.paquete %}paquete{% else %}jugada{% endif %}: {{ d.info.precio }}.{% if d.info.precio_nota %} {{ d.info.precio_nota }}{% endif %}</li>
       <li>Plazo para cobrar: 60 días naturales desde el día siguiente al sorteo.</li>
     </ul>
     <p class="chico"><a href="/{{ d.info.slug }}/como-jugar/">Cómo jugar {{ d.info.nombre }} paso a paso</a></p>
@@ -208,10 +243,12 @@
     <a href="/{{ d.info.slug }}/numero/{{ f.numero }}/" aria-label="Número {{ f.numero }}"><span class="bola bola-chica bola-gris">{{ f.numero }}</span></a>
     {% endfor %}
   </div>
-  <p class="chico"><a href="/{{ d.info.slug }}/hoy/">Resultado de {{ d.info.nombre }} de hoy</a> ·
-  <a href="/{{ d.info.slug }}/ayer/">Resultado de ayer</a> ·
-  <a href="/{{ d.info.slug }}/{{ d.actual['concurso'] }}/">Sorteo {{ d.actual['concurso'] }}</a> ·
-  <a href="/fecha/{{ d.actual.fecha }}/">Todos los sorteos del {{ d.actual.fecha | fecha_media }}</a></p>
+  <div class="lista-enlaces chico">
+    <a href="/{{ d.info.slug }}/hoy/">Resultado de {{ d.info.nombre }} de hoy</a>
+    <a href="/{{ d.info.slug }}/ayer/">Resultado de ayer</a>
+    <a href="/{{ d.info.slug }}/{{ d.actual['concurso'] }}/">Sorteo {{ d.actual['concurso'] }}</a>
+    <a href="/fecha/{{ d.actual.fecha }}/">Todos los sorteos del {{ d.actual.fecha | fecha_media }}</a>
+  </div>
 </section>
 
 {% if faqs %}
