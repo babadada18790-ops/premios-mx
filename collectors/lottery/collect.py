@@ -47,6 +47,62 @@ HORARIOS = {
     "gana_gato": ["21:00"],
 }
 
+# Hora oficial según la edición (Chispazo y Tris tienen varias por día). La
+# página de contraste trae la edición en el título de cada fila pero no la
+# hora por sorteo. MX1: el código anterior asignaba siempre HORARIOS[0] a
+# todos los sorteos del día, así que los Clásico de las 21:00 quedaban con
+# hora 15:00; y como la fusión nunca sobrescribe una edición ya guardada, la
+# etiqueta errónea ("Clásico" en un De las Tres) quedaba fijada para siempre.
+HORA_POR_EDICION = (
+    ("mediodía", "13:00"),
+    ("de las tres", "15:00"),
+    ("extra", "17:00"),
+    ("de las siete", "19:00"),
+    ("clásico", "21:00"),
+)
+
+
+def hora_por_edicion(edicion: str) -> str:
+    """'Tris Clásico' -> '21:00'; '' si la edición no dice la hora."""
+    texto = (edicion or "").strip().lower()
+    for clave, hora in HORA_POR_EDICION:
+        if clave in texto:
+            return hora
+    return ""
+
+
+def hora_del_dia(juego: str, lista: list[dict], concurso) -> str:
+    """Hora oficial de un sorteo del día.
+
+    Posición ante todo: el k-ésimo sorteo del día (por concurso ascendente) es
+    el k-ésimo horario oficial — no depende del título de la fila, que ya se
+    demostró frágil (MX1: 5 De las Tres etiquetados "Clásico", 26–30/11).
+    La edición solo decide cuando el día viene incompleto (menos sorteos
+    listados que horarios: falta un sorteo anterior y la posición mentiría).
+    """
+    horarios = HORARIOS.get(juego, ["21:00"])
+    ordenados = sorted(lista, key=lambda x: int(x.get("concurso") or 0))
+    hora_pos = horarios[0]
+    for k, d in enumerate(ordenados):
+        if str(d.get("concurso")) == str(concurso):
+            hora_pos = horarios[min(k, len(horarios) - 1)]
+            break
+    hora_ed = ""
+    for d in lista:
+        if str(d.get("concurso")) == str(concurso):
+            hora_ed = hora_por_edicion(d.get("edicion") or "")
+            break
+    if hora_ed and hora_ed != hora_pos:
+        if len(lista) < len(horarios):
+            journal.log("hora", juego=juego, concurso=str(concurso),
+                        nota="día incompleto: la edición manda sobre la posición",
+                        por_edicion=hora_ed, por_posicion=hora_pos)
+            return hora_ed
+        journal.log("hora", juego=juego, concurso=str(concurso),
+                    nota="edición y posición discrepan: manda la posición",
+                    por_edicion=hora_ed, por_posicion=hora_pos)
+    return hora_pos
+
 
 def comparar_dos_fuentes(oficial: dict, contraste: dict) -> tuple[bool, str]:
     """Regla de publicación: las dos fuentes deben coincidir en concurso y números.
@@ -162,8 +218,7 @@ def recolectar(offline: bool = False) -> dict:
         historial = _cargar_historial(juego)
         for d in lista:
             if not d.get("hora_sorteo"):
-                idx = 0 if len(lista) == 1 else min(len(lista) - 1, 0)
-                d["hora_sorteo"] = HORARIOS.get(juego, ["21:00"])[idx]
+                d["hora_sorteo"] = hora_del_dia(juego, lista, d.get("concurso"))
                 d["zona"] = "America/Mexico_City"
             d["generado_en"] = datetime.now().astimezone().isoformat(timespec="seconds")
             d["verificado"] = juego in oficial and oficial.get(juego, {}).get("parsed", False)

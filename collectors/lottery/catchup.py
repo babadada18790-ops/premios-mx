@@ -68,6 +68,19 @@ def _fusionar(historial: list[dict], nuevos: list[dict], juego: str = "") -> lis
     return aplicar_pins(ordenado, juego) if juego else ordenado
 
 
+def _hora_por_posicion(juego: str, fecha: str, concurso, por_fecha: dict) -> str:
+    """Hora oficial de un sorteo rellenado: el k-ésimo sorteo del día (por
+    concurso ascendente) es el k-ésimo horario oficial. El histórico no trae
+    edición, así que HORARIOS[0] ponía 15:00 a los Clásico de las 21:00
+    (misma raíz que MX1 en collect.py)."""
+    horarios = HORARIOS.get(juego, ["21:00"])
+    concursos = sorted((por_fecha.get(fecha) or set()),
+                       key=lambda c: int(c) if str(c).isdigit() else 0)
+    if str(concurso) in concursos:
+        return horarios[min(concursos.index(str(concurso)), len(horarios) - 1)]
+    return horarios[0]
+
+
 def recolectar(dias: int = 7) -> dict:
     corte = (date.today() - timedelta(days=dias)).isoformat()
     resumen: dict = {"corte": corte, "agregados": {}, "omitidos": {}, "errores": []}
@@ -84,6 +97,18 @@ def recolectar(dias: int = 7) -> dict:
         existentes = {str(r["concurso"]) for r in historial}
         nuevos: list[dict] = []
         omitidos = 0
+
+        # Concursos por fecha (historial + página): la hora de un sorteo
+        # rellenado es su posición dentro del día (ver _hora_por_posicion).
+        por_fecha: dict[str, set[str]] = {}
+        for r in historial:
+            f_r = (r.get("fecha") or "")[:10]
+            if f_r:
+                por_fecha.setdefault(f_r, set()).add(str(r.get("concurso")))
+        for fila in filas:
+            f_f = (fila.get("fecha") or "")[:10]
+            if f_f:
+                por_fecha.setdefault(f_f, set()).add(str(fila.get("concurso") or ""))
 
         for fila in filas:
             concurso = str(fila.get("concurso") or "")
@@ -106,7 +131,7 @@ def recolectar(dias: int = 7) -> dict:
                 "adicional": adicional,
                 "edicion": fila.get("edicion", ""),
                 "bolsa": fila.get("bolsa", ""),
-                "hora_sorteo": HORARIOS.get(juego, ["21:00"])[0],
+                "hora_sorteo": _hora_por_posicion(juego, fecha, concurso, por_fecha),
                 "zona": "America/Mexico_City",
                 "verificado": False,
                 "fuentes": ["contraste"],

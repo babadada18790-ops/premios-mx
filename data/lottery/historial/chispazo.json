@@ -12,7 +12,7 @@
     "adicional": null,
     "edicion": "Clásico",
     "bolsa": "",
-    "hora_sorteo": "15:00",
+    "hora_sorteo": "21:00",
     "zona": "America/Mexico_City",
     "verificado": false,
     "fuentes": [
@@ -31,7 +31,7 @@
       28
     ],
     "adicional": null,
-    "edicion": "Clásico",
+    "edicion": "De las Tres",
     "bolsa": "",
     "hora_sorteo": "15:00",
     "zona": "America/Mexico_City",
@@ -54,7 +54,7 @@
     "adicional": null,
     "edicion": "Clásico",
     "bolsa": "",
-    "hora_sorteo": "15:00",
+    "hora_sorteo": "21:00",
     "zona": "America/Mexico_City",
     "verificado": false,
     "fuentes": [
@@ -73,7 +73,7 @@
       23
     ],
     "adicional": null,
-    "edicion": "Clásico",
+    "edicion": "De las Tres",
     "bolsa": "",
     "hora_sorteo": "15:00",
     "zona": "America/Mexico_City",
@@ -96,7 +96,7 @@
     "adicional": null,
     "edicion": "Clásico",
     "bolsa": "",
-    "hora_sorteo": "15:00",
+    "hora_sorteo": "21:00",
     "zona": "America/Mexico_City",
     "verificado": false,
     "fuentes": [
@@ -115,7 +115,7 @@
       25
     ],
     "adicional": null,
-    "edicion": "Clásico",
+    "edicion": "De las Tres",
     "bolsa": "",
     "hora_sorteo": "15:00",
     "zona": "America/Mexico_City",
@@ -138,7 +138,7 @@
     "adicional": null,
     "edicion": "Clásico",
     "bolsa": "",
-    "hora_sorteo": "15:00",
+    "hora_sorteo": "21:00",
     "zona": "America/Mexico_City",
     "verificado": false,
     "fuentes": [
@@ -157,7 +157,7 @@
       24
     ],
     "adicional": null,
-    "edicion": "Clásico",
+    "edicion": "De las Tres",
     "bolsa": "",
     "hora_sorteo": "15:00",
     "zona": "America/Mexico_City",
@@ -180,7 +180,7 @@
     "adicional": null,
     "edicion": "Clásico",
     "bolsa": "",
-    "hora_sorteo": "15:00",
+    "hora_sorteo": "21:00",
     "zona": "America/Mexico_City",
     "verificado": false,
     "fuentes": [
@@ -199,7 +199,7 @@
       28
     ],
     "adicional": null,
-    "edicion": "Clásico",
+    "edicion": "De las Tres",
     "bolsa": "",
     "hora_sorteo": "15:00",
     "zona": "America/Mexico_City",
@@ -222,7 +222,7 @@
     "adicional": null,
     "edicion": "Clásico",
     "bolsa": "",
-    "hora_sorteo": "15:00",
+    "hora_sorteo": "21:00",
     "zona": "America/Mexico_City",
     "verificado": false,
     "fuentes": [
@@ -267,7 +267,7 @@
       "contraste"
     ],
     "verificado": false,
-    "hora_sorteo": "15:00",
+    "hora_sorteo": "21:00",
     "zona": "America/Mexico_City",
     "generado_en": "2026-11-25T12:33:52+00:00"
   },
