@@ -1162,6 +1162,7 @@ def build() -> dict:
            contador_juego="_todos", fechas_json=fechas_json,
            agenda=agenda_del_dia(ahora),
            bolsas_ultimas=bolsas_ultimas,
+           fechas_recientes=fechas[:30],
            titulo=f"Resultados de lotería de hoy en México | {SITE_NAME}",
            descripcion="Resultados de Melate, Chispazo, Tris, Melate Retro y Gana Gato actualizados cada sorteo, con premios por categoría, frecuencia y comprobador de boleto.")
 
@@ -1332,6 +1333,7 @@ def build() -> dict:
            faqs=None,
            datos=datos, anios_por_juego=anios_por_juego, imagen=imagen("historico"),
            fechas_json=fechas_json,
+           fechas_recientes=fechas[:30],
            titulo=f"Histórico completo de sorteos en México | {SITE_NAME}",
            descripcion="Archivo de resultados por juego y por año: combinaciones ganadoras y número "
                        "de sorteo de Melate, Retro, Chispazo, Tris y Gana Gato. Consulta por fecha.")

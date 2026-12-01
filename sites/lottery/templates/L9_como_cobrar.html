@@ -15,7 +15,19 @@
   <div class="metrica"><b>Original</b><span>el boleto no se puede enmendar</span></div>
 </div>
 
-<section class="hoja">
+{% if juego_fijo is not defined %}
+<section class="hoja margen-arriba">
+  <h2>Por juego</h2>
+  <p class="chico">Plazo, puntos de pago y documentos según el sorteo: cada juego tiene su propia guía.</p>
+  <ul class="chico">
+    {% for clave, d in datos.items() %}
+    <li><a href="/como-cobrar/{{ d.info.slug }}/">Cómo cobrar un premio de {{ d.info.nombre }}</a></li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+<section class="hoja margen-arriba">
   <h2>1. Revisa y firma tu boleto</h2>
   <ul class="chico">
     <li>Firma el boleto por el reverso en cuanto confirmes que tiene premio: el boleto al portador es el que cobra.</li>

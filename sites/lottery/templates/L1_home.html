@@ -131,8 +131,16 @@
     <button class="boton boton-secundario" type="button" data-calendario-next aria-label="Mes siguiente"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   </div>
   <div data-calendario-mes></div>
-  <noscript><p class="chico">Activa JavaScript para usar el calendario, o consulta el
-  <a href="/historico/">archivo histórico por año</a>.</p></noscript>
+  <noscript>
+    <p class="chico">Activa JavaScript para usar el calendario, o consulta el
+    <a href="/historico/">archivo histórico por año</a>.</p>
+    <p class="chico">Últimas fechas con sorteos:</p>
+    <ul class="chico">
+      {% for f in fechas_recientes %}
+      <li><a href="/fecha/{{ f }}/">Resultados del {{ f | fecha_media }}</a></li>
+      {% endfor %}
+    </ul>
+  </noscript>
 </section>
 
 <section class="margen-arriba" aria-labelledby="juegos">

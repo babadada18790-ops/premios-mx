@@ -8,7 +8,7 @@
       {% for s in lista %}
       <tr>
         <td><a href="/{{ slug }}/{{ s.concurso }}/">#{{ s.concurso }}</a></td>
-        <td>{% if compacto %}{{ s.fecha[8:10] }}/{{ s.fecha[5:7] }}/{{ s.fecha[0:4] }}{% else %}{{ s.fecha | fecha_media }}{% endif %}</td>
+        <td><a href="/fecha/{{ s.fecha }}/">{% if compacto %}{{ s.fecha[8:10] }}/{{ s.fecha[5:7] }}/{{ s.fecha[0:4] }}{% else %}{{ s.fecha | fecha_media }}{% endif %}</a></td>
         <td>
           {% if compacto %}
           <span class="num-combo">{{ s.numeros | join(', ') }}{% if s.get('adicional') %} <em>+ {{ s.get('adicional') }}</em>{% endif %}</span>
@@ -64,6 +64,16 @@
     <button class="boton boton-secundario" type="button" data-calendario-next aria-label="Mes siguiente"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   </div>
   <div data-calendario-mes></div>
+</section>
+
+<section class="margen-arriba hoja" aria-labelledby="ultimas-fechas">
+  <h2 id="ultimas-fechas">Últimas fechas con sorteos</h2>
+  <p class="chico texto-tenue">Los días más recientes con sorteos, del más nuevo al más antiguo.</p>
+  <ul class="chico">
+    {% for f in fechas_recientes %}
+    <li><a href="/fecha/{{ f }}/">Resultados del {{ f | fecha_media }}</a></li>
+    {% endfor %}
+  </ul>
 </section>
 
 {% elif not (anio_filtro is defined) %}
