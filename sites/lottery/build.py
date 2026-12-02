@@ -19,6 +19,8 @@ from __future__ import annotations
 import json
 import os
 import shutil
+import zlib
+from bisect import bisect_right
 from collections import Counter, defaultdict
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -522,6 +524,723 @@ def rango_bolsas(d: dict, n: int = 10) -> dict | None:
         "max": max(filas, key=lambda f: f["importe"]),
         "completo": len(filas) == n,
     }
+
+
+# --- C1 · lectura por fecha / número / año (2026-12-03) ---------------------
+# Cada página de /fecha/, /numero/ y año de histórico lleva un bloque de
+# lectura propio, calculado solo con los datos del archivo. Nada se inventa:
+# frecuencias, ausencias, sumas y comparaciones salen de los JSON cargados.
+# Las frases varían por condición y por variante, no solo por cifra, porque
+# la medición C7 enmascara los números: cambiar solo la cifra no cambia la
+# frase. Lenguaje descriptivo, sin "número caliente" ni promesas de premio:
+# la frecuencia describe el pasado y no predice el siguiente sorteo.
+
+# Fechas del grupo de control E8 (changelog 2026-12-02 §9): no llevan bloque
+# C1 en este pase, para que la medición tenga contra qué comparar.
+E8_FECHAS_SIN_C1 = {"2026-11-23", "2014-11-29", "2020-11-29"}
+
+
+def _miles(n) -> str:
+    """Entero con separador de miles como en el resto del sitio (2,204)."""
+    return f"{int(n):,}"
+
+
+def _pl(n, sing: str, plur: str) -> str:
+    """Singular o plural según el número (1 sorteo, 2 sorteos)."""
+    return sing if n == 1 else plur
+
+
+def _dec(x: float, nd: int = 1) -> str:
+    """Decimal con coma, como en el resto del sitio (3,2)."""
+    return f"{x:.{nd}f}".replace(".", ",")
+
+
+def _variante(semilla: str, opciones: list[str]) -> str:
+    """Elige una variante de frase de forma determinista (crc32, no hash())."""
+    return opciones[zlib.crc32(semilla.encode("utf-8")) % len(opciones)]
+
+
+def _unir(lista: list[str]) -> str:
+    """Une en español: 'a, b y c' (sin coma de Oxford)."""
+    if len(lista) == 1:
+        return lista[0]
+    return ", ".join(lista[:-1]) + " y " + lista[-1]
+
+
+def preparar_c1(datos: dict) -> dict:
+    """Estructuras que la lectura C1 necesita por juego (se calculan una vez).
+
+    crono: sorteos en orden cronológico; fechas: sus fechas ISO para bisect.
+    racha: concurso -> sorteos seguidos sin ganador hasta ese sorteo (solo
+    donde el dato existe; sin dato, 0 y no se afirma nada). parejas: conteo
+    completo de parejas de números en el mismo sorteo.
+    """
+    c1 = {}
+    for juego, d in datos.items():
+        crono = sorted(d["sorteos"],
+                       key=lambda s: (s.get("fecha") or "", int(s["concurso"])))
+        racha: dict[str, int] = {}
+        actual = 0
+        for s in crono:
+            if "hubo_ganador" in s and s.get("hubo_ganador") is not None:
+                actual = actual + 1 if s.get("hubo_ganador") is False else 0
+            else:
+                actual = 0
+            racha[str(s["concurso"])] = actual
+        parejas: Counter = Counter()
+        for s in crono:
+            orden = sorted(set(s["numeros"]))
+            for i, a in enumerate(orden):
+                for b in orden[i + 1:]:
+                    parejas[(a, b)] += 1
+        c1[juego] = {"crono": crono,
+                     "fechas": [s.get("fecha") or "" for s in crono],
+                     "racha": racha, "parejas": parejas}
+    return c1
+
+
+def _ventana(c1j: dict, fecha: str, n: int = 30) -> list[dict]:
+    """Últimos n sorteos de un juego hasta una fecha (inclusive)."""
+    i = bisect_right(c1j["fechas"], fecha)
+    return c1j["crono"][max(0, i - n):i]
+
+
+def _universo(juego: str, info: dict) -> range:
+    return range(0, 10) if juego == "tris" else range(1, info["esfera"] + 1)
+
+
+def analisis_fecha(fecha: str, deldia: dict, datos: dict, c1: dict) -> list[str]:
+    """Lectura del día: un juicio por fecha, calculado con los sorteos del día,
+    la ventana de 30 sorteos previos de cada juego y el sorteo de hace un año."""
+    parrafos: list[str] = []
+    total_dia = sum(len(v) for v in deldia.values())
+    partes = [f"{len(v)} de {datos[j]['info']['nombre']}" for j, v in deldia.items()]
+
+    # --- apertura: lo más notable del día ----------------------------------
+    repetida = None
+    for juego, lista in deldia.items():
+        for s in lista:
+            rep = bloque_repeticion(datos[juego], s)
+            if rep["veces_anteriores"] > 0:
+                repetida = (juego, s, rep)
+                break
+        if repetida:
+            break
+    desviado = None  # (juego, sorteo, suma, media, pct)
+    for juego, lista in deldia.items():
+        ventana = _ventana(c1[juego], fecha)
+        if len(ventana) < 5:
+            continue
+        media = sum(sum(x["numeros"]) for x in ventana) / len(ventana)
+        for s in lista:
+            suma = sum(s["numeros"])
+            pct = (suma - media) / media * 100 if media else 0.0
+            if abs(pct) >= 15 and (desviado is None or abs(pct) > abs(desviado[4])):
+                desviado = (juego, s, suma, media, pct)
+    if repetida:
+        juego, s, rep = repetida
+        nombre = datos[juego]["info"]["nombre"]
+        ant = rep["anteriores"][0]
+        parrafos.append(_variante(f"{fecha}:rep", [
+            f"La combinación de {nombre} #{s['concurso']} ya había salido antes: apareció el "
+            f"{fecha_media(ant['fecha'])} (sorteo #{ant['concurso']}) y en total se repitió "
+            f"{rep['veces']} veces en {_miles(rep['total_sorteos'])} sorteos del archivo.",
+            f"En {_miles(rep['total_sorteos'])} sorteos de {nombre} en el archivo, la combinación "
+            f"del sorteo #{s['concurso']} salió {rep['veces']} veces. La anterior fue el "
+            f"{fecha_media(ant['fecha'])} (sorteo #{ant['concurso']}).",
+            f"El sorteo #{s['concurso']} de {nombre} repitió una combinación que ya existía: "
+            f"salió por primera vez el {fecha_media(ant['fecha'])} (sorteo #{ant['concurso']}).",
+        ]))
+    elif desviado:
+        juego, s, suma, media, pct = desviado
+        nombre = datos[juego]["info"]["nombre"]
+        if pct > 0:
+            parrafos.append(_variante(f"{fecha}:desv+", [
+                f"El sorteo #{s['concurso']} de {nombre} sumó {_miles(suma)}, un {pct:.0f}% más "
+                f"que el promedio de sus últimos 30 sorteos ({media:.0f}).",
+                f"La suma del sorteo #{s['concurso']} de {nombre} ({_miles(suma)}) quedó un "
+                f"{pct:.0f}% por encima del promedio de los últimos 30 sorteos ({media:.0f}).",
+                f"Con {_miles(suma)}, el sorteo #{s['concurso']} de {nombre} superó en un "
+                f"{pct:.0f}% el promedio de sus últimos 30 sorteos ({media:.0f}).",
+            ]))
+        else:
+            parrafos.append(_variante(f"{fecha}:desv-", [
+                f"El sorteo #{s['concurso']} de {nombre} sumó {_miles(suma)}, un {abs(pct):.0f}% "
+                f"menos que el promedio de sus últimos 30 sorteos ({media:.0f}).",
+                f"La suma del sorteo #{s['concurso']} de {nombre} ({_miles(suma)}) quedó un "
+                f"{abs(pct):.0f}% por debajo del promedio de los últimos 30 sorteos ({media:.0f}).",
+                f"Con {_miles(suma)}, el sorteo #{s['concurso']} de {nombre} quedó un "
+                f"{abs(pct):.0f}% por debajo del promedio de sus últimos 30 sorteos "
+                f"({media:.0f}).",
+            ]))
+    else:
+        if total_dia == 1:
+            unico = next(iter(deldia))
+            parrafos.append(f"El {fecha_larga(fecha)} se celebró un único sorteo: el de "
+                            f"{datos[unico]['info']['nombre']}.")
+        else:
+            parrafos.append(_variante(f"{fecha}:dia", [
+                f"El {fecha_larga(fecha)} hubo {total_dia} sorteos en {len(deldia)} "
+                f"{_pl(len(deldia), 'juego', 'juegos')}: {_unir(partes)}.",
+                f"{total_dia} sorteos hubo el {fecha_larga(fecha)}, repartidos en "
+                f"{len(deldia)} {_pl(len(deldia), 'juego', 'juegos')} ({_unir(partes)}).",
+                f"El {fecha_larga(fecha)} se sortearon {total_dia} combinaciones en "
+                f"{len(deldia)} {_pl(len(deldia), 'juego', 'juegos')} ({_unir(partes)}).",
+            ]))
+
+    # --- un párrafo por juego del día ---------------------------------------
+    for juego, lista in deldia.items():
+        d = datos[juego]
+        nombre = d["info"]["nombre"]
+        s = lista[0]  # sorteo más tardío del día en este juego
+        semilla = f"{fecha}:{juego}"
+        ventana = _ventana(c1[juego], fecha)
+        if len(ventana) >= 5:
+            freq = Counter(n for x in ventana for n in x["numeros"])
+            universo = list(_universo(juego, d["info"]))
+            mas = sorted(((n, freq.get(n, 0)) for n in universo),
+                         key=lambda kv: (-kv[1], kv[0]))[0]
+            menos = sorted(((n, freq.get(n, 0)) for n in universo),
+                           key=lambda kv: (kv[1], kv[0]))[0]
+            hoy = {n for x in lista for n in x["numeros"]}
+            if mas[0] in hoy:
+                parrafos.append(_variante(semilla + ":mas-hoy", [
+                    f"En los últimos {len(ventana)} sorteos de {nombre} el número que más salió "
+                    f"fue el {mas[0]} ({mas[1]} {_pl(mas[1], 'vez', 'veces')}), y volvió a salir "
+                    f"hoy en el sorteo #{s['concurso']}.",
+                    f"El {mas[0]} encabezó la frecuencia de {nombre} en los últimos "
+                    f"{len(ventana)} sorteos ({mas[1]} {_pl(mas[1], 'vez', 'veces')}) y hoy "
+                    f"repitió en el sorteo #{s['concurso']}.",
+                    f"Hoy volvió a salir el {mas[0]} en el sorteo #{s['concurso']}: es el "
+                    f"número que más se repitió en los últimos {len(ventana)} sorteos de "
+                    f"{nombre} ({mas[1]} {_pl(mas[1], 'vez', 'veces')}).",
+                ]))
+            else:
+                parrafos.append(_variante(semilla + ":mas-no", [
+                    f"En los últimos {len(ventana)} sorteos de {nombre} el número que más salió "
+                    f"fue el {mas[0]} ({mas[1]} {_pl(mas[1], 'vez', 'veces')}); hoy no apareció "
+                    f"en la combinación del sorteo #{s['concurso']}.",
+                    f"El {mas[0]} fue el número más repetido de {nombre} en los últimos "
+                    f"{len(ventana)} sorteos ({mas[1]} {_pl(mas[1], 'vez', 'veces')}), pero hoy "
+                    f"no salió en el sorteo #{s['concurso']}.",
+                    f"Hoy no salió el {mas[0]} en el sorteo #{s['concurso']}, aunque es el "
+                    f"número que más se repitió en los últimos {len(ventana)} sorteos de "
+                    f"{nombre} ({mas[1]} {_pl(mas[1], 'vez', 'veces')}).",
+                ]))
+            # El menos frecuente solo aparece en parte de las páginas: es la
+            # frase que más varía de una fecha a otra.
+            if mas[0] != menos[0] and zlib.crc32((semilla + ":menos").encode()) % 2 == 0:
+                if menos[1] == 0:
+                    parrafos.append(_variante(semilla + ":menos0", [
+                        f"El {menos[0]} no salió ni una vez en esos {len(ventana)} sorteos de "
+                        f"{nombre}.",
+                        f"En esos {len(ventana)} sorteos de {nombre} el {menos[0]} no apareció "
+                        f"ninguna vez.",
+                        f"Ninguno de esos {len(ventana)} sorteos de {nombre} trajo el "
+                        f"{menos[0]}.",
+                    ]))
+                elif menos[0] in hoy:
+                    parrafos.append(_variante(semilla + ":menos-hoy", [
+                        f"El número que menos salió en esos {len(ventana)} sorteos fue el "
+                        f"{menos[0]} ({menos[1]} {_pl(menos[1], 'vez', 'veces')}), y hoy "
+                        f"sí apareció en el sorteo #{s['concurso']}.",
+                        f"Hoy salió el {menos[0]} en el sorteo #{s['concurso']}, el número que "
+                        f"menos había salido de {nombre} en los últimos {len(ventana)} sorteos "
+                        f"({menos[1]} {_pl(menos[1], 'vez', 'veces')}).",
+                        f"El {menos[0]} rompió hoy su sequía en {nombre}: solo había salido "
+                        f"{menos[1]} {_pl(menos[1], 'vez', 'veces')} en los últimos "
+                        f"{len(ventana)} sorteos.",
+                    ]))
+                else:
+                    parrafos.append(_variante(semilla + ":menos-no", [
+                        f"El número que menos salió en esos {len(ventana)} sorteos fue el "
+                        f"{menos[0]} ({menos[1]} {_pl(menos[1], 'vez', 'veces')}); hoy "
+                        f"tampoco apareció.",
+                        f"El {menos[0]} siguió sin salir hoy en {nombre}: en los últimos "
+                        f"{len(ventana)} sorteos solo apareció {menos[1]} "
+                        f"{_pl(menos[1], 'vez', 'veces')}.",
+                        f"Hoy tampoco salió el {menos[0]} en {nombre}, el número que menos se "
+                        f"repitió en los últimos {len(ventana)} sorteos "
+                        f"({menos[1]} {_pl(menos[1], 'vez', 'veces')}).",
+                    ]))
+        anterior = sorteo_anio_anterior(d, s)
+        if anterior:
+            comunes = sorted(set(s["numeros"]) & set(anterior["numeros"]))
+            if len(comunes) == 0:
+                parrafos.append(_variante(semilla + ":aa0", [
+                    f"El sorteo comparable de hace un año ({anterior['criterio']}) no compartió "
+                    f"ningún número con la combinación de hoy.",
+                    f"Hace un año, {anterior['criterio']}, salió una combinación sin ningún "
+                    f"número en común con la de hoy.",
+                    f"Ningún número de la combinación de hoy salió en el sorteo comparable de "
+                    f"hace un año ({anterior['criterio']}).",
+                ]))
+            elif len(comunes) == 1:
+                parrafos.append(_variante(semilla + ":aa1", [
+                    f"El sorteo comparable de hace un año ({anterior['criterio']}) compartió un "
+                    f"solo número con la combinación de hoy: el {comunes[0]}.",
+                    f"De la combinación de hace un año ({anterior['criterio']}) solo se repitió "
+                    f"un número hoy: el {comunes[0]}.",
+                    f"Solo el {comunes[0]} se repitió hoy de la combinación de hace un año "
+                    f"({anterior['criterio']}).",
+                ]))
+            else:
+                lista_comunes = _unir([f"el {n}" for n in comunes])
+                parrafos.append(_variante(semilla + ":aaN", [
+                    f"El sorteo comparable de hace un año ({anterior['criterio']}) compartió "
+                    f"{len(comunes)} números con la combinación de hoy: {lista_comunes}.",
+                    f"Hace un año ({anterior['criterio']}) salieron {len(comunes)} de los "
+                    f"números de hoy: {lista_comunes}.",
+                    f"La combinación de hoy repitió {len(comunes)} números de la de hace un "
+                    f"año ({anterior['criterio']}): {lista_comunes}.",
+                ]))
+        # Bolsa de Melate: solo donde el dato existe (sorteos recientes).
+        if juego == "melate":
+            bolsa = (s.get("bolsa") or "").strip()
+            racha = c1[juego]["racha"].get(str(s["concurso"]), 0)
+            if bolsa and racha >= 2:
+                parrafos.append(_variante(semilla + ":bolsa", [
+                    f"La bolsa de Melate en este sorteo era de {bolsa}; el premio mayor llevaba "
+                    f"{racha} {_pl(racha, 'sorteo', 'sorteos')} seguidos sin ganador.",
+                    f"Melate jugaba {bolsa} en este sorteo, después de {racha} "
+                    f"{_pl(racha, 'sorteo', 'sorteos')} seguidos sin ganador del premio mayor.",
+                    f"El premio mayor de Melate llevaba {racha} "
+                    f"{_pl(racha, 'sorteo', 'sorteos')} seguidos sin ganador cuando se jugaron "
+                    f"los {bolsa} de este sorteo.",
+                ]))
+    # Páginas con poca lectura (principio del archivo o un solo juego):
+    # contexto del archivo hasta ese día, para que no queden con tres frases.
+    if len(parrafos) < 4:
+        for juego, lista in deldia.items():
+            nombre = datos[juego]["info"]["nombre"]
+            hasta = sum(1 for s in datos[juego]["sorteos"]
+                        if (s.get("fecha") or "") <= fecha)
+            parrafos.append(_variante(f"{fecha}:{juego}:ctx", [
+                f"Hasta ese día, el archivo de {nombre} sumaba {_miles(hasta)} sorteos.",
+                f"El sorteo #{lista[0]['concurso']} era el número {_miles(hasta)} de {nombre} "
+                f"en el archivo.",
+                f"Con este sorteo, {nombre} llegaba a {_miles(hasta)} sorteos en el archivo.",
+            ]))
+            break
+    return parrafos
+
+
+def analisis_numero(juego: str, n: int, fila: dict, d: dict, c1j: dict) -> list[str]:
+    """Lectura de un número: frecuencia frente a lo esperado, puesto en el
+    ranking, ausencia frente a su hueco habitual, mejor y peor año, forma
+    reciente y pareja más frecuente. Todo sale del archivo del juego."""
+    info = d["info"]
+    stats = d["stats"]
+    total = stats["total_sorteos"]
+    total_num = len(stats["filas"])
+    esperado = total * info["bolas"] / info["esfera"] if info["esfera"] else 0
+    veces = fila["veces"]
+    desv = (veces - esperado) / esperado * 100 if esperado else 0.0
+    semilla = f"{juego}:{n}"
+    parrafos: list[str] = []
+
+    # 1. Frecuencia frente a lo esperado si todos salieran por igual.
+    if desv > 10:
+        parrafos.append(_variante(semilla + ":f+", [
+            f"El {n} salió {_miles(veces)} veces en {_miles(total)} sorteos de "
+            f"{info['nombre']}, un {desv:.0f}% más de lo que tocaría si todos los números "
+            f"salieran por igual ({esperado:.0f} veces).",
+            f"En {_miles(total)} sorteos de {info['nombre']}, el {n} apareció {_miles(veces)} "
+            f"veces. Si todos los números salieran por igual, tocarían {esperado:.0f}: salió "
+            f"un {desv:.0f}% más.",
+            f"Con {_miles(veces)} apariciones en {_miles(total)} sorteos, el {n} supera en un "
+            f"{desv:.0f}% lo que tocaría si todos los números salieran por igual "
+            f"({esperado:.0f} veces).",
+        ]))
+    elif desv < -10:
+        parrafos.append(_variante(semilla + ":f-", [
+            f"El {n} salió {_miles(veces)} veces en {_miles(total)} sorteos de "
+            f"{info['nombre']}, un {abs(desv):.0f}% menos de lo que tocaría si todos los "
+            f"números salieran por igual ({esperado:.0f} veces).",
+            f"En {_miles(total)} sorteos de {info['nombre']}, el {n} apareció {_miles(veces)} "
+            f"veces. Si todos los números salieran por igual, tocarían {esperado:.0f}: salió "
+            f"un {abs(desv):.0f}% menos.",
+            f"Con {_miles(veces)} apariciones en {_miles(total)} sorteos, el {n} queda un "
+            f"{abs(desv):.0f}% por debajo de lo que tocaría si todos los números salieran por "
+            f"igual ({esperado:.0f} veces).",
+        ]))
+    else:
+        parrafos.append(_variante(semilla + ":f0", [
+            f"El {n} salió {_miles(veces)} veces en {_miles(total)} sorteos de "
+            f"{info['nombre']}, cerca de lo que tocaría si todos los números salieran por "
+            f"igual ({esperado:.0f} veces).",
+            f"En {_miles(total)} sorteos de {info['nombre']}, el {n} apareció {_miles(veces)} "
+            f"veces, prácticamente lo que tocaría si todos los números salieran por igual "
+            f"({esperado:.0f}).",
+            f"Con {_miles(veces)} apariciones en {_miles(total)} sorteos, el {n} está "
+            f"prácticamente en lo esperado si todos los números salieran por igual "
+            f"({esperado:.0f} veces).",
+        ]))
+
+    # 2. Puesto en el ranking de frecuencia (cuartil superior / inferior / medio).
+    corte = max(1, int(total_num * 0.25 + 0.5))
+    if fila["posicion"] <= corte:
+        parrafos.append(_variante(semilla + ":p+", [
+            f"Está en el puesto #{fila['posicion']} de {total_num} en frecuencia histórica, "
+            f"entre los números que más han salido de {info['nombre']}.",
+            f"Con {_miles(veces)} apariciones, el {n} ocupa el puesto #{fila['posicion']} de "
+            f"{total_num}: uno de los números que más han salido de {info['nombre']}.",
+            f"El {n} es el número #{fila['posicion']} de {total_num} en frecuencia histórica "
+            f"de {info['nombre']}, entre los que más han salido.",
+        ]))
+    elif fila["posicion"] > total_num - corte:
+        parrafos.append(_variante(semilla + ":p-", [
+            f"Está en el puesto #{fila['posicion']} de {total_num} en frecuencia histórica, "
+            f"entre los números que menos han salido de {info['nombre']}.",
+            f"Con {_miles(veces)} apariciones, el {n} ocupa el puesto #{fila['posicion']} de "
+            f"{total_num}: uno de los números que menos han salido de {info['nombre']}.",
+            f"El {n} es el número #{fila['posicion']} de {total_num} en frecuencia histórica "
+            f"de {info['nombre']}, entre los que menos han salido.",
+        ]))
+    else:
+        parrafos.append(_variante(semilla + ":p0", [
+            f"Está en el puesto #{fila['posicion']} de {total_num} en frecuencia histórica, en "
+            f"la zona media de la tabla de {info['nombre']}.",
+            f"Con {_miles(veces)} apariciones, el {n} ocupa el puesto #{fila['posicion']} de "
+            f"{total_num}, en la mitad de la tabla de frecuencia de {info['nombre']}.",
+            f"El {n} es el número #{fila['posicion']} de {total_num} en frecuencia histórica "
+            f"de {info['nombre']}, en la zona media de la tabla.",
+        ]))
+
+    # 3. Ausencia frente a su hueco habitual entre apariciones. Con hueco
+    # habitual menor de 2 sorteos (Gana Gato: varios números por sorteo), la
+    # comparación no dice nada y se dan solo los hechos.
+    ausencia = fila["ausencia"]
+    if veces == 0:
+        parrafos.append(f"El {n} no ha salido nunca en los {_miles(total)} sorteos del archivo.")
+    elif ausencia == 0:
+        parrafos.append(_variante(semilla + ":a0", [
+            f"Salió en el sorteo más reciente del archivo "
+            f"({fecha_media(fila['ultima_fecha'])}).",
+            f"Su última aparición fue en el sorteo más reciente del archivo "
+            f"({fecha_media(fila['ultima_fecha'])}).",
+            f"El sorteo más reciente del archivo ({fecha_media(fila['ultima_fecha'])}) lo "
+            f"trajo.",
+        ]))
+        # Dos seguidas: salió también en el sorteo anterior del archivo.
+        if len(d["sorteos"]) > 1 and n in d["sorteos"][1]["numeros"]:
+            parrafos.append(_variante(semilla + ":a00", [
+                f"Salió también en el sorteo anterior del archivo.",
+                f"Venía de salir en el sorteo anterior del archivo.",
+            ]))
+    else:
+        brecha = total / veces
+        if brecha < 2:
+            parrafos.append(_variante(semilla + ":aP", [
+                f"Lleva {ausencia} {_pl(ausencia, 'sorteo', 'sorteos')} sin salir; la última "
+                f"vez fue el {fecha_media(fila['ultima_fecha'])}.",
+                f"Su última aparición fue el {fecha_media(fila['ultima_fecha'])}; lleva "
+                f"{ausencia} {_pl(ausencia, 'sorteo', 'sorteos')} sin salir.",
+                f"La última vez que salió fue el {fecha_media(fila['ultima_fecha'])}.",
+            ]))
+        elif ausencia > brecha * 1.5:
+            parrafos.append(_variante(semilla + ":a+", [
+                f"Lleva {ausencia} {_pl(ausencia, 'sorteo', 'sorteos')} sin salir, más que su "
+                f"hueco habitual de {brecha:.0f} {_pl(round(brecha), 'sorteo', 'sorteos')} entre "
+                f"apariciones.",
+                f"Su hueco habitual entre apariciones es de {brecha:.0f} "
+                f"{_pl(round(brecha), 'sorteo', 'sorteos')}, y ya lleva {ausencia} sin salir.",
+                f"Ya lleva {ausencia} {_pl(ausencia, 'sorteo', 'sorteos')} sin salir, cuando su "
+                f"hueco habitual entre apariciones es de {brecha:.0f} "
+                f"{_pl(round(brecha), 'sorteo', 'sorteos')}.",
+            ]))
+        elif ausencia < brecha * 0.5:
+            parrafos.append(_variante(semilla + ":a-", [
+                f"Su última aparición fue hace {ausencia} "
+                f"{_pl(ausencia, 'sorteo', 'sorteos')} "
+                f"({fecha_media(fila['ultima_fecha'])}), menos que su hueco habitual de "
+                f"{brecha:.0f} {_pl(round(brecha), 'sorteo', 'sorteos')} entre apariciones.",
+                f"Apareció hace {ausencia} {_pl(ausencia, 'sorteo', 'sorteos')} "
+                f"({fecha_media(fila['ultima_fecha'])}), antes de lo que marca su hueco "
+                f"habitual de {brecha:.0f} {_pl(round(brecha), 'sorteo', 'sorteos')}.",
+                f"Hace {ausencia} {_pl(ausencia, 'sorteo', 'sorteos')} que salió "
+                f"({fecha_media(fila['ultima_fecha'])}), menos que su hueco habitual de "
+                f"{brecha:.0f} {_pl(round(brecha), 'sorteo', 'sorteos')}.",
+            ]))
+        else:
+            parrafos.append(_variante(semilla + ":a0b", [
+                f"Lleva {ausencia} {_pl(ausencia, 'sorteo', 'sorteos')} sin salir, cerca de su "
+                f"hueco habitual de {brecha:.0f} {_pl(round(brecha), 'sorteo', 'sorteos')} entre "
+                f"apariciones.",
+                f"Su hueco habitual entre apariciones es de {brecha:.0f} "
+                f"{_pl(round(brecha), 'sorteo', 'sorteos')}, y lleva {ausencia} sin salir.",
+                f"Con {ausencia} {_pl(ausencia, 'sorteo', 'sorteos')} sin salir, está cerca de "
+                f"su hueco habitual de {brecha:.0f} "
+                f"{_pl(round(brecha), 'sorteo', 'sorteos')} entre apariciones.",
+            ]))
+
+    # 3b. Ausencia más larga de la historia del número (huecos entre dos
+    # apariciones seguidas). Solo cuando destaca: al menos 10 sorteos y al
+    # menos el doble de su hueco habitual.
+    if veces > 1:
+        posiciones = [i for i, s in enumerate(d["sorteos"]) if n in s["numeros"]]
+        huecos = [(posiciones[i + 1] - posiciones[i] - 1, posiciones[i], posiciones[i + 1])
+                  for i in range(len(posiciones) - 1)]
+        if huecos:
+            hueco, pos_reciente, pos_antigua = max(huecos, key=lambda t: (t[0], -t[1]))
+            brecha = total / veces
+            if hueco >= 10 and hueco >= 2 * brecha:
+                f_rec = fecha_media(d["sorteos"][pos_reciente].get("fecha") or "")
+                f_ant = fecha_media(d["sorteos"][pos_antigua].get("fecha") or "")
+                parrafos.append(_variante(semilla + ":hueco", [
+                    f"Su ausencia más larga fue de {hueco} sorteos, entre el {f_ant} y el "
+                    f"{f_rec}.",
+                    f"Entre el {f_ant} y el {f_rec} pasó {hueco} sorteos sin salir, su ausencia "
+                    f"más larga en el archivo.",
+                    f"La vez que más tardó en volver fue entre el {f_ant} y el {f_rec}: {hueco} "
+                    f"sorteos.",
+                ]))
+
+    # 4. Mejor y peor año, por tasa (apariciones por cada 100 sorteos): los
+    # años no tienen el mismo número de sorteos (el archivo empieza a mitad
+    # de año en varios juegos y 2026 sigue abierto), así que el recuento
+    # bruto compararía años de distinto tamaño.
+    conteos = [(anio, c.get(n, 0)) for anio, c in sorted(stats["por_anio"].items())]
+    tot_anio = Counter((s.get("fecha") or "")[:4] for s in d["sorteos"])
+    if conteos:
+        tasas = [(a, c / tot_anio[a] * 100 if tot_anio[a] else 0.0, c)
+                 for a, c in conteos]
+        mejor = sorted(tasas, key=lambda t: (-t[1], t[0]))[0]
+        peor = sorted(tasas, key=lambda t: (t[1], t[0]))[0]
+        # Si la diferencia es menor de 1 aparición por cada 100 sorteos, no
+        # hay nada que distinguir: la frase no añade nada.
+        if mejor[1] - peor[1] >= 1.0:
+            parrafos.append(_variante(semilla + ":anio", [
+                f"Su mejor año fue {mejor[0]} ({_dec(mejor[1])} apariciones por cada 100 "
+                f"sorteos); el más flojo, {peor[0]} ({_dec(peor[1])} por cada 100).",
+                f"En {mejor[0]} salió {_dec(mejor[1])} veces por cada 100 sorteos, su mejor "
+                f"año; en {peor[0]} solo {_dec(peor[1])} por cada 100.",
+                f"Por cada 100 sorteos, el {n} salió {_dec(mejor[1])} veces en {mejor[0]}, su "
+                f"mejor año, y {_dec(peor[1])} en {peor[0]}, el más flojo.",
+            ]))
+
+    # 5. Forma reciente: últimos 30 sorteos frente a lo esperado en 30. Se
+    # exige desviación mayor del 10% y al menos 2 sorteos de diferencia para
+    # no llamar "menos" a una diferencia de un solo sorteo.
+    recientes = d["sorteos"][:30]
+    en30 = sum(1 for s in recientes if n in s["numeros"])
+    esp30 = 30 * info["bolas"] / info["esfera"] if info["esfera"] else 0
+    if en30 - esp30 >= 2 and en30 > esp30 * 1.1:
+        parrafos.append(_variante(semilla + ":r+", [
+            f"En los últimos 30 sorteos salió {en30} veces, más de lo que tocaría en 30 "
+            f"sorteos ({_dec(esp30)}).",
+            f"Los últimos 30 sorteos lo trajeron {en30} veces; lo esperado en 30 sorteos es "
+            f"{_dec(esp30)}.",
+            f"En los últimos 30 sorteos apareció {en30} veces, por encima de lo esperado en "
+            f"30 sorteos ({_dec(esp30)}).",
+        ]))
+    elif esp30 - en30 >= 2 and en30 < esp30 * 0.9:
+        parrafos.append(_variante(semilla + ":r-", [
+            f"En los últimos 30 sorteos salió {en30} "
+            f"{_pl(en30, 'vez', 'veces')}, menos de lo que tocaría en 30 sorteos "
+            f"({_dec(esp30)}).",
+            f"Los últimos 30 sorteos lo trajeron {en30} "
+            f"{_pl(en30, 'vez', 'veces')}; lo esperado en 30 sorteos es {_dec(esp30)}.",
+            f"En los últimos 30 sorteos apareció {en30} "
+            f"{_pl(en30, 'vez', 'veces')}, por debajo de lo esperado en 30 sorteos "
+            f"({_dec(esp30)}).",
+        ]))
+    else:
+        parrafos.append(_variante(semilla + ":r0", [
+            f"En los últimos 30 sorteos salió {en30} "
+            f"{_pl(en30, 'vez', 'veces')}, cerca de lo esperado en 30 sorteos "
+            f"({_dec(esp30)}).",
+            f"Los últimos 30 sorteos lo trajeron {en30} "
+            f"{_pl(en30, 'vez', 'veces')}, en línea con lo esperado ({_dec(esp30)}).",
+            f"En los últimos 30 sorteos apareció {en30} "
+            f"{_pl(en30, 'vez', 'veces')}, prácticamente lo esperado ({_dec(esp30)}).",
+        ]))
+
+    # 6. Pareja más frecuente en el mismo sorteo.
+    parejas: dict[int, int] = {}
+    for (a, b), c in c1j["parejas"].items():
+        if a == n:
+            parejas[b] = c
+        elif b == n:
+            parejas[a] = c
+    if parejas:
+        otro, veces_juntos = sorted(parejas.items(), key=lambda kv: (-kv[1], kv[0]))[0]
+        parrafos.append(_variante(semilla + ":par", [
+            f"El número con el que más coincidió en el mismo sorteo fue el {otro} "
+            f"({veces_juntos} {_pl(veces_juntos, 'vez', 'veces')} juntos).",
+            f"Coincidió {veces_juntos} {_pl(veces_juntos, 'vez', 'veces')} en el mismo sorteo "
+            f"con el {otro}, más que con ningún otro número.",
+            f"Su pareja más repetida fue el {otro}: salieron juntos en el mismo sorteo "
+            f"{veces_juntos} {_pl(veces_juntos, 'vez', 'veces')}.",
+        ]))
+    return parrafos
+
+
+def resumen_anio(juego: str, anio: str, sorteos_anio: list[dict], d: dict) -> list[str]:
+    """Resumen de un año: meses con más y menos sorteos, números más y menos
+    frecuentes del año, sumas extremas y comparación con el año anterior."""
+    info = d["info"]
+    nombre = info["nombre"]
+    total = len(sorteos_anio)
+    if total == 0:
+        return []
+    semilla = f"{juego}:{anio}"
+    parrafos: list[str] = []
+
+    # 1. Total y meses. El mes del último sorteo del archivo siempre está
+    # incompleto (o lo parece: diciembre de 2026 lleva pocos días), así que no
+    # puede ser "el mes con menos sorteos".
+    por_mes = Counter(s["fecha"][5:7] for s in sorteos_anio)
+    meses = sorted(por_mes.items(), key=lambda kv: (-kv[1], kv[0]))
+    mes_top, c_top = meses[0]
+    ultima_fecha = (d["sorteos"][0].get("fecha") or "")[:7] if d["sorteos"] else ""
+    primera_fecha = (d["sorteos"][-1].get("fecha") or "")[:7] if d["sorteos"] else ""
+    meses_low = [m for m in meses
+                 if not (anio == ultima_fecha[:4] and m[0] == ultima_fecha[5:7])
+                 and not (anio == primera_fecha[:4] and m[0] == primera_fecha[5:7])] or meses
+    mes_low, c_low = meses_low[-1]
+    if len(meses) == 1:
+        parrafos.append(f"En {anio} hubo {total} {_pl(total, 'sorteo', 'sorteos')} de "
+                        f"{nombre}, todos en {MESES_ES[int(mes_top) - 1]}.")
+    else:
+        parrafos.append(_variante(semilla + ":mes", [
+            f"En {anio} hubo {_miles(total)} {_pl(total, 'sorteo', 'sorteos')} de {nombre}. "
+            f"{MESES_ES[int(mes_top) - 1].capitalize()} fue el mes con más sorteos ({c_top}); "
+            f"{MESES_ES[int(mes_low) - 1]} el que menos ({c_low}).",
+            f"{_miles(total)} {_pl(total, 'sorteo', 'sorteos')} de {nombre} en {anio}: el mes "
+            f"con más fue {MESES_ES[int(mes_top) - 1]} ({c_top}) y el que menos, "
+            f"{MESES_ES[int(mes_low) - 1]} ({c_low}).",
+            f"{nombre} celebró {_miles(total)} sorteos en {anio}, con "
+            f"{MESES_ES[int(mes_top) - 1]} como mes más cargado ({c_top}) y "
+            f"{MESES_ES[int(mes_low) - 1]} como el más flojo ({c_low}).",
+        ]))
+
+    # 2. Números más y menos frecuentes del año.
+    freq = Counter(n for s in sorteos_anio for n in s["numeros"])
+    universo = list(_universo(juego, info))
+    top_num = sorted(((n, freq.get(n, 0)) for n in universo),
+                     key=lambda kv: (-kv[1], kv[0]))[0]
+    low_num = sorted(((n, freq.get(n, 0)) for n in universo),
+                     key=lambda kv: (kv[1], kv[0]))[0]
+    if top_num[0] != low_num[0]:
+        parrafos.append(_variante(semilla + ":num", [
+            f"El número que más salió en {anio} fue el {top_num[0]} ({top_num[1]} "
+            f"{_pl(top_num[1], 'vez', 'veces')}); el que menos, el {low_num[0]} "
+            f"({low_num[1]} {_pl(low_num[1], 'vez', 'veces')}).",
+            f"En {anio}, el {top_num[0]} encabezó la frecuencia con {top_num[1]} "
+            f"{_pl(top_num[1], 'aparición', 'apariciones')}, y el {low_num[0]} cerró la "
+            f"tabla con {low_num[1]} {_pl(low_num[1], 'vez', 'veces')}.",
+            f"El {top_num[0]} fue el número del año en {anio} ({top_num[1]} "
+            f"{_pl(top_num[1], 'aparición', 'apariciones')}); el {low_num[0]} fue el que "
+            f"menos salió ({low_num[1]} {_pl(low_num[1], 'vez', 'veces')}).",
+        ]))
+        # El más frecuente del año también es el más frecuente de todo el archivo.
+        top_historico = sorted(d["stats"]["filas"], key=lambda f: (-f["veces"], f["numero"]))[0]
+        if top_num[0] == top_historico["numero"]:
+            parrafos.append(_variante(semilla + ":top-hist", [
+                f"El {top_num[0]} no solo encabezó {anio}: es el número que más ha salido en "
+                f"todo el archivo de {nombre} ({_miles(top_historico['veces'])} veces).",
+                f"El {top_num[0]} es también el número que más ha salido en todo el archivo "
+                f"de {nombre}: {_miles(top_historico['veces'])} veces en total.",
+            ]))
+
+    # 3. Sumas extremas del año.
+    sumas = sorted(((sum(s["numeros"]), s) for s in sorteos_anio),
+                   key=lambda t: (t[0], t[1]["concurso"]))
+    suma_min, s_min = sumas[0]
+    suma_max, s_max = sumas[-1]
+    if suma_max != suma_min:
+        parrafos.append(_variante(semilla + ":suma", [
+            f"La combinación con la suma más alta fue la del sorteo #{s_max['concurso']} "
+            f"({fecha_media(s_max.get('fecha') or '')}), que sumó {_miles(suma_max)}; la más "
+            f"baja, la del #{s_min['concurso']} ({fecha_media(s_min.get('fecha') or '')}), con "
+            f"{_miles(suma_min)}.",
+            f"El sorteo #{s_max['concurso']} ({fecha_media(s_max.get('fecha') or '')}) sumó "
+            f"{_miles(suma_max)}, la suma más alta del año; el #{s_min['concurso']} "
+            f"({fecha_media(s_min.get('fecha') or '')}) sumó {_miles(suma_min)}, la más baja.",
+            f"La suma más alta del año fue {_miles(suma_max)} (sorteo #{s_max['concurso']}, "
+            f"{fecha_media(s_max.get('fecha') or '')}) y la más baja {_miles(suma_min)} "
+            f"(sorteo #{s_min['concurso']}, {fecha_media(s_min.get('fecha') or '')}).",
+        ]))
+
+    # Total del año frente al promedio anual del archivo.
+    anios_archivo = { (s.get("fecha") or "")[:4] for s in d["sorteos"] if s.get("fecha") }
+    if len(anios_archivo) > 1:
+        media_anual = len(d["sorteos"]) / len(anios_archivo)
+        if total > media_anual * 1.1:
+            parrafos.append(_variante(semilla + ":media+", [
+                f"Con {_miles(total)} sorteos, {anio} quedó por encima del promedio anual del "
+                f"archivo ({media_anual:.0f} sorteos por año).",
+                f"El archivo promedia {media_anual:.0f} sorteos por año; {anio} lo superó con "
+                f"{_miles(total)}.",
+            ]))
+        elif total < media_anual * 0.9:
+            parrafos.append(_variante(semilla + ":media-", [
+                f"Con {_miles(total)} sorteos, {anio} quedó por debajo del promedio anual del "
+                f"archivo ({media_anual:.0f} sorteos por año).",
+                f"El archivo promedia {media_anual:.0f} sorteos por año; {anio} quedó por "
+                f"debajo con {_miles(total)}.",
+            ]))
+
+    # 4. Comparación con el año anterior (o primer año del archivo). Un año
+    # anterior parcial (el archivo empieza a mitad de año en varios juegos)
+    # no se compara en totales: se dice que fue el primer año.
+    anio_prev = str(int(anio) - 1)
+    prev = [s for s in d["sorteos"] if (s.get("fecha") or "")[:4] == anio_prev]
+    if prev:
+        delta = total - len(prev)
+        freq_prev = Counter(n for s in prev for n in s["numeros"])
+        top_prev = sorted(freq_prev.items(), key=lambda kv: (-kv[1], kv[0]))[0]
+        meses_prev = {(s.get("fecha") or "")[5:7] for s in prev}
+        prev_completo = "01" in meses_prev and "12" in meses_prev
+        if top_prev[0] == top_num[0]:
+            frase_top = (f"El número más frecuente fue el mismo que en {anio_prev}: "
+                         f"el {top_num[0]}.")
+        else:
+            frase_top = (f"El número más frecuente cambió: en {anio_prev} fue el "
+                         f"{top_prev[0]} y en {anio} el {top_num[0]}.")
+        if not prev_completo:
+            parrafos.append(_variante(semilla + ":prevP", [
+                f"En {anio_prev}, primer año de {nombre} en el archivo, hubo "
+                f"{_miles(len(prev))} {_pl(len(prev), 'sorteo', 'sorteos')}; en {anio}, "
+                f"{_miles(total)}. {frase_top}",
+                f"{anio_prev} fue el primer año de {nombre} en el archivo "
+                f"({_miles(len(prev))} sorteos). En {anio} ya van {_miles(total)}. {frase_top}",
+                f"El archivo de {nombre} empieza en {anio_prev} "
+                f"({_miles(len(prev))} sorteos); en {anio} hubo {_miles(total)}. {frase_top}",
+            ]))
+        else:
+            if delta > 0:
+                frase_delta = (f"hubo {delta} {_pl(delta, 'sorteo', 'sorteos')} más que en "
+                               f"{anio_prev} ({_miles(len(prev))} entonces)")
+            elif delta < 0:
+                frase_delta = (f"hubo {abs(delta)} "
+                               f"{_pl(abs(delta), 'sorteo', 'sorteos')} menos que en {anio_prev} "
+                               f"({_miles(len(prev))} entonces)")
+            else:
+                frase_delta = f"hubo los mismos sorteos que en {anio_prev} ({_miles(len(prev))})"
+            parrafos.append(_variante(semilla + ":prev", [
+                f"Frente a {anio_prev}, {frase_delta}. {frase_top}",
+                f"En {anio_prev} hubo {_miles(len(prev))} sorteos; en {anio}, {_miles(total)}. "
+                f"{frase_top}",
+                f"{anio} trajo {_miles(total)} sorteos, frente a los {_miles(len(prev))} de "
+                f"{anio_prev}. {frase_top}",
+            ]))
+    else:
+        primero = sorteos_anio[-1]
+        ultimo = sorteos_anio[0]
+        parrafos.append(_variante(semilla + ":primero", [
+            f"Fue el primer año de {nombre} en el archivo: el primer sorteo fue el "
+            f"#{primero['concurso']} ({fecha_media(primero.get('fecha') or '')}) y el último "
+            f"el #{ultimo['concurso']} ({fecha_media(ultimo.get('fecha') or '')}).",
+            f"El archivo de {nombre} empieza en {anio}: del sorteo #{primero['concurso']} "
+            f"({fecha_media(primero.get('fecha') or '')}) al #{ultimo['concurso']} "
+            f"({fecha_media(ultimo.get('fecha') or '')}).",
+            f"{anio} abrió el archivo de {nombre} con el sorteo #{primero['concurso']} "
+            f"({fecha_media(primero.get('fecha') or '')}) y lo cerró con el "
+            f"#{ultimo['concurso']} ({fecha_media(ultimo.get('fecha') or '')}).",
+        ]))
+    return parrafos
 
 
 def normalizar(juego: str, sorteos: list[dict]) -> list[dict]:
@@ -1085,6 +1804,9 @@ def build() -> dict:
             "por_fecha": indice_por_fecha(sorteos),
         }
 
+    # Estructuras C1 (lectura por fecha / número / año): una sola pasada.
+    c1 = preparar_c1(datos)
+
     paginas = []
 
     def _resultado_fecha(extra: dict) -> str:
@@ -1264,6 +1986,7 @@ def build() -> dict:
                migas=[("Inicio", "/"), (f"Resultados del {fecha_media(fecha)}", f"/fecha/{fecha}/")],
                faqs=None,
                fecha=fecha, deldia=deldia, lastmod=fecha,
+               lectura=None if fecha in E8_FECHAS_SIN_C1 else analisis_fecha(fecha, deldia, datos, c1),
                titulo=f"Resultados de todos los sorteos del {fecha_media(fecha)}",
                descripcion=f"Todos los resultados de lotería del {fecha_media(fecha)} en México: "
                            f"Melate, Chispazo, Tris, Retro y Gana Gato, con premios, comprobador y archivo.")
@@ -1288,6 +2011,7 @@ def build() -> dict:
                    faqs=faq_numero(n, info),
                    juego=juego, d=d, n=n, fila=fila, apariciones=apariciones[:12],
                    siguiente=siguiente, grafico_anio=por_anio,
+                   lectura=analisis_numero(juego, n, fila, d, c1[juego]),
                    lastmod=(d["actual"].get("fecha") or "")[:10] or None,
                    titulo=f"Número {n} en {info['nombre']}: frecuencia",
                    descripcion=f"Cuántas veces ha salido el número {n} en {info['nombre']}, cuándo salió "
@@ -1361,6 +2085,7 @@ def build() -> dict:
            datos=datos, anios_por_juego=anios_por_juego, imagen=imagen("historico"),
            fechas_json=fechas_json,
            fechas_recientes=fechas[:30],
+           resumen=None,
            titulo=f"Histórico completo de sorteos en México | {SITE_NAME}",
            descripcion="Archivo de resultados por juego y por año: combinaciones ganadoras y número "
                        "de sorteo de Melate, Retro, Chispazo, Tris y Gana Gato. Consulta por fecha.")
@@ -1383,6 +2108,7 @@ def build() -> dict:
                faqs=None,
                juego=juego, d=d, anios=anios, anios_resumen=resumen_anios,
                ultimos=d["sorteos"][:20],
+               resumen=None,
                lastmod=(d["actual"].get("fecha") or "")[:10] or None,
                titulo=f"Histórico de {nombre} por año",
                descripcion=f"Archivo completo de {nombre} año por año: cuántos sorteos hay en cada "
@@ -1406,6 +2132,7 @@ def build() -> dict:
                    juego=juego, d=d, anios=anios, anio_filtro=anio,
                    meses_resumen=resumen_meses, ultimos=sorteos_anio[:20],
                    total_anio=len(sorteos_anio),
+                   resumen=resumen_anio(juego, anio, sorteos_anio, d),
                    titulo=f"{nombre} {anio}: resultados por mes",
                    descripcion=f"Los {len(sorteos_anio)} sorteos de {nombre} de {anio}, mes por mes: "
                                f"combinación ganadora, número de sorteo y enlace a cada ficha. Consulta el archivo por mes y por sorteo.")
@@ -1431,6 +2158,7 @@ def build() -> dict:
                        mes_filtro=mes, mes_nombre=mes_nombre, sorteos_mes=sorteos_mes,
                        meses_resumen=resumen_meses, total_anio=len(sorteos_anio),
                        mismo_mes_previo=mismo_mes_previo,
+                       resumen=None,
                        titulo=f"{nombre} {mes_nombre} {anio}: resultados del mes",
                        descripcion=f"Los {len(sorteos_mes)} resultados de {nombre} de {mes_nombre} de "
                                    f"{anio}: combinación ganadora y número de sorteo de cada uno. Consulta cada sorteo por su número y su fecha.")

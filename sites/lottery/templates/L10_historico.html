@@ -133,6 +133,13 @@
   </div>
 </section>
 
+{% if resumen %}
+<section class="margen-arriba hoja">
+  <h2>¿Cómo fue {{ anio_filtro }} para {{ d.info.nombre }}?</h2>
+  {% for p in resumen %}<p>{{ p }}</p>{% endfor %}
+</section>
+{% endif %}
+
 <section class="margen-arriba hoja">
   <h2>¿Cuáles fueron los últimos sorteos de {{ anio_filtro }}?</h2>
   {{ tabla(ultimos, d.info.slug, false) }}

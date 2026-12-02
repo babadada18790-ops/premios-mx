@@ -24,6 +24,13 @@
 {% endfor %}
 </div>
 
+{% if lectura %}
+<section class="margen-arriba hoja">
+  <h2>¿Qué dejó el {{ fecha | fecha_media }}?</h2>
+  {% for p in lectura %}<p>{{ p }}</p>{% endfor %}
+</section>
+{% endif %}
+
 <section class="margen-arriba hoja">
   <h2>¿Cómo consulto otro día?</h2>
   <p class="chico">Puedes cambiar la fecha en la barra de direcciones con el formato

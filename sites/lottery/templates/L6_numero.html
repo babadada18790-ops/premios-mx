@@ -51,6 +51,13 @@
   </div>
 </section>
 
+{% if lectura %}
+<section class="margen-arriba hoja">
+  <h2>¿Qué dice el archivo del número {{ n }}?</h2>
+  {% for p in lectura %}<p>{{ p }}</p>{% endfor %}
+</section>
+{% endif %}
+
 <section class="margen-arriba hoja">
   <h2>Apariciones del {{ n }} por año</h2>
   <figure class="grafico">
