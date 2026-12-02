@@ -1,21 +1,21 @@
 {
-  "concurso": "37026",
+  "concurso": "37027",
   "fecha": "2026-12-01",
   "numeros": [
-    2,
+    0,
+    1,
     8,
     0,
-    0,
-    0
+    2
   ],
   "adicional": null,
-  "edicion": "Tris de las Siete",
+  "edicion": "Tris Clásico",
   "bolsa": "",
-  "hora_sorteo": "19:00",
+  "hora_sorteo": "21:00",
   "zona": "America/Mexico_City",
   "verificado": false,
   "fuentes": [
     "contraste"
   ],
-  "generado_en": "2026-12-02T03:39:21+00:00"
+  "generado_en": "2026-12-02T05:05:21+00:00"
 }

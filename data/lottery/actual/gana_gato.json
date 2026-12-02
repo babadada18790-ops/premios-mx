@@ -1,14 +1,14 @@
 {
-  "concurso": "3094",
-  "fecha": "2026-11-28",
+  "concurso": "3095",
+  "fecha": "2026-12-01",
   "numeros": [
+    4,
     1,
     1,
+    1,
+    4,
+    4,
     2,
-    3,
-    4,
-    4,
-    1,
     4
   ],
   "adicional": null,
@@ -20,7 +20,7 @@
   "fuentes": [
     "contraste"
   ],
-  "generado_en": "2026-12-02T03:39:21+00:00",
+  "generado_en": "2026-12-02T05:05:21+00:00",
   "premios_detalle": [
     {
       "lugar": "1er",
@@ -31,37 +31,37 @@
     {
       "lugar": "2ndo",
       "aciertos": "6 líneas",
-      "ganadores": 3,
-      "premio": "$22,314.48"
+      "ganadores": 2,
+      "premio": "$38,651.89"
     },
     {
       "lugar": "3ro",
       "aciertos": "5 líneas",
-      "ganadores": 7,
-      "premio": "$3,911.23"
+      "ganadores": 14,
+      "premio": "$2,258.27"
     },
     {
       "lugar": "4to",
       "aciertos": "4 líneas",
-      "ganadores": 44,
-      "premio": "$1,328.30"
+      "ganadores": 46,
+      "premio": "$1,467.18"
     },
     {
       "lugar": "5to",
       "aciertos": "3 líneas",
-      "ganadores": 269,
-      "premio": "$294.16"
+      "ganadores": 312,
+      "premio": "$292.87"
     },
     {
       "lugar": "6to",
       "aciertos": "2 líneas",
-      "ganadores": 1608,
-      "premio": "$57.73"
+      "ganadores": 1846,
+      "premio": "$58.07"
     },
     {
       "lugar": "7mo",
       "aciertos": "1 línea",
-      "ganadores": 14110,
+      "ganadores": 16649,
       "premio": "$10.00"
     }
   ]
