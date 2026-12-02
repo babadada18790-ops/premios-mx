@@ -10,7 +10,7 @@
 
 <section class="hoja" aria-labelledby="ultimo">
   <div class="tarjeta-cabecera">
-    <h2 id="ultimo">Último resultado · sorteo {{ d.actual['concurso'] }}</h2>
+    <h2 id="ultimo">¿Cuál fue el resultado del sorteo {{ d.actual['concurso'] }}?</h2>
     <span class="etiqueta">{{ d.actual.fecha | fecha_media }}</span>
   </div>
   <div class="bolas bolas-anim">
@@ -37,7 +37,7 @@
 
 {% if bolsa_siguiente %}
 <section class="margen-arriba hoja" aria-labelledby="proxima-bolsa">
-  <h2 id="proxima-bolsa">Bolsa del próximo sorteo</h2>
+  <h2 id="proxima-bolsa">¿Cuánto se juega en el próximo sorteo?</h2>
   <p>El sorteo #{{ bolsa_siguiente.concurso }} se juega por <strong>{{ bolsa_siguiente.valor }}</strong>{% if d.proximo %} el {{ d.proximo.dia_semana }} {{ d.proximo.fecha_texto }} a las {{ d.proximo.hora }} h (CDMX){% endif %}.</p>
   <p class="chico texto-tenue">Cifra publicada por la fuente junto al sorteo #{{ bolsa_siguiente.origen }}
   ({{ bolsa_siguiente.fecha | fecha_media }}): es la bolsa que pasa al siguiente sorteo, no un estimado.</p>
@@ -46,7 +46,7 @@
 
 {% if d.premios %}
 <section class="margen-arriba hoja" aria-labelledby="tabla-premios">
-  <h2 id="tabla-premios">Cuánto paga {{ d.info.nombre }} por aciertos</h2>
+  <h2 id="tabla-premios">¿Cuánto paga {{ d.info.nombre }} por aciertos?</h2>
   <p class="chico texto-tenue">Promedio real por ganador en los últimos sorteos y lo pagado en el sorteo
   {{ d.actual['concurso'] }}. Los montos cambian en cada sorteo según la venta y el número de ganadores.
   {% if bolsa_siguiente %}Este promedio es histórico: la bolsa del próximo sorteo está en el bloque anterior.{% endif %}</p>
@@ -73,7 +73,7 @@
 </section>
 {% elif d.actual.get('premios_detalle') %}
 <section class="margen-arriba hoja" aria-labelledby="tabla-premios">
-  <h2 id="tabla-premios">Premios y ganadores del sorteo {{ d.actual['concurso'] }}</h2>
+  <h2 id="tabla-premios">¿Cuánto pagó cada categoría en el sorteo {{ d.actual['concurso'] }}?</h2>
   <p class="chico texto-tenue">Montos y ganadores del sorteo más reciente, según la fuente de contraste.
   El premio individual es lo que cobró cada ganador de esa categoría.</p>
   <div class="tabla-envoltura">
@@ -108,7 +108,7 @@
 
 {% if rango_bolsa is defined and rango_bolsa %}
 <section class="margen-arriba hoja" aria-labelledby="rango-bolsa">
-  <h2 id="rango-bolsa">La bolsa en los últimos {{ rango_bolsa.n }} sorteos</h2>
+  <h2 id="rango-bolsa">¿Cuánto ha ofrecido la bolsa en los últimos {{ rango_bolsa.n }} sorteos?</h2>
   <div class="metricas">
     <div class="metrica">
       <b>{{ rango_bolsa.min.valor }}</b>
@@ -145,7 +145,7 @@
 {% endif %}
 
 <section class="margen-arriba" aria-labelledby="anteriores">
-  <h2 id="anteriores">Sorteos anteriores de {{ d.info.nombre }}</h2>
+  <h2 id="anteriores">¿Cuáles fueron los sorteos anteriores de {{ d.info.nombre }}?</h2>
   <div class="tabla-envoltura hoja">
     <table>
       <caption>Últimos {{ [d.sorteos|length, 15]|min }} sorteos</caption>
@@ -169,7 +169,7 @@
 </section>
 
 <section class="margen-arriba" aria-labelledby="graficos">
-  <h2 id="graficos">Estadísticas de {{ d.info.nombre }} en gráficos</h2>
+  <h2 id="graficos">¿Qué dicen las estadísticas de {{ d.info.nombre }} en gráficos?</h2>
   <p class="chico texto-tenue">Los mismos cinco gráficos de la página de estadísticas, calculados sobre
   {{ d.stats.total_sorteos }} sorteos. Son datos descriptivos del pasado, no predicciones.</p>
   <div class="rejilla rejilla-2">

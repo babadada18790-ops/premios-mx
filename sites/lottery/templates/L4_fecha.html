@@ -11,7 +11,7 @@
 <div class="rejilla rejilla-2">
 {% for juego, lista in deldia.items() %}
   <section class="hoja hoja-compacta">
-    <h2><a href="/{{ juegos[juego].slug }}/{{ lista[0].concurso }}/">{{ juegos[juego].nombre }}</a></h2>
+    <h2><a href="/{{ juegos[juego].slug }}/{{ lista[0].concurso }}/">¿Qué salió en {{ juegos[juego].nombre }} el {{ fecha | fecha_media }}?</a></h2>
     {% for s in lista %}
     <div class="bola-fila">
       <span class="bola-etiqueta"><a href="/{{ juegos[juego].slug }}/{{ s.concurso }}/">{% if s.get('edicion') %}{{ s.get('edicion') }}{% else %}Sorteo{% endif %} #{{ s.concurso }}</a></span>
@@ -25,7 +25,7 @@
 </div>
 
 <section class="margen-arriba hoja">
-  <h2>Otros días</h2>
+  <h2>¿Cómo consulto otro día?</h2>
   <p class="chico">Puedes cambiar la fecha en la barra de direcciones con el formato
   <code>/fecha/AAAA-MM-DD/</code>, por ejemplo <code>/fecha/{{ fecha }}/</code>. El archivo por juego y por año
   está en <a href="/historico/">histórico completo</a>.</p>

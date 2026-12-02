@@ -60,6 +60,17 @@ LEGAL_PAGINAS = [
                 ],
             },
             {
+                "titulo": "Quién mantiene el sitio",
+                "parrafos": [
+                    "Los resultados los mantiene Alejandro Mendoza, editor del sitio. Recopila cada sorteo, "
+                    "lo contrasta con un segundo origen y publica solo lo que coincide; también mantiene el "
+                    "archivo histórico y las estadísticas que salen de él.",
+                    "No publica pronósticos ni números recomendados, no vende boletos y no tiene relación con "
+                    "el organismo. Su trabajo es que el dato publicado sea el mismo que publicó la fuente.",
+                ],
+                "enlace": ("/autor/alejandro-mendoza/", "Conoce a Alejandro Mendoza"),
+            },
+            {
                 "titulo": "Errores y correcciones",
                 "parrafos": [
                     "Si detectas un resultado equivocado, escríbenos con el juego, el número de sorteo y el "

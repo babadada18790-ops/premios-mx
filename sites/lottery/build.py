@@ -38,6 +38,13 @@ DOMINIO = os.environ.get("MX_DOMAIN_LOTERIA", "premiosmx.com")
 BASE_URL = f"https://{DOMINIO}"
 NOINDEX = os.environ.get("MX_NOINDEX") == "1"
 SITE_NAME = "Premios MX"
+
+# Editor del sitio (C5). Un solo autor para todo el sitio; el nombre no se
+# reutiliza en ningún otro sitio del grupo. Presentación por rol, sin
+# credenciales inventadas: lo que hace es mantener los resultados.
+AUTOR_NOMBRE = "Alejandro Mendoza"
+AUTOR_SLUG = "alejandro-mendoza"
+AUTOR_CARGO = "Editor de Premios MX"
 # Buzón único de contacto de las páginas institucionales. Se puede cambiar sin
 # tocar el código: MX_CONTACTO_EMAIL=hola@tudominio.com bash build.sh
 CONTACTO_EMAIL = os.environ.get("MX_CONTACTO_EMAIL", "contacto@premiosmx.com")
@@ -778,8 +785,11 @@ def url(*partes: str) -> str:
 
 def jsonld_pagina(titulo: str, descripcion: str, canonical: str,
                   migas: list[tuple[str, str]], faqs: list[dict] | None,
-                  actualizado: str) -> str:
-    """WebPage + BreadcrumbList (+ FAQPage cuando la página muestra preguntas)."""
+                  actualizado: str, extra: list[dict] | None = None) -> str:
+    """WebPage + BreadcrumbList (+ FAQPage cuando la página muestra preguntas).
+
+    `extra` añade nodos al grafo (por ejemplo, la ficha Person del autor).
+    """
     grafo = [
         {
             "@type": "WebPage",
@@ -810,6 +820,8 @@ def jsonld_pagina(titulo: str, descripcion: str, canonical: str,
                 for f in faqs
             ],
         })
+    if extra:
+        grafo.extend(extra)
     return json.dumps({"@context": "https://schema.org", "@graph": grafo},
                       ensure_ascii=False, separators=(",", ":"))
 
@@ -952,6 +964,20 @@ def faq_fuentes() -> list[dict]:
         {"p": "¿Por qué faltan sorteos en el archivo?",
          "r": "Porque el archivo se llena con lo que las fuentes publican. Cuando un sorteo antiguo no está "
               "disponible en la fuente, no se rellena con una estimación."},
+    ]
+
+
+def faq_autor() -> list[dict]:
+    return [
+        {"p": "¿Quién publica los resultados de Premios MX?",
+         "r": "Alejandro Mendoza, editor del sitio. Recopila los resultados después de cada sorteo, los "
+              "contrasta con un segundo origen y los publica solo cuando coinciden."},
+        {"p": "¿Puedo pedirle un pronóstico o un número recomendado?",
+         "r": "No. El sitio no publica pronósticos ni números recomendados: cada sorteo es independiente y "
+              "todas las combinaciones tienen la misma probabilidad."},
+        {"p": "¿Cómo reporto un error en un resultado?",
+         "r": "Escribe por correo indicando el juego, el número de sorteo y el enlace de la página. Se revisa "
+              "contra la fuente y, si hay un error, se corrige y se deja constancia en la metodología."},
     ]
 
 
@@ -1105,7 +1131,8 @@ def build() -> dict:
         html = env.get_template(plantilla).render(
             **ctx_base, ruta=ruta, canonical=canonical, migas=migas, faqs=faqs,
             jsonld=jsonld_pagina(extra["titulo"], extra["descripcion"], canonical,
-                                 migas, faqs, actualizado_iso),
+                                 migas, faqs, actualizado_iso,
+                                 extra.get("jsonld_extra")),
             og=og, resultado_fecha=_resultado_fecha(extra), **extra)
         destino = DIST / salida.strip("/") / "index.html" if salida.strip("/") else DIST / "index.html"
         destino.parent.mkdir(parents=True, exist_ok=True)
@@ -1499,6 +1526,28 @@ def build() -> dict:
            titulo=f"Metodología y política de correcciones | {SITE_NAME}",
            descripcion="Cómo se recopilan, contrastan y corrigen los resultados de lotería que publica "
                        "Premios MX, y cada cuánto se actualizan. Política de correcciones incluida.")
+
+    # --- L20 · Autor ---------------------------------------------------------
+    # Página del editor (C5): presentación por rol, sin credenciales inventadas.
+    # La metodología y las fuentes ya existían; lo que faltaba era la autoría.
+    render("L20_autor.html", f"/autor/{AUTOR_SLUG}/",
+           migas=[("Inicio", "/"), ("Sobre nosotros", "/sobre-nosotros/"),
+                  (AUTOR_NOMBRE, f"/autor/{AUTOR_SLUG}/")],
+           faqs=faq_autor(),
+           datos=datos,
+           jsonld_extra=[{
+               "@type": "Person",
+               "@id": f"{BASE_URL}/autor/{AUTOR_SLUG}/#autor",
+               "url": f"{BASE_URL}/autor/{AUTOR_SLUG}/",
+               "name": AUTOR_NOMBRE,
+               "jobTitle": AUTOR_CARGO,
+               "description": "Editor de Premios MX: recopila los resultados de lotería de México, "
+                              "los contrasta con un segundo origen antes de publicarlos y mantiene "
+                              "el archivo histórico desde 2010.",
+           }],
+           titulo=f"{AUTOR_NOMBRE} · {AUTOR_CARGO} | {SITE_NAME}",
+           descripcion=f"Quién mantiene los resultados de {SITE_NAME}: qué hace {AUTOR_NOMBRE}, "
+                       "qué no hace y cómo se corrige un error en un resultado publicado.")
 
     # --- L16 · Cómo jugar --------------------------------------------------
     for juego, d in datos.items():

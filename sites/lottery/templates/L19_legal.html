@@ -15,6 +15,9 @@
   {% for parrafo in bloque.parrafos %}
   <p>{{ parrafo }}</p>
   {% endfor %}
+  {% if bloque.get("enlace") %}
+  <p><a href="{{ bloque.enlace[0] }}">{{ bloque.enlace[1] }}</a></p>
+  {% endif %}
   {% if bloque.get("lista") %}
   <ul>
     {% for item in bloque["lista"] %}

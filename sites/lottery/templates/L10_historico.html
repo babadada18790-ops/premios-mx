@@ -56,7 +56,7 @@
 </div>
 
 <section class="margen-arriba hoja" data-calendario aria-labelledby="calendario-historico">
-  <h2 id="calendario-historico">Buscar por fecha</h2>
+  <h2 id="calendario-historico">¿Cómo busco un resultado por fecha?</h2>
   <p class="chico texto-tenue">Elige un día con sorteo para ver todas las combinaciones de esa fecha.</p>
   <div class="calendario">
     <button class="boton boton-secundario" type="button" data-calendario-prev aria-label="Mes anterior"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
@@ -67,7 +67,7 @@
 </section>
 
 <section class="margen-arriba hoja" aria-labelledby="ultimas-fechas">
-  <h2 id="ultimas-fechas">Últimas fechas con sorteos</h2>
+  <h2 id="ultimas-fechas">¿Qué días recientes tuvieron sorteos?</h2>
   <p class="chico texto-tenue">Los días más recientes con sorteos, del más nuevo al más antiguo.</p>
   <ul class="chico">
     {% for f in fechas_recientes %}
@@ -103,7 +103,7 @@
 </section>
 
 <section class="margen-arriba hoja">
-  <h2>Los {{ ultimos|length }} sorteos más recientes</h2>
+  <h2>¿Cuáles son los {{ ultimos|length }} sorteos más recientes?</h2>
   {{ tabla(ultimos, d.info.slug, false) }}
   <p class="chico"><a href="/{{ d.info.slug }}/historico/{{ anios_resumen[0].anio }}/">Ver todo {{ anios_resumen[0].anio }}</a></p>
   <p class="chico texto-tenue">Fuente: resultados publicados por el organismo. El archivo se actualiza con cada sorteo.</p>
@@ -134,7 +134,7 @@
 </section>
 
 <section class="margen-arriba hoja">
-  <h2>Últimos sorteos de {{ anio_filtro }}</h2>
+  <h2>¿Cuáles fueron los últimos sorteos de {{ anio_filtro }}?</h2>
   {{ tabla(ultimos, d.info.slug, false) }}
 </section>
 
@@ -145,6 +145,7 @@
 </section>
 
 <section class="hoja">
+  <h2>¿Qué sorteos hubo en {{ mes_nombre | capitalize }} de {{ anio_filtro }}?</h2>
   <p class="chico">
     {% for fila in meses_resumen %}
     <a href="/{{ d.info.slug }}/historico/{{ anio_filtro }}/{{ fila.mes }}/" class="etiqueta{% if fila.mes == mes_filtro %} etiqueta-activa{% endif %}">{{ fila.nombre | capitalize }}</a>

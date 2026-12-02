@@ -103,6 +103,14 @@ def validar_pagina(ruta: Path) -> list[str]:
                 en_html = len(RE_DETAILS.findall(html))
                 if en_html != len(preguntas):
                     errores.append(f"{rel}: {len(preguntas)} preguntas en JSON-LD y {en_html} en HTML")
+            elif tipo == "Person":
+                # Ficha del autor (solo /autor/): nombre, URL absoluta del
+                # dominio y cargo. No se exige nada más: es presentación por rol.
+                for campo in ("name", "url", "jobTitle"):
+                    if not nodo.get(campo):
+                        errores.append(f"{rel}: Person sin {campo}")
+                if not str(nodo.get("url", "")).startswith(DOMINIO):
+                    errores.append(f"{rel}: Person.url fuera del dominio")
             else:
                 errores.append(f"{rel}: tipo inesperado en @graph: {tipo}")
         if tipos.get("WebPage", 0) != 1:
