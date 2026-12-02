@@ -1,21 +1,21 @@
 {
-  "concurso": "37028",
+  "concurso": "37029",
   "fecha": "2026-12-02",
   "numeros": [
-    9,
+    6,
+    3,
+    8,
     7,
-    4,
-    4,
     2
   ],
   "adicional": null,
-  "edicion": "Tris Mediodía",
+  "edicion": "Tris de las Tres",
   "bolsa": "",
-  "hora_sorteo": "13:00",
+  "hora_sorteo": "15:00",
   "zona": "America/Mexico_City",
   "verificado": false,
   "fuentes": [
     "contraste"
   ],
-  "generado_en": "2026-12-02T21:19:24+00:00"
+  "generado_en": "2026-12-02T22:59:07+00:00"
 }
