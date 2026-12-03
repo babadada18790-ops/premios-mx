@@ -1,5 +1,27 @@
 [
   {
+    "concurso": "4299",
+    "fecha": "2026-12-02",
+    "numeros": [
+      6,
+      16,
+      18,
+      23,
+      28,
+      36
+    ],
+    "adicional": null,
+    "edicion": "",
+    "bolsa": "$20,400,000",
+    "hora_sorteo": "21:00",
+    "zona": "America/Mexico_City",
+    "verificado": false,
+    "fuentes": [
+      "contraste"
+    ],
+    "generado_en": "2026-12-03T05:08:45+00:00"
+  },
+  {
     "concurso": "4298",
     "fecha": "2026-11-29",
     "numeros": [

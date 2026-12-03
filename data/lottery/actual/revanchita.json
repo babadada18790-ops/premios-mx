@@ -1,25 +1,22 @@
 {
-  "concurso": "4298",
-  "fecha": "2026-11-29",
+  "concurso": "4299",
+  "fecha": "2026-12-02",
   "numeros": [
-    2,
-    17,
-    23,
-    34,
+    1,
+    20,
+    21,
+    39,
     43,
-    54
+    49
   ],
   "adicional": null,
   "edicion": "",
-  "bolsa": "$210,400,000",
+  "bolsa": "$212,700,000",
   "hora_sorteo": "21:00",
   "zona": "America/Mexico_City",
   "verificado": false,
   "fuentes": [
     "contraste"
   ],
-  "generado_en": "2026-12-03T03:54:05+00:00",
-  "bolsa_siguiente": "$212,700,000",
-  "bolsa_siguiente_concurso": "4299",
-  "hubo_ganador": false
+  "generado_en": "2026-12-03T05:08:45+00:00"
 }
