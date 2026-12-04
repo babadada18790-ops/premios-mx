@@ -1,5 +1,26 @@
 [
   {
+    "concurso": "37037",
+    "fecha": "2026-12-03",
+    "numeros": [
+      5,
+      7,
+      7,
+      3,
+      5
+    ],
+    "adicional": null,
+    "edicion": "Tris Clásico",
+    "bolsa": "",
+    "hora_sorteo": "21:00",
+    "zona": "America/Mexico_City",
+    "verificado": false,
+    "fuentes": [
+      "contraste"
+    ],
+    "generado_en": "2026-12-04T04:17:27+00:00"
+  },
+  {
     "concurso": "37036",
     "edicion": "Tris de las Siete",
     "fecha": "2026-12-03",
@@ -13,7 +34,7 @@
     "adicional": null,
     "hora_sorteo": "19:00",
     "zona": "America/Mexico_City",
-    "generado_en": "2026-12-04T03:10:49+00:00",
+    "generado_en": "2026-12-04T04:17:27+00:00",
     "verificado": false,
     "fuentes": [
       "contraste"
@@ -38,7 +59,7 @@
     "fuentes": [
       "contraste"
     ],
-    "generado_en": "2026-12-04T03:10:49+00:00"
+    "generado_en": "2026-12-04T04:17:27+00:00"
   },
   {
     "concurso": "37034",
@@ -59,7 +80,7 @@
     "fuentes": [
       "contraste"
     ],
-    "generado_en": "2026-12-04T03:10:49+00:00"
+    "generado_en": "2026-12-04T04:17:27+00:00"
   },
   {
     "concurso": "37033",
@@ -80,7 +101,7 @@
     "fuentes": [
       "contraste"
     ],
-    "generado_en": "2026-12-04T03:10:49+00:00"
+    "generado_en": "2026-12-04T04:17:27+00:00"
   },
   {
     "concurso": "37032",
