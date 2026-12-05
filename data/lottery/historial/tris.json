@@ -1,5 +1,26 @@
 [
   {
+    "concurso": "37044",
+    "fecha": "2026-12-05",
+    "numeros": [
+      6,
+      1,
+      5,
+      1,
+      0
+    ],
+    "adicional": null,
+    "edicion": "Tris de las Tres",
+    "bolsa": "",
+    "hora_sorteo": "15:00",
+    "zona": "America/Mexico_City",
+    "verificado": false,
+    "fuentes": [
+      "contraste"
+    ],
+    "generado_en": "2026-12-05T21:58:03+00:00"
+  },
+  {
     "concurso": "37043",
     "fecha": "2026-12-05",
     "numeros": [
@@ -18,7 +39,7 @@
     "fuentes": [
       "contraste"
     ],
-    "generado_en": "2026-12-05T20:09:35+00:00"
+    "generado_en": "2026-12-05T21:58:03+00:00"
   },
   {
     "concurso": "37042",
