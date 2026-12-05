@@ -1,5 +1,26 @@
 [
   {
+    "concurso": "4300",
+    "edicion": "",
+    "fecha": "2026-12-04",
+    "numeros": [
+      24,
+      25,
+      42,
+      47,
+      48,
+      49
+    ],
+    "adicional": null,
+    "hora_sorteo": "21:00",
+    "zona": "America/Mexico_City",
+    "generado_en": "2026-12-05T04:00:29+00:00",
+    "verificado": false,
+    "fuentes": [
+      "contraste"
+    ]
+  },
+  {
     "concurso": "4299",
     "fecha": "2026-12-02",
     "numeros": [
