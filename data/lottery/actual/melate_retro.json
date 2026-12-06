@@ -1,23 +1,21 @@
 {
-  "concurso": "1691",
-  "fecha": "2026-12-01",
-  "numeros": [
-    11,
-    14,
-    15,
-    19,
-    20,
-    33,
-    13
-  ],
-  "adicional": 13,
+  "concurso": "1692",
   "edicion": "",
-  "bolsa": "$5,000,000",
+  "fecha": "2026-12-05",
+  "numeros": [
+    19,
+    23,
+    27,
+    29,
+    32,
+    37
+  ],
+  "adicional": 1,
   "hora_sorteo": "21:00",
   "zona": "America/Mexico_City",
+  "generado_en": "2026-12-06T03:57:23+00:00",
   "verificado": false,
   "fuentes": [
     "contraste"
-  ],
-  "generado_en": "2026-12-06T02:25:41+00:00"
+  ]
 }
