@@ -1,5 +1,26 @@
 [
   {
+    "concurso": "37060",
+    "fecha": "2026-12-08",
+    "numeros": [
+      0,
+      1,
+      0,
+      7,
+      7
+    ],
+    "adicional": null,
+    "edicion": "Tris Extra",
+    "bolsa": "",
+    "hora_sorteo": "17:00",
+    "zona": "America/Mexico_City",
+    "verificado": false,
+    "fuentes": [
+      "contraste"
+    ],
+    "generado_en": "2026-12-09T00:14:31+00:00"
+  },
+  {
     "concurso": "37059",
     "fecha": "2026-12-08",
     "numeros": [
@@ -18,7 +39,7 @@
     "fuentes": [
       "contraste"
     ],
-    "generado_en": "2026-12-08T22:08:10+00:00"
+    "generado_en": "2026-12-09T00:14:31+00:00"
   },
   {
     "concurso": "37058",
@@ -39,7 +60,7 @@
     "fuentes": [
       "contraste"
     ],
-    "generado_en": "2026-12-08T22:08:10+00:00"
+    "generado_en": "2026-12-09T00:14:31+00:00"
   },
   {
     "concurso": "37057",
