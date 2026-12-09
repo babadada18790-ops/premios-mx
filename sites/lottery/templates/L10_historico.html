@@ -76,6 +76,30 @@
   </ul>
 </section>
 
+{% if ultimos_20 is defined and ultimos_20 %}
+<section class="margen-arriba hoja" aria-labelledby="ultimos-sorteos">
+  <h2 id="ultimos-sorteos">¿Cuáles son los {{ ultimos_20|length }} sorteos más recientes?</h2>
+  <div class="tabla-envoltura">
+    <table>
+      <caption>{{ ultimos_20|length }} sorteos más recientes de todos los juegos</caption>
+      <thead><tr><th>Sorteo</th><th>Fecha</th><th>Combinación ganadora</th></tr></thead>
+      <tbody>
+        {% for s in ultimos_20 %}
+        <tr>
+          <td><a href="/{{ s.juego_slug }}/{{ s.concurso }}/">#{{ s.concurso }}</a></td>
+          <td><a href="/fecha/{{ s.fecha }}/">{{ s.fecha | fecha_media }}</a></td>
+          <td>
+            {% for n in s.numeros %}<span class="bola bola-chica bola-gris">{{ n }}</span> {% endfor %}
+            {% if s.get('adicional') %}<span class="bola bola-chica bola-adicional">{{ s.get('adicional') }}</span>{% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endif %}
+
 {% elif not (anio_filtro is defined) %}
 <section class="hero">
   <h1>Histórico de {{ d.info.nombre }}</h1>

@@ -102,7 +102,7 @@
     <div class="pie-grid">
       <div>
         <p class="pie-marca">{{ site }}</p>
-        <p class="pie-texto">{{ tagline }}. Sitio informativo independiente: no vendemos boletos y no tenemos
+        <p class="pie-texto">{{ tagline }}. Sitio informativo independiente: no vendemos boletos ni aceptamos apuestas y no tenemos
         relación oficial con Pronósticos para la Asistencia Pública ni con Lotería Nacional.</p>
       </div>
       <div>
@@ -137,7 +137,10 @@
         </ul>
       </div>
     </div>
-    <p class="pie-legal">© {{ anio }} {{ site }} · Información actualizada al {{ generado }} (hora del centro de México).
+    {% if procedencia is defined and procedencia and not procedencia_en_cuerpo %}
+    <p class="pie-legal pie-procedencia">{{ procedencia }}</p>
+    {% endif %}
+    <p class="pie-legal">© {{ anio }} {{ site }} · Información actualizada al {{ actualizado_pagina }} (hora del centro de México).
     Los datos se publican con fines informativos y estadísticos. Verifica siempre tu boleto en un punto autorizado.</p>
     <p class="pie-legal">Sitio independiente, no afiliado a Pronósticos para la Asistencia Pública ni a Lotería Nacional.</p>
   </div>

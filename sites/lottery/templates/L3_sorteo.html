@@ -9,7 +9,10 @@
 <section class="hero">
   <h1>{{ d.info.nombre }} del {{ s.fecha | fecha_media }}: números ganadores (sorteo {{ s.concurso }})</h1>
   <p>Sorteo del {{ s.fecha | fecha_larga }}{% if s.get('edicion') %} · {{ s.get('edicion') }}{% endif %}.
-  Actualizado al {{ generado }} (hora del centro de México).</p>
+  Actualizado al {{ actualizado_pagina }} (hora del centro de México).</p>
+  {% if procedencia is defined and procedencia %}
+  <p class="chico texto-tenue">{{ procedencia }}</p>
+  {% endif %}
 </section>
 
 {% if imagen is defined and imagen and imagen_compacta %}
@@ -166,16 +169,16 @@
 
 <section class="margen-arriba hoja" aria-labelledby="numeros-del-sorteo">
   <h2 id="numeros-del-sorteo">Cada número de este sorteo</h2>
-  <p class="chico texto-tenue">Frecuencia histórica y última aparición de cada número de la combinación. El puesto
-  compara cada número con los {{ d.stats.filas|length }} números de la esfera: cuanto más arriba, más veces ha salido en el archivo. La frecuencia describe el pasado y no
+  <p class="chico texto-tenue">Frecuencia y última aparición de cada número de la combinación, calculadas solo hasta
+  este sorteo ({{ asof.total_hasta }} sorteos). El puesto compara cada número con los {{ d.stats.filas|length }} números de la esfera: cuanto más arriba, más veces ha salido hasta este sorteo. La frecuencia describe el pasado y no
   cambia la probabilidad del próximo sorteo.</p>
   <div class="tabla-envoltura">
     <table>
-      <caption>Combinación de {{ d.info.nombre }} #{{ s.concurso }} · {{ d.stats.total_sorteos }} sorteos analizados</caption>
+      <caption>Combinación de {{ d.info.nombre }} #{{ s.concurso }} · {{ asof.total_hasta }} sorteos analizados</caption>
       <thead><tr><th>Número</th><th class="num">Veces</th><th>Puesto</th><th>Frecuencia</th><th>Última aparición</th><th class="num">Sorteos sin salir</th></tr></thead>
       <tbody>
         {% for n in s.numeros | unique | list %}
-        {% set fila = (d.stats.filas | selectattr("numero", "equalto", n) | list)[0] %}
+        {% set fila = (filas_asof | selectattr("numero", "equalto", n) | list)[0] %}
         {% set nivel = contexto.distribucion.por_numero.get(n) %}
         <tr>
           <td><a href="/{{ d.info.slug }}/numero/{{ n }}/"><span class="bola bola-chica bola-gris">{{ n }}</span> Ver número {{ n }}</a></td>
@@ -196,12 +199,12 @@
   {% if contexto.distribucion.grafico %}
   <figure class="grafico">
     <canvas height="200" data-grafico='{{ {"tipo":"barras","datos":contexto.distribucion.grafico,"alto":200} | tojson }}'></canvas>
-    <figcaption>Apariciones de cada número de este sorteo en los {{ d.stats.total_sorteos }} sorteos del archivo.</figcaption>
+    <figcaption>Apariciones de cada número de este sorteo hasta este sorteo ({{ asof.total_hasta }} sorteos).</figcaption>
   </figure>
   {% endif %}
   {% if contexto.distribucion.tramo %}
   <h3>Dónde cae la suma de este sorteo</h3>
-  <p class="chico">La suma es <strong>{{ contexto.distribucion.suma }}</strong>. En el archivo,
+  <p class="chico">La suma es <strong>{{ contexto.distribucion.suma }}</strong>. Hasta este sorteo,
   {{ contexto.distribucion.veces_suma }} {{ 'sorteo sumó' if contexto.distribucion.veces_suma == 1 else 'sorteos sumaron' }}
   exactamente eso y {{ contexto.distribucion.menores }} ({{ contexto.distribucion.porcentaje_menores }} %)
   {{ 'sumó menos' if contexto.distribucion.menores == 1 else 'sumaron menos' }}. Cae en el tramo <strong>{{ contexto.distribucion.tramo.etiqueta }}</strong> del histograma, que reúne

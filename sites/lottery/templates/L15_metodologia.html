@@ -15,8 +15,8 @@
     sorteo, fecha, combinación ganadora y bolsa cuando está disponible.</li>
     <li><strong>Contraste de dos orígenes.</strong> En los sorteos nuevos la combinación se compara contra un
     segundo origen. La regla es dura: si el número de sorteo o cualquiera de los números no coincide, el sorteo
-    completo no se publica y entra a una cola de revisión manual. El archivo histórico importado antes de esta
-    versión no pasó por ese contraste, y por eso no lleva sello de verificación.</li>
+    completo no se publica y entra a una cola de revisión manual. El archivo histórico importado antes del 26 de
+    noviembre de 2026 no pasó por ese contraste, y por eso no lleva sello de verificación.</li>
     <li><strong>Normalización.</strong> En los sorteos con número adicional, el adicional se separa de la
     combinación principal para que no se muestre dos veces. En Gana Gato se conservan las ocho posiciones
     del tablero 3x3 que publica la fuente, con el comodín central aparte.</li>
@@ -24,7 +24,8 @@
     compara número por número y categoría por categoría. Solo los sorteos cotejados así muestran el sello
     "Verificado con el PDF oficial", con la fecha del cotejo.</li>
     <li><strong>Publicación.</strong> El sitio se construye de forma estática a partir del archivo de datos. La
-    hora de generación aparece en el pie de todas las páginas.</li>
+    fecha de actualización de cada página aparece en su pie y en su ficha: es la fecha de los datos que muestra,
+    no la del build.</li>
   </ol>
 </section>
 
@@ -91,6 +92,15 @@
           <td>Las páginas de sorteo mostraban solo 5 números y no tenían tabla de premios. Ahora se publican
           las ocho posiciones del tablero 3x3 (con el comodín central aparte) y la tabla de premios y ganadores
           de cada sorteo, releída sorteo por sorteo de la fuente.</td>
+        </tr>
+        <tr>
+          <td>9 de diciembre de 2026</td>
+          <td>Melate, Revancha, Revanchita y Melate Retro (páginas de juego, portada y bolsa acumulada)</td>
+          <td>La bolsa se presentaba como la del próximo sorteo con una cifra desactualizada: Melate se
+          anunciaba como el sorteo #4299 y Retro como el #1691, cuando los sorteos siguientes reales son el
+          #4302 y el #1694. La cifra vieja ya no se presenta como la del próximo sorteo: ahora se etiqueta
+          "última cifra publicada", con su sorteo y fecha de origen, y el número del próximo sorteo se deriva
+          del archivo (último publicado + 1).</td>
         </tr>
       </tbody>
     </table>

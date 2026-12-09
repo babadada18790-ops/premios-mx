@@ -16,8 +16,13 @@
     <h2>{{ datos[clave].info.nombre }}</h2>
     {% if sig %}
     <p class="contador-reloj" style="color:var(--verde-oscuro);margin:6px 0">{{ sig.valor }}</p>
+    {% if sig.actual_para_proximo %}
     <p class="chico texto-tenue">Sorteo #{{ sig.concurso }} · cifra publicada junto al sorteo del
     {{ sig.fecha | fecha_media }}</p>
+    {% else %}
+    <p class="chico texto-tenue">Última cifra publicada · sorteo #{{ sig.concurso }} del
+    {{ sig.fecha | fecha_media }} · próximo sorteo #{{ sig.siguiente }}</p>
+    {% endif %}
     {% else %}
     <p class="chico texto-tenue">La fuente no ha publicado una cifra para esta bolsa. No estimamos el monto.</p>
     {% endif %}

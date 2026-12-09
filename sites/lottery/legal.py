@@ -6,7 +6,7 @@ personales inventados (ni dirección, ni teléfono, ni RFC): el único canal de
 contacto es el buzón configurado en build.py (MX_CONTACTO_EMAIL).
 """
 
-ACTUALIZADO = "noviembre de 2026"
+ACTUALIZADO = "diciembre de 2026"
 
 LEGAL_PAGINAS = [
     {
@@ -23,7 +23,7 @@ LEGAL_PAGINAS = [
                 "titulo": "Qué publicamos",
                 "parrafos": [
                     "Publicamos la combinación ganadora de los sorteos de Melate, Revancha, Revanchita, "
-                    "Melate Retro, Chispazo, Tris y Gana Gato, el archivo histórico desde 2010 y las "
+                    "Melate Retro, Chispazo, Tris y Gana Gato, el archivo histórico desde 2008 y las "
                     "estadísticas que salen de ese archivo: frecuencia de cada número, números ausentes y "
                     "combinaciones repetidas.",
                     "También explicamos cómo se juega, cuánto paga cada categoría de premio y cómo se cobra "
@@ -44,10 +44,10 @@ LEGAL_PAGINAS = [
             {
                 "titulo": "Qué no somos",
                 "parrafos": [
-                    "No vendemos boletos, no operamos sorteos, no pagamos premios y no tenemos relación oficial "
-                    "con Pronósticos para la Asistencia Pública ni con Lotería Nacional. Tampoco consultamos "
-                    "boletos en sistemas oficiales: el comprobador compara tus números con los resultados que "
-                    "publicamos, nada más.",
+                    "No vendemos boletos ni aceptamos apuestas, no operamos sorteos, no pagamos premios y no "
+                    "tenemos relación oficial con Pronósticos para la Asistencia Pública ni con Lotería "
+                    "Nacional. Tampoco consultamos boletos en sistemas oficiales: el comprobador compara tus "
+                    "números con los resultados que publicamos, nada más.",
                     "Para cobrar un premio hay que acudir a un punto autorizado. En la página de cómo cobrar "
                     "explicamos plazos y montos, pero la gestión siempre es ante el organismo.",
                 ],
@@ -62,13 +62,13 @@ LEGAL_PAGINAS = [
             {
                 "titulo": "Quién mantiene el sitio",
                 "parrafos": [
-                    "Los resultados los mantiene Alejandro Mendoza, editor del sitio. Recopila cada sorteo, "
+                    "Los resultados los mantiene un editor responsable del sitio. Recopila cada sorteo, "
                     "lo contrasta con un segundo origen y publica solo lo que coincide; también mantiene el "
                     "archivo histórico y las estadísticas que salen de él.",
-                    "No publica pronósticos ni números recomendados, no vende boletos y no tiene relación con "
-                    "el organismo. Su trabajo es que el dato publicado sea el mismo que publicó la fuente.",
+                    "No publica pronósticos ni números recomendados, no vende boletos ni acepta apuestas y no "
+                    "tiene relación con el organismo. Su trabajo es que el dato publicado sea el mismo que "
+                    "publicó la fuente.",
                 ],
-                "enlace": ("/autor/alejandro-mendoza/", "Conoce a Alejandro Mendoza"),
             },
             {
                 "titulo": "Errores y correcciones",

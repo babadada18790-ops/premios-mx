@@ -18,8 +18,10 @@
     {% if d.actual.get('adicional') %}<span class="bola bola-grande bola-adicional" style="--i:{{ d.actual.numeros|length }}" title="Número adicional">{{ d.actual.get('adicional') }}</span>{% endif %}
   </div>
   {% if d.actual.get('edicion') %}<p class="chico texto-tenue">Edición: {{ d.actual.get('edicion') }}</p>{% endif %}
-  <p class="chico texto-tenue">Actualizado al {{ generado }} (hora del centro de México).
-  Fuente: resultados publicados por el organismo; los sorteos nuevos se cotejan con un segundo origen.</p>
+  <p class="chico texto-tenue">Actualizado al {{ actualizado_pagina }} (hora del centro de México).</p>
+  {% if procedencia is defined and procedencia %}
+  <p class="chico texto-tenue">{{ procedencia }}</p>
+  {% endif %}
 
   {% set texto_wa = d.info.nombre ~ " " ~ d.actual['concurso'] ~ ": " ~ d.actual.numeros|join(", ") ~ (" + adicional " ~ d.actual.get('adicional')|string if d.actual.get('adicional') else "") ~ " — Resultados en " ~ site %}
   <div class="compartir" data-compartir data-url="{{ canonical }}">
@@ -35,12 +37,28 @@
   </div>
 </section>
 
+{% if lectura_hub is defined and lectura_hub %}
+<section class="margen-arriba hoja" aria-labelledby="lectura-hub">
+  <h2 id="lectura-hub">Lectura de {{ d.info.nombre }}</h2>
+  {% for p in lectura_hub %}
+  <p>{{ p }}</p>
+  {% endfor %}
+</section>
+{% endif %}
+
 {% if bolsa_siguiente %}
 <section class="margen-arriba hoja" aria-labelledby="proxima-bolsa">
   <h2 id="proxima-bolsa">¿Cuánto se juega en el próximo sorteo?</h2>
+  {% if bolsa_siguiente.actual_para_proximo %}
   <p>El sorteo #{{ bolsa_siguiente.concurso }} se juega por <strong>{{ bolsa_siguiente.valor }}</strong>{% if d.proximo %} el {{ d.proximo.dia_semana }} {{ d.proximo.fecha_texto }} a las {{ d.proximo.hora }} h (CDMX){% endif %}.</p>
   <p class="chico texto-tenue">Cifra publicada por la fuente junto al sorteo #{{ bolsa_siguiente.origen }}
   ({{ bolsa_siguiente.fecha | fecha_media }}): es la bolsa que pasa al siguiente sorteo, no un estimado.</p>
+  {% else %}
+  <p>La última cifra publicada es <strong>{{ bolsa_siguiente.valor }}</strong>, del sorteo #{{ bolsa_siguiente.concurso }}
+  ({{ bolsa_siguiente.fecha | fecha_media }}). La fuente aún no ha publicado la cifra del próximo sorteo, el #{{ bolsa_siguiente.siguiente }}{% if d.proximo %} el {{ d.proximo.dia_semana }} {{ d.proximo.fecha_texto }} a las {{ d.proximo.hora }} h (CDMX){% endif %}.</p>
+  <p class="chico texto-tenue">Cifra publicada por la fuente junto al sorteo #{{ bolsa_siguiente.origen }}
+  ({{ bolsa_siguiente.fecha | fecha_media }}): es la bolsa que pasaba a ese sorteo, no un estimado. No se reutiliza como si fuera la del próximo sorteo.</p>
+  {% endif %}
 </section>
 {% endif %}
 

@@ -74,7 +74,7 @@ JUEGOS = {
         "color": "#a3136b",
         "nombre": "Revanchita", "slug": "revanchita", "esfera": 56, "bolas": 6, "adicional": False,
         "dias": "miércoles, viernes y domingo", "hora": "21:00 h (CDMX)", "precio": "$30 MXN",
-        "precio_nota": "Paquete completo: Melate $15 + Revancha $10 + Revanchita $5, con la misma combinación.",
+        "precio_nota": "Paquete completo: Melate $15 + Revancha $10 + Revanchita $5, con tus mismos seis números.",
         "paquete": True,
         "archivo": "revanchita", "premios": None,
     },
@@ -197,6 +197,68 @@ VERIFICADOS = {
     ("chispazo", "11923"): "2026-04-04",
     ("chispazo", "11924"): "2026-04-04",
 }
+
+# ---------------------------------------------------------------------------
+# Rebuild v1.1 (2026-12-09) — MX-J26 data gate, MX-J27 dates, MX-J7 jackpot,
+# MX-J5 FAQ dedup, MX-J6 schema, MX-J13 author reframe, MX-J29 provenance.
+# ---------------------------------------------------------------------------
+# Límite de importación (P0.11): primer commit del repositorio que contiene el
+# archivo (2026-11-26, "Initial commit: premiosmx.com pipeline source").
+# Sorteos con fecha anterior se importaron antes del lanzamiento: su
+# datePublished es esta fecha, nunca la fecha del sorteo.
+LIMITE_IMPORTACION = "2026-11-26"
+# Segundo origen (MX-U6, resuelto desde el repositorio:
+# collectors/lottery/sources/crosscheck.py): agregador independiente, no oficial.
+SEGUNDO_ORIGEN_NOMBRE = "resultados.melate-e.com"
+SEGUNDO_ORIGEN_URL = "https://resultados.melate-e.com"
+# El registro de datos muestra que todos los sorteos publicados llevan
+# fuentes == ["contraste"]: ningún sorteo registra el cotejo de dos orígenes.
+# Por eso ningún Estado puede ser "Contrastado con dos orígenes" (P0.13).
+METODO_FUENTES = ("Método: combinaciones del agregador de contraste "
+                  "resultados.melate-e.com; montos cotejados contra el documento "
+                  "oficial (Mascarillas) solo en los 10 sorteos con sello.")
+
+# Secuencia compartida de numeración Melate/Revancha/Revanchita: el siguiente
+# número se calcula UNA vez desde el último sorteo publicado compartido.
+FAMILIA_MELATE = ("melate", "revancha", "revanchita")
+
+def estado_sorteo(juego: str, s: dict) -> str:
+    """Estado de procedencia de un sorteo, calculado desde el registro.
+
+    Solo los 10 sorteos VERIFICADOS llevan el sello. Ningún sorteo lleva
+    "Contrastado con dos orígenes": el registro no muestra ese cotejo.
+    """
+    if (juego, str(s["concurso"])) in VERIFICADOS:
+        return ("Verificado con el PDF oficial · "
+                + fecha_media(VERIFICADOS[(juego, str(s["concurso"]))]))
+    fecha = (s.get("fecha") or "")[:10]
+    if fecha and fecha < LIMITE_IMPORTACION:
+        return "Archivo histórico importado, sin contraste"
+    return "Pendiente de cotejo oficial"
+
+def fecha_publicacion(fecha_iso: str) -> str:
+    """datePublished: fecha del sorteo si se publicó en vivo, si no el límite
+    de importación (primera build que incluyó la página)."""
+    fecha = (fecha_iso or "")[:10]
+    if fecha and fecha >= LIMITE_IMPORTACION:
+        return fecha
+    return LIMITE_IMPORTACION
+
+def _fecha_git(ruta_relativa: str) -> str | None:
+    """Última fecha de cambio de un archivo según git (para páginas estables).
+
+    Devuelve None si git no está disponible: el llamador usa el fallback.
+    """
+    try:
+        import subprocess
+        r = subprocess.run(
+            ["git", "log", "-1", "--format=%ad", "--date=short", "--",
+             ruta_relativa],
+            cwd=str(ROOT), capture_output=True, text=True, timeout=30)
+        fecha = (r.stdout or "").strip()
+        return fecha or None
+    except Exception:
+        return None
 
 IMAGENES = {
     "home": ("resultados-loteria-mexico-hoy.webp", "Bolas de sorteo sobre una mesa de fieltro verde", 1600, 900),
@@ -492,6 +554,121 @@ def contexto_sorteo(d: dict, s: dict) -> dict:
     }
 
 
+def preparar_asof(juego: str, sorteos: list[dict], info: dict) -> dict:
+    """Instantáneas 'as-of' por sorteo (D3, MX-J26).
+
+    Cada ficha de sorteo muestra frecuencias, rangos, ausencias, repeticiones
+    y distribución de sumas calculadas SOLO con los sorteos de fecha <= la
+    fecha del sorteo. Granularidad: fecha (no hora): los sorteos del mismo día
+    se ven entre sí. Sin esto, una ficha de 2010 mostraría frecuencias que
+    incluyen sorteos de 2026, un valor de estado final sin etiqueta "final".
+    Devuelve {concurso: snapshot} con total_hasta, por_numero (solo los
+    números de esa combinación), repeticion, distribucion, repetida_*.
+    """
+    universo = list(range(0, 10)) if juego == "tris" else list(range(1, info["esfera"] + 1))
+    total_universo = len(universo) or 1
+    corte_alto = max(1, round(total_universo * 0.25))
+    corte_bajo = total_universo - corte_alto
+    crono = sorted(sorteos, key=lambda s: (s.get("fecha") or "", int(s["concurso"])))
+    por_fecha: dict[str, list[dict]] = {}
+    for s in crono:
+        por_fecha.setdefault((s.get("fecha") or "")[:10], []).append(s)
+    freq: Counter = Counter()
+    ultima_pos: dict[int, int] = {}
+    ultima_fecha: dict[int, str] = {}
+    combo_cuentas: Counter = Counter()
+    combo_hist: dict[tuple, list[dict]] = defaultdict(list)
+    sumas_cuentas: Counter = Counter()
+    total = 0
+    snapshots: dict[str, dict] = {}
+    for fecha in sorted(por_fecha):
+        deldia = por_fecha[fecha]
+        for s in deldia:
+            nums = s["numeros"]
+            for n in nums:
+                freq[n] += 1
+                ultima_pos[n] = total
+                ultima_fecha[n] = fecha
+            combo_cuentas[tuple(sorted(nums))] += 1
+            combo_hist[tuple(sorted(nums))].append(
+                {"concurso": str(s["concurso"]), "fecha": fecha})
+            sumas_cuentas[sum(nums)] += 1
+            total += 1
+        # Ranking as-of del día (mismo desempate que calcular_stats).
+        ranking = sorted(universo, key=lambda n: (-freq.get(n, 0), n))
+        posicion = {n: i + 1 for i, n in enumerate(ranking)}
+        # Histograma as-of (misma regla de 8 intervalos que calcular_stats).
+        sumas_lista = [v for v in sumas_cuentas.elements()]
+        if sumas_lista:
+            bajo, alto = min(sumas_lista), max(sumas_lista)
+            if bajo == alto:
+                intervalos = [{"etiqueta": str(bajo), "valor": len(sumas_lista)}]
+            else:
+                paso = max(1, -(-(alto - bajo) // 8))
+                cortes = list(range(bajo, alto + paso, paso))
+                intervalos = []
+                for i, inicio in enumerate(cortes[:-1]):
+                    fin = cortes[i + 1] - 1
+                    intervalos.append({"etiqueta": f"{inicio}-{fin}",
+                                       "valor": sum(1 for v in sumas_lista if inicio <= v <= fin)})
+        else:
+            intervalos = []
+        for s in deldia:
+            nums = s["numeros"]
+            por_numero = {}
+            for n in sorted(set(nums)):
+                pos = posicion[n]
+                nivel = ("alta" if pos <= corte_alto else
+                         "baja" if pos > corte_bajo else "media")
+                por_numero[n] = {
+                    "numero": n, "veces": freq.get(n, 0), "posicion": pos,
+                    "de": total_universo, "nivel": nivel,
+                    "ausencia": (total - 1 - ultima_pos[n]) if n in ultima_pos else total,
+                    "ultima_fecha": ultima_fecha.get(n, ""),
+                }
+            combo = tuple(sorted(nums))
+            anteriores = [c for c in combo_hist[combo]
+                          if c["concurso"] != str(s["concurso"])][::-1][:5]
+            repeticion = {
+                "veces": combo_cuentas[combo],
+                "veces_anteriores": combo_cuentas[combo] - 1,
+                "anteriores": anteriores,
+                "total_sorteos": total,
+            }
+            suma = sum(nums)
+            menores = sum(v for k, v in sumas_cuentas.items() if k < suma)
+            tramo = None
+            for intervalo in intervalos:
+                etiqueta = intervalo["etiqueta"]
+                if "-" not in etiqueta:
+                    continue
+                b, a = etiqueta.split("-", 1)
+                if int(b) <= suma <= int(a):
+                    tramo = intervalo
+                    break
+            distribucion = {
+                "numeros": [por_numero[n] for n in sorted(por_numero)],
+                "por_numero": por_numero,
+                "grafico": [{"etiqueta": str(n), "valor": por_numero[n]["veces"]}
+                            for n in sorted(por_numero)],
+                "suma": suma,
+                "veces_suma": sumas_cuentas.get(suma, 0),
+                "menores": menores,
+                "total_sumas": total,
+                "porcentaje_menores": round(menores * 100 / total, 1) if total else 0.0,
+                "tramo": tramo,
+            }
+            snapshots[str(s["concurso"])] = {
+                "total_hasta": total,
+                "por_numero": por_numero,
+                "repeticion": repeticion,
+                "distribucion": distribucion,
+                "repetida_concurso": anteriores[0]["concurso"] if anteriores else "",
+                "repetida_fecha": anteriores[0]["fecha"] if anteriores else "",
+            }
+    return snapshots
+
+
 def rango_bolsas(d: dict, n: int = 10) -> dict | None:
     """Bolsa en juego en los sorteos recientes: mínimo, máximo y qué sorteos son.
 
@@ -609,9 +786,11 @@ def _universo(juego: str, info: dict) -> range:
     return range(0, 10) if juego == "tris" else range(1, info["esfera"] + 1)
 
 
-def analisis_fecha(fecha: str, deldia: dict, datos: dict, c1: dict) -> list[str]:
+def analisis_fecha(fecha: str, deldia: dict, datos: dict, c1: dict,
+                   asof: dict | None = None) -> list[str]:
     """Lectura del día: un juicio por fecha, calculado con los sorteos del día,
-    la ventana de 30 sorteos previos de cada juego y el sorteo de hace un año."""
+    la ventana de 30 sorteos previos de cada juego y el sorteo de hace un año.
+    La repetición se toma de la instantánea as-of (D3), no del archivo completo."""
     parrafos: list[str] = []
     total_dia = sum(len(v) for v in deldia.values())
     partes = [f"{len(v)} de {datos[j]['info']['nombre']}" for j, v in deldia.items()]
@@ -620,7 +799,10 @@ def analisis_fecha(fecha: str, deldia: dict, datos: dict, c1: dict) -> list[str]
     repetida = None
     for juego, lista in deldia.items():
         for s in lista:
-            rep = bloque_repeticion(datos[juego], s)
+            if asof is not None:
+                rep = asof[juego][str(s["concurso"])]["repeticion"]
+            else:
+                rep = bloque_repeticion(datos[juego], s)
             if rep["veces_anteriores"] > 0:
                 repetida = (juego, s, rep)
                 break
@@ -1504,32 +1686,39 @@ def url(*partes: str) -> str:
 
 def jsonld_pagina(titulo: str, descripcion: str, canonical: str,
                   migas: list[tuple[str, str]], faqs: list[dict] | None,
-                  actualizado: str, extra: list[dict] | None = None) -> str:
+                  actualizado: str, extra: list[dict] | None = None,
+                  publicado: str | None = None, sin_migas: bool = False) -> str:
     """WebPage + BreadcrumbList (+ FAQPage cuando la página muestra preguntas).
 
-    `extra` añade nodos al grafo (por ejemplo, la ficha Person del autor).
+    v1.1: `actualizado` es la fecha de la página (hash-gated, nunca la del
+    build, salvo portada y /hoy/ donde la fecha ES la del build);
+    `publicado` es datePublished (inmutable). `sin_migas` quita BreadcrumbList
+    en la portada (un solo ítem "Inicio" sin contraparte visible, MX-J6).
+    `extra` añade nodos al grafo (por ejemplo, ItemList de sorteos visibles).
     """
-    grafo = [
-        {
-            "@type": "WebPage",
-            "@id": f"{canonical}#webpage",
-            "url": canonical,
-            "name": titulo,
-            "description": descripcion,
-            "inLanguage": "es-MX",
-            "dateModified": actualizado,
-            "isPartOf": {"@type": "WebSite", "name": SITE_NAME, "url": f"{BASE_URL}/"},
-            "publisher": {"@type": "Organization", "name": SITE_NAME, "url": f"{BASE_URL}/"},
-        },
-        {
+    pagina = {
+        "@type": "WebPage",
+        "@id": f"{canonical}#webpage",
+        "url": canonical,
+        "name": titulo,
+        "description": descripcion,
+        "inLanguage": "es-MX",
+        "dateModified": actualizado,
+        "isPartOf": {"@type": "WebSite", "name": SITE_NAME, "url": f"{BASE_URL}/"},
+        "publisher": {"@type": "Organization", "name": SITE_NAME, "url": f"{BASE_URL}/"},
+    }
+    if publicado:
+        pagina["datePublished"] = publicado
+    grafo = [pagina]
+    if not sin_migas:
+        grafo.append({
             "@type": "BreadcrumbList",
             "itemListElement": [
                 {"@type": "ListItem", "position": i, "name": nombre,
                  "item": f"{BASE_URL}{ruta}"}
                 for i, (nombre, ruta) in enumerate(migas, 1)
             ],
-        },
-    ]
+        })
     if faqs:
         grafo.append({
             "@type": "FAQPage",
@@ -1553,7 +1742,7 @@ def faq_home(datos: dict) -> list[dict]:
     return [
         {"p": "¿A qué hora se publican los resultados?",
          "r": "Los sorteos se celebran por la noche y la página se actualiza en cuanto la combinación "
-              "ganadora queda confirmada por la fuente oficial. Cada página de sorteo muestra la hora "
+              "ganadora queda publicada por la fuente. Cada página de sorteo muestra su fecha "
               "de actualización."},
         {"p": "¿Qué diferencia hay entre Melate, Revancha y Revanchita?",
          "r": "Son tres oportunidades con la misma combinación. Melate es el sorteo principal; Revancha y "
@@ -1663,12 +1852,14 @@ def faq_como_jugar(info: dict) -> list[dict]:
 def faq_metodologia() -> list[dict]:
     return [
         {"p": "¿De dónde salen los números que se publican?",
-         "r": "De los resultados publicados por el organismo y de un segundo origen independiente que se "
-              "usa para contrastar. Cuando los dos coinciden se publica; cuando no, el sorteo no se publica "
-              "hasta aclararlo."},
+         "r": "De los resultados publicados por el organismo y del agregador independiente "
+              "resultados.melate-e.com, que se usa para contrastar. La regla es comparar los dos "
+              "orígenes antes de publicar; como el sitio oficial no es accesible desde el entorno de "
+              "recolección, el archivo publicado registra una sola fuente por sorteo, y solo 10 sorteos "
+              "fueron cotejados número por número contra el documento oficial (Mascarillas)."},
         {"p": "¿Cada cuánto se actualiza el sitio?",
-         "r": "Después de cada sorteo confirmado. La hora de generación aparece en el pie de todas las "
-              "páginas y en cada página de resultado."},
+         "r": "Después de cada sorteo confirmado. La fecha de actualización de cada página aparece en su "
+              "pie y en su ficha."},
         {"p": "¿Qué pasa si encuentran un error?",
          "r": "Se corrige el dato y se anota la corrección en esta misma página, con fecha. El histórico no "
               "se reescribe en silencio."},
@@ -1716,9 +1907,11 @@ def faq_bolsa() -> list[dict]:
          "r": "Es el monto que se ofrece al primer premio en el siguiente sorteo. Crece cuando la categoría "
               "principal queda sin ganadores y vuelve a su base cuando alguien acierta."},
         {"p": "¿La bolsa que se muestra es la del próximo sorteo?",
-         "r": "En la portada, sí: es la cifra que la fuente publica para el sorteo siguiente, con su número. En "
-              "cada ficha de sorteo se muestra la bolsa que se jugaba en ese sorteo, que es la cifra que la "
-              "fuente publicó junto al sorteo anterior. Cuando la fuente no publica una cifra, no se estima."},
+         "r": "Solo cuando la cifra es la del próximo sorteo, y la página lo dice con su número y su fecha. "
+              "En la portada se muestra la última cifra publicada por la fuente, con el número de sorteo al "
+              "que corresponde; si esa cifra no es la del próximo sorteo, se marca como última cifra "
+              "publicada y no como la bolsa del sorteo siguiente. Cuando la fuente no publica una cifra, "
+              "no se estima."},
     ]
 
 
@@ -1765,6 +1958,105 @@ def faq_hoy(info: dict) -> list[dict]:
     ]
 
 
+def hub_diferencia(juego: str, info: dict) -> str:
+    """Una frase por juego: en qué se diferencia de sus hermanos, con datos.
+
+    Cada frase se arma con los datos de ESE juego (esfera, bolas, días, precio,
+    paquete) y es falsa o sin sentido para los demás. No es un banco de frases:
+    no hay dos juegos que compartan la frase, porque los datos no coinciden.
+    """
+    if juego == "melate":
+        return (f"Melate es el sorteo principal de la familia: {info['bolas']} números de una "
+                f"esfera de {info['esfera']}, {info['dias']} a las {info['hora']}, a "
+                f"{info['precio']} por jugada. Revancha y Revanchita comparten su número "
+                f"de sorteo y su calendario, pero cada sorteo saca su propia combinación "
+                f"y tiene su propia bolsa.")
+    if juego in ("revancha", "revanchita"):
+        otro = "Revanchita" if juego == "revancha" else "Revancha"
+        return (f"{info['nombre']} no se juega sola: comparte número de sorteo y calendario "
+                f"con Melate ({info['dias']} a las {info['hora']}) y solo existe dentro del "
+                f"paquete, a {info['precio']}. {otro} es el otro sorteo del mismo paquete, "
+                f"con su propia bolsa. Cada sorteo saca su propia combinación.")
+    if juego == "melate_retro":
+        return (f"Melate Retro usa una esfera más chica que Melate: {info['bolas']} números de "
+                f"{info['esfera']}, {info['dias']} a las {info['hora']}, a {info['precio']} por "
+                f"jugada. Es el único juego de la familia que se sortea martes y sábado.")
+    if juego == "chispazo":
+        return (f"Chispazo es el juego más frecuente del sitio: {info['bolas']} números de una "
+                f"esfera de {info['esfera']}, dos sorteos todos los días (15:00 y 21:00 h), a "
+                f"{info['precio']} por jugada. No tiene bolsa acumulada por sorteo.")
+    if juego == "tris":
+        return (f"Tris no usa bolas numeradas del 1 al 56: son {info['bolas']} dígitos del 0 al 9, "
+                f"cinco sorteos todos los días (13:00, 15:00, 17:00, 19:00 y 21:00 h), desde "
+                f"$1 MXN según la modalidad. Es el único juego donde un dígito puede repetirse "
+                f"en la misma combinación.")
+    return (f"Gana Gato no es un sorteo de números sueltos: son {info['bolas']} posiciones de "
+            f"un tablero 3 × 3 con el comodín central aparte, {info['dias']} a las "
+            f"{info['hora']}, a {info['precio']} por jugada. Es el único juego del sitio "
+            f"con tablero.")
+
+
+def hub_lectura(juego: str, d: dict, c1j: dict) -> list[str]:
+    """Lectura propia de cada hub (MX-J9): tres frases calculadas con los datos
+    de ESE juego — último sorteo, ventana de 30 sorteos y diferencia con sus
+    hermanos. Nada se escribe a mano por juego salvo la selección de datos."""
+    info = d["info"]
+    actual = d["actual"]
+    parrafos = []
+    nums = ", ".join(str(n) for n in actual["numeros"])
+    adicional = (f" y adicional {actual['adicional']}" if actual.get("adicional") else "")
+    parrafos.append(
+        f"El sorteo más reciente es el #{actual['concurso']} del "
+        f"{fecha_media(actual.get('fecha', ''))}: combinación {nums}{adicional}. "
+        f"La suma de esa combinación es {sum(actual['numeros'])}.")
+    ventana = _ventana(c1j, actual.get("fecha", "") or "", 30)
+    if len(ventana) >= 5:
+        frec: Counter = Counter()
+        for s in ventana:
+            for n in s["numeros"]:
+                frec[n] += 1
+        mas = max(frec.items(), key=lambda kv: (kv[1], -kv[0]))
+        menos = min(frec.items(), key=lambda kv: (kv[1], kv[0]))
+        parrafos.append(
+            f"En los últimos {len(ventana)} sorteos, el número {mas[0]} salió {mas[1]} "
+            f"{'vez' if mas[1] == 1 else 'veces'}, más que ningún otro; el número "
+            f"{menos[0]} salió {menos[1]} "
+            f"{'vez' if menos[1] == 1 else 'veces'}, el que menos. Son recuentos del "
+            f"archivo, no una predicción del próximo sorteo.")
+    parrafos.append(hub_diferencia(juego, info))
+    return parrafos
+
+
+def titulo_hub(info: dict, actual: dict) -> str:
+    """Título de hub (MX-J30 + MX-U26, patrón sin bolsa): la cifra de la bolsa
+    NO entra en el título cuando no es la del próximo sorteo."""
+    return (f"{info['nombre']} sorteo {actual['concurso']} "
+            f"({fecha_media(actual.get('fecha', ''))}): resultado y premios | Premios MX")
+
+
+def descripcion_hub(juego: str, d: dict, bolsa_siguiente: dict | None,
+                    proximo: dict | None) -> str:
+    """Descripción de hub: última combinación + próxima fecha (+ última cifra
+    publicada de la bolsa, etiquetada como tal, nunca como la del sorteo
+    siguiente)."""
+    info = d["info"]
+    actual = d["actual"]
+    nums = ", ".join(str(n) for n in actual["numeros"])
+    texto = (f"{info['nombre']} sorteo {actual['concurso']} del "
+             f"{fecha_media(actual.get('fecha', ''))}: combinación ganadora {nums}.")
+    if bolsa_siguiente and bolsa_siguiente.get("actual_para_proximo"):
+        texto += (f" Bolsa del próximo sorteo: {bolsa_siguiente['valor']} "
+                  f"(sorteo #{bolsa_siguiente['concurso']}).")
+    elif bolsa_siguiente:
+        texto += (f" Última cifra publicada de la bolsa: {bolsa_siguiente['valor']} "
+                  f"(sorteo #{bolsa_siguiente['concurso']}, "
+                  f"{fecha_media(bolsa_siguiente['fecha'])}).")
+    if proximo:
+        texto += (f" Próximo sorteo: {proximo['dia_semana']} {proximo['fecha_texto']} "
+                  f"a las {proximo['hora']} h.")
+    return texto
+
+
 # ---------------------------------------------------------------------------
 # Construcción
 # ---------------------------------------------------------------------------
@@ -1807,7 +2099,53 @@ def build() -> dict:
     # Estructuras C1 (lectura por fecha / número / año): una sola pasada.
     c1 = preparar_c1(datos)
 
+    # Instantáneas as-of por sorteo (D3): cada ficha muestra estadísticas
+    # calculadas solo hasta su fecha, nunca con el archivo completo.
+    asof = {j: preparar_asof(j, d["sorteos"], d["info"]) for j, d in datos.items()}
+
+    # --- Jackpot (MX-J7 / D2): el siguiente número sale del archivo ---------
+    # Melate, Revancha y Revanchita comparten numeración: el último publicado
+    # debe coincidir en los tres; si no, el dato está roto y el build falla.
+    _ultimos = {j: int(d["actual"]["concurso"]) for j, d in datos.items()}
+    _fam = {_ultimos[j] for j in FAMILIA_MELATE}
+    assert len(_fam) == 1, f"numeración compartida rota: {sorted(_fam)}"
+    siguientes = {j: _ultimos[j] + 1 for j in datos}
+    # Fechas de última modificación de las páginas estables (MX-J27): fecha
+    # del último cambio real de su plantilla según git; si git no está
+    # disponible, el límite de importación. Una rebuild sin cambios no mueve
+    # ninguna fecha (T1).
+    def _fecha_estable(*rutas: str) -> str:
+        for ruta in rutas:
+            fecha = _fecha_git(ruta)
+            if fecha:
+                return fecha
+        return LIMITE_IMPORTACION
+    fechas_estables = {
+        "L8_comprobar.html": _fecha_estable("sites/lottery/templates/L8_comprobar.html"),
+        "L9_como_cobrar.html": _fecha_estable("sites/lottery/templates/L9_como_cobrar.html"),
+        "L12_generador.html": _fecha_estable("sites/lottery/templates/L12_generador.html"),
+        "L14_fuentes.html": _fecha_estable("sites/lottery/templates/L14_fuentes.html"),
+        "L15_metodologia.html": _fecha_estable("sites/lottery/templates/L15_metodologia.html"),
+        "L16_como_jugar.html": _fecha_estable("sites/lottery/templates/L16_como_jugar.html"),
+        "L18_pendiente.html": _fecha_estable("sites/lottery/templates/L18_pendiente.html"),
+        "L19_legal.html": _fecha_estable("sites/lottery/legal.py",
+                                         "sites/lottery/templates/L19_legal.html"),
+        "L20_autor.html": _fecha_estable("sites/lottery/templates/L20_autor.html"),
+    }
+    # Hash de fuentes por juego (D7): sha256 de los JSON de entrada.
+    import hashlib
+    fuentes_hash = {}
+    for _j in JUEGOS:
+        _h = hashlib.sha256()
+        for _p in (DATA / "historial" / f"{JUEGOS[_j]['archivo']}.json",
+                   DATA / "actual" / f"{JUEGOS[_j]['archivo']}.json"):
+            if _p.exists():
+                _h.update(_p.read_bytes())
+        fuentes_hash[_j] = _h.hexdigest()
+
     paginas = []
+    trabajos = []  # render en dos pases: la dedup de FAQ necesita ver todas
+    # las preguntas antes de renderizar la primera página (MX-J5 §4.1a).
 
     def _resultado_fecha(extra: dict) -> str:
         """Fecha (YYYY-MM-DD) del resultado más reciente impreso en esta página.
@@ -1844,43 +2182,164 @@ def build() -> dict:
             ensure_ascii=False, separators=(",", ":")),
     }
 
+    # Plantillas candidatas a conservar FAQPage (MX-J5 §4.1a): solo estas
+    # pueden emitir FAQPage, y solo con las preguntas que sobreviven a la
+    # dedup. El resto emite visible FAQ pero sin FAQPage en JSON-LD.
+    FAQ_CANDIDATAS = {"L1_home.html", "L2_juego.html", "L7_estadisticas.html",
+                      "L9_como_cobrar.html", "L12_generador.html",
+                      "L13_bolsa.html", "L15_metodologia.html",
+                      "L16_como_jugar.html"}
+
+    def _procedencia(trabajo: dict) -> tuple[str, bool]:
+        """Línea de procedencia (MX-J29 §4.7) + si va en el cuerpo (hub/sorteo)
+        o en el pie (resto). Sin Estado en las páginas que no son un sorteo."""
+        extra = trabajo["extra"]
+        actualizado = trabajo["actualizado"]
+        fuente_contraste = ("Fuente: resultados.melate-e.com "
+                            "(agregador independiente, no oficial).")
+        if "s" in extra and "juego" in extra:
+            juego, s = extra["juego"], extra["s"]
+            estado = estado_sorteo(juego, s)
+            if (juego, str(s["concurso"])) in VERIFICADOS:
+                fuente = ("Fuente: Lotería Nacional (Mascarillas) + "
+                          "resultados.melate-e.com (agregador independiente, no oficial).")
+            else:
+                fuente = fuente_contraste
+            # Solo L3 muestra la línea en el cuerpo; L5 (premios) no la
+            # renderiza en el cuerpo y la recibe en el pie.
+            return (f"{fuente} Actualizado: {actualizado}. Estado: {estado}.",
+                    trabajo["plantilla"] == "L3_sorteo.html")
+        if trabajo["plantilla"] in ("L2_juego.html", "L11_hoy.html", "L17_ayer.html") \
+                and "d" in extra:
+            actual = extra["d"]["actual"]
+            juego = extra.get("juego", "")
+            estado = estado_sorteo(juego, actual) if juego else ""
+            if (juego, str(actual["concurso"])) in VERIFICADOS:
+                fuente = ("Fuente: Lotería Nacional (Mascarillas) + "
+                          "resultados.melate-e.com (agregador independiente, no oficial).")
+            else:
+                fuente = fuente_contraste
+            return (f"{fuente} Actualizado: {actualizado}. Estado: {estado}.",
+                    trabajo["plantilla"] == "L2_juego.html")
+        return (f"{fuente_contraste} Actualizado: {actualizado}.", False)
+
+    def _itemlist(trabajo: dict) -> list[dict] | None:
+        """ItemList solo donde la página lista sorteos visiblemente (MX-J6 §4.1).
+        La cuenta debe ser igual a la visible o el build falla (D9)."""
+        extra = trabajo["extra"]
+        plantilla = trabajo["plantilla"]
+        items: list[str] = []
+        if plantilla == "L2_juego.html":
+            d = extra["d"]
+            items = [f"/{d['info']['slug']}/{s['concurso']}/" for s in d["sorteos"][:15]]
+        elif plantilla == "L4_fecha.html":
+            for _j, _lista in extra["deldia"].items():
+                _slug = JUEGOS[_j]["slug"]
+                items += [f"/{_slug}/{s['concurso']}/" for s in _lista]
+        elif plantilla == "L10_historico.html":
+            if "sorteos_mes" in extra:
+                items = [f"/{extra['d']['info']['slug']}/{s['concurso']}/"
+                         for s in extra["sorteos_mes"]]
+            elif "ultimos_20" in extra:
+                items = [f"/{s['juego_slug']}/{s['concurso']}/"
+                         for s in extra["ultimos_20"]]
+            elif "ultimos" in extra:
+                items = [f"/{extra['d']['info']['slug']}/{s['concurso']}/"
+                         for s in extra["ultimos"]]
+        if not items:
+            return None
+        return [{"@type": "ItemList",
+                 "itemListElement": [
+                     {"@type": "ListItem", "position": i, "url": f"{BASE_URL}{u}"}
+                     for i, u in enumerate(items, 1)]}]
+
     def render(plantilla: str, salida: str, migas: list[tuple[str, str]],
                faqs: list[dict] | None = None, en_sitemap: bool = True,
-               lastmod: str | None = None, **extra):
+               lastmod: str | None = None, noindex_pagina: bool = False,
+               publicado: str | None = None, **extra):
+        """Encola el trabajo; la renderización real ocurre en _ejecutar(),
+        después de que todas las preguntas FAQ estén conocidas (dedup §4.1a).
+        `lastmod` es la fecha de la página (hash-gated); si es None, la fecha
+        es la del build (solo portada y /hoy/, donde la fecha ES la del build).
+        `publicado` es datePublished (inmutable)."""
         ruta = "/" + salida.strip("/") + "/" if salida.strip("/") else "/"
-        canonical = f"{BASE_URL}{ruta}"
-        og = og_imagen(extra.get("og_clave") or extra.get("juego") or "home")
-        html = env.get_template(plantilla).render(
-            **ctx_base, ruta=ruta, canonical=canonical, migas=migas, faqs=faqs,
-            jsonld=jsonld_pagina(extra["titulo"], extra["descripcion"], canonical,
-                                 migas, faqs, actualizado_iso,
-                                 extra.get("jsonld_extra")),
-            og=og, resultado_fecha=_resultado_fecha(extra), **extra)
-        destino = DIST / salida.strip("/") / "index.html" if salida.strip("/") else DIST / "index.html"
-        destino.parent.mkdir(parents=True, exist_ok=True)
-        destino.write_text(html, encoding="utf-8")
-        # Siempre con barra inicial y final: el sitemap queda normalizado.
-        # Las páginas marcadas en_sitemap=False siguen siendo accesibles por enlace
-        # interno, pero no se envían a los buscadores (contenido en preparación).
-        # lastmod: fecha real de los datos de la página (no la del build). Si no se
-        # indica, se usa la del build. Sin esto, Google recibe 14.000 URLs sin
-        # ninguna señal de frescura y rastrea el archivo histórico con la misma
-        # prioridad que las páginas de hoy.
-        if en_sitemap:
-            paginas.append((ruta, lastmod or actualizado_iso))
+        actualizado = lastmod or actualizado_iso
+        trabajos.append({
+            "plantilla": plantilla, "salida": salida, "ruta": ruta,
+            "migas": migas, "faqs": faqs, "en_sitemap": en_sitemap,
+            "lastmod": lastmod or actualizado_iso, "noindex_pagina": noindex_pagina,
+            "publicado": publicado or LIMITE_IMPORTACION,
+            "actualizado": actualizado, "extra": extra,
+        })
+
+    def _ejecutar() -> dict:
+        """Segundo pase: dedup de FAQ, ItemList, procedencia, JSON-LD y
+        escritura. Devuelve el resumen de la dedup para build-info.json."""
+        # Dedup global de preguntas (MX-J5 §4.1a): una pregunta que aparece en
+        # más de una página candidata se elimina de FAQPage en TODAS.
+        conteo_preguntas: Counter = Counter()
+        for t in trabajos:
+            if t["plantilla"] in FAQ_CANDIDATAS and t["faqs"]:
+                for f in t["faqs"]:
+                    conteo_preguntas[f["p"]] += 1
+        resumen_faq = {"paginas_con_faqpage": 0, "preguntas_eliminadas": 0}
+        for t in trabajos:
+            faqs_ld = None
+            if t["plantilla"] in FAQ_CANDIDATAS and t["faqs"]:
+                faqs_ld = [f for f in t["faqs"] if conteo_preguntas[f["p"]] == 1]
+                resumen_faq["preguntas_eliminadas"] += len(t["faqs"]) - len(faqs_ld)
+                if not faqs_ld:
+                    faqs_ld = None
+            if faqs_ld:
+                resumen_faq["paginas_con_faqpage"] += 1
+            itemlist = _itemlist(t)
+            jsonld_extra = list(t["extra"].get("jsonld_extra") or [])
+            if itemlist:
+                jsonld_extra += itemlist
+            procedencia, en_cuerpo = _procedencia(t)
+            ruta, canonical = t["ruta"], f"{BASE_URL}{t['ruta']}"
+            og = og_imagen(t["extra"].get("og_clave") or t["extra"].get("juego") or "home")
+            ctx = {**ctx_base,
+                   "noindex": NOINDEX or t["noindex_pagina"],
+                   "actualizado_pagina": t["actualizado"],
+                   "procedencia": procedencia,
+                   "procedencia_en_cuerpo": en_cuerpo}
+            html = env.get_template(t["plantilla"]).render(
+                **ctx, ruta=ruta, canonical=canonical, migas=t["migas"],
+                faqs=t["faqs"],
+                jsonld=jsonld_pagina(t["extra"]["titulo"], t["extra"]["descripcion"],
+                                     canonical, t["migas"], faqs_ld,
+                                     t["actualizado"], jsonld_extra,
+                                     publicado=t["publicado"],
+                                     sin_migas=(t["plantilla"] == "L1_home.html")),
+                og=og, resultado_fecha=_resultado_fecha(t["extra"]), **t["extra"])
+            destino = (DIST / t["salida"].strip("/") / "index.html"
+                       if t["salida"].strip("/") else DIST / "index.html")
+            destino.parent.mkdir(parents=True, exist_ok=True)
+            destino.write_text(html, encoding="utf-8")
+            # Siempre con barra inicial y final: el sitemap queda normalizado.
+            # Las páginas marcadas en_sitemap=False siguen siendo accesibles por
+            # enlace interno, pero no se envían a los buscadores (contenido en
+            # preparación). lastmod: fecha real de los datos de la página, nunca
+            # la del build salvo portada y /hoy/.
+            if t["en_sitemap"]:
+                paginas.append((ruta, t["lastmod"]))
+        return resumen_faq
 
     fechas = sorted({s.get("fecha") for d in datos.values() for s in d["sorteos"] if s.get("fecha")},
                     reverse=True)
     fechas_json = json.dumps(fechas, separators=(",", ":"))
 
-    # Última bolsa publicada por juego (P1-6: tarjeta de la portada). Se toma
-    # del mismo campo `bolsa` del historial que alimenta /bolsa-acumulada/:
-    # nunca se escribe un monto a mano. Si un juego no tiene cifra, no se
-    # muestra monto (la plantilla pone el aviso de "sin cifra publicada").
-    # La cifra que la fuente publica junto a un sorteo es la que pasa al
-    # SIGUIENTE. Antes se etiquetaba con el número del sorteo ya celebrado
-    # (#4295 con la bolsa del 4296): ahora se usa el concurso de destino cuando
-    # la fuente lo dice y, si no, el siguiente.
+    # Última bolsa publicada por juego (MX-J7 / D2). Se toma del campo
+    # `bolsa_siguiente` del historial: nunca se escribe un monto a mano. La
+    # cifra que la fuente publica junto a un sorteo es la que pasa al SIGUIENTE
+    # sorteo; el número del sorteo siguiente se DERIVA del archivo
+    # (último publicado + 1), nunca se escribe a mano y nunca sale del
+    # calendario (el calendario da fecha y hora, no número).
+    # Aserción A (falla el build): un "se juega por $X" solo se imprime cuando
+    # el concurso de destino ES el siguiente derivado; si no, la cifra se
+    # etiqueta "última cifra publicada" con su sorteo y fecha de origen.
+    # Aserción B (red de seguridad): siguiente > último publicado.
     bolsas_ultimas = {}
     for _juego in ("melate", "revancha", "revanchita", "melate_retro"):
         for _s in datos[_juego]["sorteos"]:
@@ -1888,13 +2347,22 @@ def build() -> dict:
             if not _valor:
                 continue
             _destino = str(_s.get("bolsa_siguiente_concurso") or "").strip()
+            _destino = _destino or str(int(_s["concurso"]) + 1)
+            _actual = int(_destino) == siguientes[_juego]
             bolsas_ultimas[_juego] = {
                 "valor": monto(_valor),
-                "concurso": _destino or str(int(_s["concurso"]) + 1),
+                "concurso": _destino,
                 "fecha": _s.get("fecha") or "",
                 "origen": _s["concurso"],
+                "siguiente": siguientes[_juego],
+                "actual_para_proximo": _actual,
             }
             break
+        assert siguientes[_juego] > _ultimos[_juego], \
+            f"jackpot B falló en {_juego}"
+        if _juego in bolsas_ultimas and bolsas_ultimas[_juego]["actual_para_proximo"]:
+            assert int(bolsas_ultimas[_juego]["concurso"]) == siguientes[_juego], \
+                f"jackpot A falló en {_juego}: {bolsas_ultimas[_juego]['concurso']} != {siguientes[_juego]}"
 
     # --- L1 · Portada -------------------------------------------------------
     # El índice de concursos y el de fechas pesaban juntos 120 KB dentro del HTML
@@ -1923,10 +2391,12 @@ def build() -> dict:
                juego=juego, d=d, imagen=imagen(juego), contador_juego=juego,
                rango_bolsa=rango_bolsas(d),
                bolsa_siguiente=bolsas_ultimas.get(juego),
+               siguiente_numero=siguientes[juego],
+               lectura_hub=hub_lectura(juego, d, c1[juego]),
                lastmod=(d["actual"].get("fecha") or "")[:10] or None,
-               titulo=f"{d['info']['nombre']}: resultados y premios | {SITE_NAME}",
-               descripcion=f"Resultados de {d['info']['nombre']}, tabla de premios por acierto, "
-                           f"frecuencia histórica y comprobador de boleto. Consulta el último sorteo y la bolsa en juego.")
+               titulo=titulo_hub(d["info"], d["actual"]),
+               descripcion=descripcion_hub(juego, d, bolsas_ultimas.get(juego),
+                                           d["proximo"]))
 
     # --- L3 · Página de sorteo + L5 · premios -------------------------------
     for juego, d in datos.items():
@@ -1938,18 +2408,31 @@ def build() -> dict:
             verificado = clave in VERIFICADOS
             migas = [("Inicio", "/"), (d["info"]["nombre"], f"/{slug}/"),
                      (f"Sorteo {s['concurso']}", f"/{slug}/{s['concurso']}/")]
+            _snap = asof[juego][str(s["concurso"])]
+            _ficha = ficha_sorteo(d, s)
+            _ficha["total_sorteos"] = _snap["total_hasta"]
+            _ficha["repetida_concurso"] = _snap["repetida_concurso"]
+            _ficha["repetida_fecha"] = _snap["repetida_fecha"]
+            _contexto = {
+                "repeticion": _snap["repeticion"],
+                "anio_anterior": sorteo_anio_anterior(d, s),
+                "distribucion": _snap["distribucion"],
+            }
             render("L3_sorteo.html", f"/{slug}/{s['concurso']}/",
                    migas=migas, faqs=faq_sorteo(d, s),
                    juego=juego, d=d, s=s, contador_juego=juego,
                    imagen=imagen(juego), imagen_compacta=True,
-                   ficha=ficha_sorteo(d, s),
-                   contexto=contexto_sorteo(d, s),
+                   ficha=_ficha,
+                   contexto=_contexto,
+                   asof=_snap,
+                   filas_asof=[_snap["por_numero"][n] for n in sorted(set(s["numeros"]))],
                    previo=d["sorteos"][i + 1] if i + 1 < len(d["sorteos"]) else None,
                    siguiente_sorteo=d["sorteos"][i - 1] if i > 0 else None,
                    es_actual=(s["concurso"] == d["actual"]["concurso"]),
                    verificado=verificado,
                    verificado_fecha=VERIFICADOS.get(clave, ""),
                    lastmod=(s.get("fecha") or "")[:10] or None,
+                   publicado=fecha_publicacion(s.get("fecha", "")),
                    # El título lleva la fecha en formato largo y la palabra "resultado"
                    # porque es lo que se teclea en México ("melate resultado 22 de
                    # noviembre"). El número de concurso solo no lo busca nadie fuera
@@ -1969,6 +2452,7 @@ def build() -> dict:
                        faqs=None,
                        juego=juego, d=d, s=s,
                        lastmod=(s.get("fecha") or "")[:10] or None,
+                       publicado=fecha_publicacion(s.get("fecha", "")),
                        titulo=f"Premios de {d['info']['nombre']}: cuánto paga cada acierto",
                        descripcion=(f"Cuánto paga cada categoría de {d['info']['nombre']}: "
                                    f"promedio por ganador, rango histórico y probabilidad "
@@ -1979,14 +2463,21 @@ def build() -> dict:
                                    f"El premio individual es lo que cobró cada ganador.")
 
     # --- L4 · Archivo por fecha --------------------------------------------
+    _hoy_iso = ahora.date().isoformat()
     for fecha in fechas:
         deldia = {j: [s for s in d["sorteos"] if s.get("fecha") == fecha] for j, d in datos.items()}
         deldia = {j: v for j, v in deldia.items() if v}
+        # Día de hoy antes de las 21:00: los sorteos de las 21:00 aún no se han
+        # celebrado; la página lo dice explícitamente (MX-J16).
+        _dia_incompleto = fecha == _hoy_iso and ahora.hour < 21
         render("L4_fecha.html", f"/fecha/{fecha}/",
                migas=[("Inicio", "/"), (f"Resultados del {fecha_media(fecha)}", f"/fecha/{fecha}/")],
                faqs=None,
                fecha=fecha, deldia=deldia, lastmod=fecha,
-               lectura=None if fecha in E8_FECHAS_SIN_C1 else analisis_fecha(fecha, deldia, datos, c1),
+               dia_incompleto=_dia_incompleto,
+               hora_actual=ahora.strftime("%H:%M"),
+               lectura=None if fecha in E8_FECHAS_SIN_C1 else analisis_fecha(fecha, deldia, datos, c1, asof),
+               publicado=fecha_publicacion(fecha),
                titulo=f"Resultados de todos los sorteos del {fecha_media(fecha)}",
                descripcion=f"Todos los resultados de lotería del {fecha_media(fecha)} en México: "
                            f"Melate, Chispazo, Tris, Retro y Gana Gato, con premios, comprobador y archivo.")
@@ -2025,6 +2516,7 @@ def build() -> dict:
                       ("Estadísticas", f"/{d['info']['slug']}/estadisticas/")],
                faqs=faq_estadisticas(d["info"]),
                juego=juego, d=d,
+               lastmod=(d["actual"].get("fecha") or "")[:10] or None,
                titulo=f"Estadísticas de {d['info']['nombre']}: frecuencia",
                descripcion=f"Frecuencia histórica, números ausentes y combinaciones repetidas de "
                            f"{d['info']['nombre']}. Datos descriptivos, no predicciones. Consulta gráficos y tablas por número.")
@@ -2041,6 +2533,7 @@ def build() -> dict:
            migas=[("Inicio", "/"), ("Comprobar boleto", "/comprobar/")],
            faqs=None,
            datos=datos, ver_30=ver_30, sorteos_json=sorteos_json,
+           lastmod=fechas_estables["L8_comprobar.html"],
            titulo=f"Comprobar boleto de lotería en México | {SITE_NAME}",
            descripcion="Compara tu boleto con la combinación ganadora de Melate, Chispazo, Tris, "
                        "Retro y Gana Gato. Resultado inmediato y gratuito, sin registro ni costo.")
@@ -2051,6 +2544,7 @@ def build() -> dict:
                       (d["info"]["nombre"], f"/comprobar/{d['info']['slug']}/")],
                faqs=None,
                datos=datos, ver_30=ver_30, sorteos_json=sorteos_json, juego_fijo=juego,
+               lastmod=fechas_estables["L8_comprobar.html"],
                titulo=f"Comprobar boleto de {d['info']['nombre']}",
                descripcion=f"Verifica tu boleto de {d['info']['nombre']} contra los últimos 30 "
                            f"sorteos y descubre cuántos aciertos tienes. Resultado inmediato, sin registro, gratis y al momento.")
@@ -2060,6 +2554,7 @@ def build() -> dict:
            migas=[("Inicio", "/"), ("Cómo cobrar", "/como-cobrar/")],
            faqs=faq_como_cobrar(),
            datos=datos, imagen=imagen("como-cobrar"),
+           lastmod=fechas_estables["L9_como_cobrar.html"],
            titulo=f"Cómo cobrar un premio de lotería en México | {SITE_NAME}",
            descripcion="Plazo de 60 días, dónde cobrar según el monto, qué documentos llevar y "
                        "cómo se pagan los premios de Pronósticos y Lotería Nacional. Guía completa.")
@@ -2070,6 +2565,7 @@ def build() -> dict:
                       (d["info"]["nombre"], f"/como-cobrar/{d['info']['slug']}/")],
                faqs=faq_como_cobrar(),
                datos=datos, juego_fijo=juego,
+               lastmod=fechas_estables["L9_como_cobrar.html"],
                titulo=f"Cómo cobrar un premio de {d['info']['nombre']}",
                descripcion=f"Requisitos, plazo y puntos de pago para cobrar un premio de "
                            f"{d['info']['nombre']} en México. Lleva el boleto original y una identificación oficial vigente a la mano.")
@@ -2079,12 +2575,22 @@ def build() -> dict:
         j: sorted({(x.get("fecha") or "")[:4] for x in dd["sorteos"] if x.get("fecha")}, reverse=True)
         for j, dd in datos.items()
     }
+    # Los 20 sorteos más recientes de todos los juegos (para el ItemList del
+    # índice histórico, §4.1: la lista debe existir visible en la página).
+    ultimos_20 = sorted(
+        ({"juego_slug": JUEGOS[j]["slug"], "concurso": s["concurso"],
+          "fecha": s.get("fecha") or "", "numeros": s["numeros"],
+          "adicional": s.get("adicional")}
+         for j, dd in datos.items() for s in dd["sorteos"]),
+        key=lambda x: (x["fecha"], int(x["concurso"])), reverse=True)[:20]
     render("L10_historico.html", "/historico/",
            migas=[("Inicio", "/"), ("Histórico", "/historico/")],
            faqs=None,
            datos=datos, anios_por_juego=anios_por_juego, imagen=imagen("historico"),
            fechas_json=fechas_json,
            fechas_recientes=fechas[:30],
+           ultimos_20=ultimos_20,
+           lastmod=fechas[0],
            resumen=None,
            titulo=f"Histórico completo de sorteos en México | {SITE_NAME}",
            descripcion="Archivo de resultados por juego y por año: combinaciones ganadoras y número "
@@ -2196,6 +2702,7 @@ def build() -> dict:
                       ("Ayer", f"/{d['info']['slug']}/ayer/")],
                faqs=faq_ayer(d["info"], ayer),
                juego=juego, d=d, ayer=ayer, imagen=imagen(juego), contador_juego=juego,
+               lastmod=(ayer.get("fecha_ayer") or "")[:10] or None,
                titulo=f"{d['info']['nombre']} de ayer: resultados del sorteo",
                descripcion=f"Resultados de {d['info']['nombre']} del día anterior, con la combinación "
                            f"ganadora y la fecha exacta del sorteo. Consulta también el resultado de hoy y su horario.")
@@ -2205,6 +2712,7 @@ def build() -> dict:
            migas=[("Inicio", "/"), ("Generador de números", "/generador/")],
            faqs=faq_generador(),
            datos=datos, imagen=imagen("generador"),
+           lastmod=fechas_estables["L12_generador.html"],
            titulo=f"Generador de números al azar | {SITE_NAME}",
            descripcion="Genera combinaciones al azar para Melate, Chispazo, Tris, Retro y Gana Gato. "
                        "Sin registro, en tu navegador. Con números fijos si quieres conservar algunos.")
@@ -2235,6 +2743,7 @@ def build() -> dict:
            faqs=faq_bolsa(),
            datos=datos, bolsas=bolsas, bolsas_siguientes=bolsas_ultimas,
            imagen=imagen("bolsa"), serie_bolsa=serie_bolsa,
+           lastmod=(datos["melate"]["actual"].get("fecha") or "")[:10] or None,
            titulo=f"Bolsa acumulada de Melate | {SITE_NAME}",
            descripcion="Cuánto ofrece el primer premio de Melate, Revancha y Revanchita, con la fecha "
                        "de la última cifra publicada por la fuente. Serie histórica y próximo sorteo.")
@@ -2244,6 +2753,7 @@ def build() -> dict:
            migas=[("Inicio", "/"), ("Fuentes", "/fuentes/")],
            faqs=faq_fuentes(),
            datos=datos,
+           lastmod=fechas_estables["L14_fuentes.html"],
            titulo=f"Fuentes de los resultados | {SITE_NAME}",
            descripcion="De dónde salen los resultados publicados en Premios MX, qué aporta cada fuente "
                        "y qué se hace cuando dos fuentes no coinciden. Lee la metodología.")
@@ -2251,6 +2761,7 @@ def build() -> dict:
            migas=[("Inicio", "/"), ("Metodología", "/metodologia/")],
            faqs=faq_metodologia(),
            datos=datos,
+           lastmod=fechas_estables["L15_metodologia.html"],
            titulo=f"Metodología y política de correcciones | {SITE_NAME}",
            descripcion="Cómo se recopilan, contrastan y corrigen los resultados de lotería que publica "
                        "Premios MX, y cada cuánto se actualizan. Política de correcciones incluida.")
@@ -2258,21 +2769,14 @@ def build() -> dict:
     # --- L20 · Autor ---------------------------------------------------------
     # Página del editor (C5): presentación por rol, sin credenciales inventadas.
     # La metodología y las fuentes ya existían; lo que faltaba era la autoría.
+    # MX-J13: sin Person en JSON-LD — no hay credenciales verificables que
+    # respaldar. La página describe el rol, no una persona.
     render("L20_autor.html", f"/autor/{AUTOR_SLUG}/",
            migas=[("Inicio", "/"), ("Sobre nosotros", "/sobre-nosotros/"),
                   (AUTOR_NOMBRE, f"/autor/{AUTOR_SLUG}/")],
            faqs=faq_autor(),
            datos=datos,
-           jsonld_extra=[{
-               "@type": "Person",
-               "@id": f"{BASE_URL}/autor/{AUTOR_SLUG}/#autor",
-               "url": f"{BASE_URL}/autor/{AUTOR_SLUG}/",
-               "name": AUTOR_NOMBRE,
-               "jobTitle": AUTOR_CARGO,
-               "description": "Editor de Premios MX: recopila los resultados de lotería de México, "
-                              "los contrasta con un segundo origen antes de publicarlos y mantiene "
-                              "el archivo histórico desde 2010.",
-           }],
+           lastmod=fechas_estables["L20_autor.html"],
            titulo=f"{AUTOR_NOMBRE} · {AUTOR_CARGO} | {SITE_NAME}",
            descripcion=f"Quién mantiene los resultados de {SITE_NAME}: qué hace {AUTOR_NOMBRE}, "
                        "qué no hace y cómo se corrige un error en un resultado publicado.")
@@ -2284,6 +2788,7 @@ def build() -> dict:
                       ("Cómo jugar", f"/{d['info']['slug']}/como-jugar/")],
                faqs=faq_como_jugar(d["info"]),
                juego=juego, d=d,
+               lastmod=fechas_estables["L16_como_jugar.html"],
                titulo=f"Cómo jugar {d['info']['nombre']}: reglas y premios",
                descripcion=f"Cuántos números se eligen en {d['info']['nombre']}, cuándo se sortea, "
                            f"cuántas categorías hay y cómo se cobra un premio. Reglas oficiales, sin venta de boletos.")
@@ -2297,17 +2802,22 @@ def build() -> dict:
                faqs=None,
                legal={**pagina, "actualizado": LEGAL_ACTUALIZADO},
                contacto_email=CONTACTO_EMAIL,
-               lastmod=ahora.strftime("%Y-%m-%d"),
+               lastmod=fechas_estables["L19_legal.html"],
                titulo=pagina["meta_titulo"],
                descripcion=pagina["meta_desc"])
 
     # --- L18 · Sorteos tradicionales en preparación ------------------------
+    # MX-J18: noindex,follow + fuera del sitemap + flip automático cuando el
+    # juego tenga un sorteo verificado (la regla se evalúa en cada build).
     for clave, p_info in JUEGOS_PENDIENTES.items():
+        _flip = clave in datos and datos[clave]["sorteos"]
         render("L18_pendiente.html", f"/{p_info['slug']}/",
                migas=[("Inicio", "/"), (p_info["nombre"], f"/{p_info['slug']}/")],
                faqs=faq_pendiente(p_info),
                juego=clave, p=p_info, og_clave="home", acento_pagina=p_info["color"],
-               en_sitemap=False,
+               en_sitemap=_flip,
+               noindex_pagina=not _flip,
+               lastmod=fechas_estables["L18_pendiente.html"],
                titulo=f"{p_info['nombre']}: resultados y estado del archivo",
                descripcion=f"Qué publica Premios MX sobre {p_info['nombre']}: estado del archivo, "
                            f"por qué aún no hay resultados y cómo se cotejan los datos. Lee el método de trabajo.")
@@ -2332,6 +2842,11 @@ def build() -> dict:
     (datos_dir / "indice-sorteos.json").write_text(indice_json, encoding="utf-8")
     (datos_dir / "fechas.json").write_text(fechas_json, encoding="utf-8")
 
+    # Segundo pase: renderizar todas las páginas encoladas (dedup de FAQ,
+    # ItemList, procedencia y JSON-LD se resuelven aquí, con todas las
+    # preguntas conocidas).
+    resumen_faq = _ejecutar()
+
     # Deduplicar por URL quedándose con el lastmod más reciente de cada una.
     mapa_urls: dict[str, str] = {}
     for u, lm in paginas:
@@ -2353,7 +2868,16 @@ def build() -> dict:
     # lista en vez de contra una copia escrita a mano que se desincroniza.
     verificados_publicados = sorted([j, c, f] for (j, c), f in VERIFICADOS.items())
     resumen = {"paginas": len(urls), "generado": generado, "dominio": DOMINIO,
-               "noindex": NOINDEX, "verificados": verificados_publicados}
+               "noindex": NOINDEX, "verificados": verificados_publicados,
+               # D7: cuándo se derivaron los datos, de qué entradas y con qué
+               # método. La portada y /hoy/ llevan la fecha del build porque
+               # su fecha ES la del build; el resto lleva fecha hash-gated.
+               "derivedAt": ahora.strftime("%Y-%m-%dT%H:%M:%S-06:00"),
+               "fuentes_hash": fuentes_hash,
+               "metodo": METODO_FUENTES,
+               "siguientes": siguientes,
+               "bolsas_ultimas": bolsas_ultimas,
+               "faq_dedup": resumen_faq}
     (DIST / "build-info.json").write_text(json.dumps(resumen, ensure_ascii=False, indent=2),
                                           encoding="utf-8")
     return resumen

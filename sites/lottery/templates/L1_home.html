@@ -3,7 +3,7 @@
 <section class="hero">
   <h1>Resultados de lotería de hoy en México</h1>
   <p>Combinaciones ganadoras de Melate, Revancha, Revanchita, Melate Retro, Chispazo, Tris y Gana Gato,
-  con premios, frecuencia histórica y comprobador de boleto. Actualizado al {{ generado }} (hora del centro de México).</p>
+  con premios, frecuencia histórica y comprobador de boleto. Actualizado al {{ actualizado_pagina }} (hora del centro de México).</p>
 </section>
 
 <section class="margen-arriba hoja" aria-labelledby="agenda">
@@ -103,7 +103,11 @@
       </div>
       {% if bolsa %}
       <p class="contador-reloj" style="margin:6px 0">{{ bolsa.valor }}</p>
+      {% if bolsa.actual_para_proximo %}
       <div class="tarjeta-meta">Sorteo #{{ bolsa.concurso }} · dato del sorteo del {{ bolsa.fecha | fecha_media }}</div>
+      {% else %}
+      <div class="tarjeta-meta">Última cifra publicada · sorteo #{{ bolsa.concurso }} del {{ bolsa.fecha | fecha_media }} · próximo sorteo #{{ bolsa.siguiente }}</div>
+      {% endif %}
       {% else %}
       <p class="chico texto-tenue">La fuente no ha publicado una cifra para esta bolsa.</p>
       {% endif %}
@@ -199,10 +203,12 @@
 <section class="margen-arriba hoja" aria-labelledby="confianza">
   <h2 id="confianza">Cómo se publican los resultados</h2>
   <ul class="lista-check chico">
-    <li>Los sorteos nuevos se publican solo cuando la combinación coincide en dos orígenes. Si las dos
-    fuentes no coinciden, el sorteo no se publica y queda marcado para revisión manual.</li>
-    <li>El archivo histórico importado de fuentes públicas se identifica como no cotejado. Solo los sorteos
-    comparados número por número contra el documento oficial llevan el sello
+    <li>El método de trabajo exige contrastar cada sorteo nuevo en dos orígenes antes de publicarlo. Si las
+    dos fuentes no coinciden, el sorteo no se publica y queda marcado para revisión manual. El registro
+    publicado indica, sorteo por sorteo, qué origen lo respalda: solo diez sorteos llevan el sello
+    "Verificado con el PDF oficial"; el resto figura como pendiente de cotejo oficial.</li>
+    <li>El archivo histórico importado antes del 26 de noviembre de 2026 se identifica como no cotejado.
+    Solo los sorteos comparados número por número contra el documento oficial llevan el sello
     "Verificado". Los que aún no se han cotejado lo dicen con claridad.</li>
     <li>Los montos de premios se muestran solo para el sorteo más reciente, que es el único con cifras
     confirmadas. Las cifras viejas no se reutilizan como si fueran del sorteo actual.</li>

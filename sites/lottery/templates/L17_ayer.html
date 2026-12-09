@@ -7,7 +7,7 @@
 <section class="hero">
   <h1>{{ d.info.nombre }} de ayer: resultado del sorteo</h1>
   <p>Resultados de {{ d.info.nombre }} correspondientes al {{ ayer.fecha_ayer | fecha_larga }},
-  el día anterior a hoy. Actualizado al {{ generado }} (hora del centro de México).</p>
+  el día anterior a hoy. Actualizado al {{ actualizado_pagina }} (hora del centro de México).</p>
 </section>
 
 {% if ayer.hubo %}

@@ -7,7 +7,7 @@
 <section class="hero">
   <h1>{{ d.info.nombre }} de hoy: resultado y próxima hora</h1>
   <p>El resultado más reciente de {{ d.info.nombre }}, la hora del próximo sorteo y el resultado del sorteo
-  anterior. Actualizado al {{ generado }} (hora del centro de México).</p>
+  anterior. Actualizado al {{ actualizado_pagina }} (hora del centro de México).</p>
 </section>
 
 {# Estado real del sorteo de hoy. Sin este bloque la página dice "de hoy" y muestra
@@ -15,8 +15,8 @@
 {% if esperando_hoy %}
 <div class="aviso margen-abajo" role="status">
   <strong>El sorteo de hoy ({{ hoy_texto }}) ya se realizó y la combinación todavía no está publicada.</strong>
-  <p class="chico">Estamos cotejando el resultado con la fuente oficial; suele tardar unos minutos.
-  Abajo está el último resultado ya verificado.</p>
+  <p class="chico">Estamos cotejando el resultado con la fuente; suele tardar unos minutos.
+  Abajo está el último resultado publicado.</p>
 </div>
 {% elif not es_de_hoy %}
 <div class="aviso margen-abajo" role="status">
@@ -59,19 +59,9 @@
 
 {% if d.premios %}
 <section class="margen-arriba hoja" aria-labelledby="premios-hoy">
-  <h2 id="premios-hoy">Lo que pagó este sorteo</h2>
-  <div class="tabla-envoltura">
-    <table>
-      <caption>{{ d.info.nombre }} #{{ d.actual['concurso'] }} · monto por ganador en cada categoría</caption>
-      <thead><tr><th>Lugar</th><th>Aciertos</th><th class="num">Pagado</th></tr></thead>
-      <tbody>
-        {% for p in d.premios %}
-        <tr><td><strong>{{ p.lugar }}</strong></td><td>{{ p.aciertos }}</td><td class="num">{{ p.ultimo }}</td></tr>
-        {% endfor %}
-      </tbody>
-    </table>
-  </div>
-  <p class="chico"><a href="/{{ d.info.slug }}/{{ d.actual['concurso'] }}/premios/">Desglose completo con promedios y probabilidades</a></p>
+  <h2 id="premios-hoy">Premios de este sorteo</h2>
+  <p class="chico">El desglose de montos y categorías está en la ficha del sorteo:
+  <a href="/{{ d.info.slug }}/{{ d.actual['concurso'] }}/premios/">desglose completo del sorteo {{ d.actual['concurso'] }}</a>.</p>
 </section>
 {% endif %}
 

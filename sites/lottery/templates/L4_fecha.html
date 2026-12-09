@@ -6,6 +6,10 @@
   <h1>Resultados de todos los sorteos del {{ fecha | fecha_larga }}</h1>
   <p>Todas las combinaciones ganadoras del día en México, ordenadas por sorteo. Horarios en tiempo del centro
   de México (CDMX).</p>
+  {% if dia_incompleto is defined and dia_incompleto %}
+  <p class="chico texto-tenue">Es hoy, {{ hora_actual }} h: los sorteos de las 21:00 aún no se han celebrado, por eso
+  todavía no aparecen en esta página.</p>
+  {% endif %}
 </section>
 
 <div class="rejilla rejilla-2">
