@@ -1,5 +1,73 @@
 [
   {
+    "concurso": "3098",
+    "fecha": "2026-12-08",
+    "numeros": [
+      5,
+      1,
+      5,
+      3,
+      2,
+      4,
+      4,
+      2
+    ],
+    "adicional": null,
+    "edicion": "",
+    "bolsa": "",
+    "hora_sorteo": "21:00",
+    "zona": "America/Mexico_City",
+    "verificado": false,
+    "fuentes": [
+      "contraste"
+    ],
+    "generado_en": "2026-12-09T04:30:48+00:00",
+    "premios_detalle": [
+      {
+        "lugar": "1er",
+        "aciertos": "8 líneas",
+        "ganadores": 0,
+        "premio": "$0.00"
+      },
+      {
+        "lugar": "2ndo",
+        "aciertos": "6 líneas",
+        "ganadores": 6,
+        "premio": "$15,797.97"
+      },
+      {
+        "lugar": "3ro",
+        "aciertos": "5 líneas",
+        "ganadores": 13,
+        "premio": "$2,982.04"
+      },
+      {
+        "lugar": "4to",
+        "aciertos": "4 líneas",
+        "ganadores": 69,
+        "premio": "$1,199.34"
+      },
+      {
+        "lugar": "5to",
+        "aciertos": "3 líneas",
+        "ganadores": 423,
+        "premio": "$264.87"
+      },
+      {
+        "lugar": "6to",
+        "aciertos": "2 líneas",
+        "ganadores": 2243,
+        "premio": "$58.60"
+      },
+      {
+        "lugar": "7mo",
+        "aciertos": "1 línea",
+        "ganadores": 19242,
+        "premio": "$10.00"
+      }
+    ]
+  },
+  {
     "concurso": "3097",
     "fecha": "2026-12-05",
     "numeros": [

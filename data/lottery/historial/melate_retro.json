@@ -1,5 +1,26 @@
 [
   {
+    "concurso": "1693",
+    "edicion": "",
+    "fecha": "2026-12-08",
+    "numeros": [
+      1,
+      9,
+      10,
+      15,
+      23,
+      28
+    ],
+    "adicional": 37,
+    "hora_sorteo": "21:00",
+    "zona": "America/Mexico_City",
+    "generado_en": "2026-12-09T04:30:48+00:00",
+    "verificado": false,
+    "fuentes": [
+      "contraste"
+    ]
+  },
+  {
     "concurso": "1692",
     "edicion": "",
     "fecha": "2026-12-05",
