@@ -109,7 +109,9 @@ def main() -> int:
         if RE_CHINO.search(bloques[0]):
             ld_malos.append((rel, "caracteres chinos en JSON-LD"))
         tipos = [n.get("@type") for n in dato.get("@graph", [])]
-        if "WebPage" not in tipos or "BreadcrumbList" not in tipos:
+        # Portada sin BreadcrumbList a propósito (MX-J6: un solo ítem
+        # "Inicio" sin contraparte visible).
+        if "WebPage" not in tipos or (rel != "/" and "BreadcrumbList" not in tipos):
             ld_malos.append((rel, f"faltan tipos: {tipos}"))
         if "FAQPage" in tipos:
             con_faqpage += 1
@@ -132,7 +134,9 @@ def main() -> int:
         errores.append(f"{len(faq_incoherentes)} preguntas/respuestas del schema no coinciden con el texto "
                        f"visible: {faq_incoherentes[:3]}")
     datos["faqpage"] = con_faqpage
-    if con_faqpage < 20:
+    # v1.1 dedup (MX-J5): FAQPage solo en candidatas con preguntas únicas;
+    # el conteo de diseño es 11 (portada, hubs y tutoriales).
+    if con_faqpage < 10:
         errores.append(f"solo {con_faqpage} páginas con FAQPage (se esperaban las de inicio, hubs y tutoriales)")
 
     # ------------------------------------------------------------------

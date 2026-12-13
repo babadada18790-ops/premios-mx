@@ -2031,7 +2031,7 @@ def hub_lectura(juego: str, d: dict, c1j: dict) -> list[str]:
             f"{'vez' if mas[1] == 1 else 'veces'}, más que ningún otro; el número "
             f"{menos[0]} salió {menos[1]} "
             f"{'vez' if menos[1] == 1 else 'veces'}, el que menos. Son recuentos del "
-            f"archivo, no una predicción del próximo sorteo.")
+            f"archivo y no anticipan el próximo sorteo.")
     parrafos.append(hub_diferencia(juego, info))
     return parrafos
 
