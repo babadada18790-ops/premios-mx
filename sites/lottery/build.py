@@ -1503,6 +1503,15 @@ def fecha_media(iso: str) -> str:
     return f"{d.day} de {MESES_ES[d.month - 1]} de {d.year}"
 
 
+def fecha_corta(iso: str) -> str:
+    """31/12/2026 — para descripciones con tope de 160 caracteres."""
+    try:
+        d = datetime.strptime(iso[:10], "%Y-%m-%d")
+    except (ValueError, TypeError):
+        return ""
+    return d.strftime("%d/%m/%Y")
+
+
 def miles(valor: str) -> str:
     return valor
 
@@ -2030,8 +2039,13 @@ def hub_lectura(juego: str, d: dict, c1j: dict) -> list[str]:
 def titulo_hub(info: dict, actual: dict) -> str:
     """Título de hub (MX-J30 + MX-U26, patrón sin bolsa): la cifra de la bolsa
     NO entra en el título cuando no es la del próximo sorteo."""
-    return (f"{info['nombre']} sorteo {actual['concurso']} "
-            f"({fecha_media(actual.get('fecha', ''))}): resultado y premios | Premios MX")
+    # Sin fecha larga: con ella el título pasaba de 60 caracteres y
+    # tools/validate.py rechazaba la construcción entera (2026-12-09 a
+    # 2026-12-13 la actualización automática falló en cada pasada y el
+    # sitio quedó congelado). La fecha sigue en el H1, la descripción
+    # y el cuerpo del hub.
+    return (f"{info['nombre']} sorteo {actual['concurso']}: "
+            f"resultado y premios | Premios MX")
 
 
 def descripcion_hub(juego: str, d: dict, bolsa_siguiente: dict | None,
@@ -2043,17 +2057,25 @@ def descripcion_hub(juego: str, d: dict, bolsa_siguiente: dict | None,
     actual = d["actual"]
     nums = ", ".join(str(n) for n in actual["numeros"])
     texto = (f"{info['nombre']} sorteo {actual['concurso']} del "
-             f"{fecha_media(actual.get('fecha', ''))}: combinación ganadora {nums}.")
-    if bolsa_siguiente and bolsa_siguiente.get("actual_para_proximo"):
-        texto += (f" Bolsa del próximo sorteo: {bolsa_siguiente['valor']} "
-                  f"(sorteo #{bolsa_siguiente['concurso']}).")
-    elif bolsa_siguiente:
-        texto += (f" Última cifra publicada de la bolsa: {bolsa_siguiente['valor']} "
-                  f"(sorteo #{bolsa_siguiente['concurso']}, "
-                  f"{fecha_media(bolsa_siguiente['fecha'])}).")
+             f"{fecha_corta(actual.get('fecha', ''))}: combinación ganadora {nums}.")
+    # Tope de 160 caracteres (tools/validate.py): la combinación ganadora
+    # y el próximo sorteo entran siempre; la bolsa solo si cabe, porque
+    # con las tres cláusulas la descripción llegaba a 249 caracteres y
+    # la validación tumbaba la actualización automática completa.
     if proximo:
         texto += (f" Próximo sorteo: {proximo['dia_semana']} {proximo['fecha_texto']} "
                   f"a las {proximo['hora']} h.")
+    if bolsa_siguiente and bolsa_siguiente.get("actual_para_proximo"):
+        clausula = (f" Bolsa del próximo sorteo: {bolsa_siguiente['valor']} "
+                    f"(sorteo #{bolsa_siguiente['concurso']}).")
+    elif bolsa_siguiente:
+        clausula = (f" Última cifra publicada de la bolsa: {bolsa_siguiente['valor']} "
+                    f"(sorteo #{bolsa_siguiente['concurso']}, "
+                    f"{fecha_media(bolsa_siguiente['fecha'])}).")
+    else:
+        clausula = ""
+    if clausula and len(texto) + len(clausula) <= 160:
+        texto += clausula
     return texto
 
 
