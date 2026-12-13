@@ -1,5 +1,28 @@
 [
   {
+    "concurso": "1694",
+    "fecha": "2026-12-12",
+    "numeros": [
+      2,
+      5,
+      8,
+      16,
+      30,
+      34,
+      35
+    ],
+    "adicional": 35,
+    "edicion": "",
+    "bolsa": "",
+    "hora_sorteo": "21:00",
+    "zona": "America/Mexico_City",
+    "verificado": false,
+    "fuentes": [
+      "contraste"
+    ],
+    "generado_en": "2026-12-13T06:53:37+00:00"
+  },
+  {
     "concurso": "1693",
     "edicion": "",
     "fecha": "2026-12-08",

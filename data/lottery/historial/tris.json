@@ -1,5 +1,425 @@
 [
   {
+    "concurso": "37082",
+    "fecha": "2026-12-12",
+    "numeros": [
+      3,
+      5,
+      1,
+      4,
+      2
+    ],
+    "adicional": null,
+    "edicion": "Tris Clásico",
+    "bolsa": "",
+    "hora_sorteo": "21:00",
+    "zona": "America/Mexico_City",
+    "verificado": false,
+    "fuentes": [
+      "contraste"
+    ],
+    "generado_en": "2026-12-13T06:53:37+00:00"
+  },
+  {
+    "concurso": "37081",
+    "fecha": "2026-12-12",
+    "numeros": [
+      3,
+      4,
+      2,
+      8,
+      9
+    ],
+    "adicional": null,
+    "edicion": "Tris de las Siete",
+    "bolsa": "",
+    "hora_sorteo": "19:00",
+    "zona": "America/Mexico_City",
+    "verificado": false,
+    "fuentes": [
+      "contraste"
+    ],
+    "generado_en": "2026-12-13T06:53:37+00:00"
+  },
+  {
+    "concurso": "37080",
+    "fecha": "2026-12-12",
+    "numeros": [
+      7,
+      0,
+      4,
+      9,
+      8
+    ],
+    "adicional": null,
+    "edicion": "Tris Extra",
+    "bolsa": "",
+    "hora_sorteo": "17:00",
+    "zona": "America/Mexico_City",
+    "verificado": false,
+    "fuentes": [
+      "contraste"
+    ],
+    "generado_en": "2026-12-13T06:53:37+00:00"
+  },
+  {
+    "concurso": "37079",
+    "fecha": "2026-12-12",
+    "numeros": [
+      0,
+      5,
+      8,
+      7,
+      7
+    ],
+    "adicional": null,
+    "edicion": "Tris de las Tres",
+    "bolsa": "",
+    "hora_sorteo": "15:00",
+    "zona": "America/Mexico_City",
+    "verificado": false,
+    "fuentes": [
+      "contraste"
+    ],
+    "generado_en": "2026-12-13T06:53:37+00:00"
+  },
+  {
+    "concurso": "37078",
+    "fecha": "2026-12-12",
+    "numeros": [
+      7,
+      1,
+      4,
+      5,
+      1
+    ],
+    "adicional": null,
+    "edicion": "Tris Mediodía",
+    "bolsa": "",
+    "hora_sorteo": "13:00",
+    "zona": "America/Mexico_City",
+    "verificado": false,
+    "fuentes": [
+      "contraste"
+    ],
+    "generado_en": "2026-12-13T06:53:37+00:00"
+  },
+  {
+    "concurso": "37077",
+    "fecha": "2026-12-11",
+    "numeros": [
+      1,
+      0,
+      5,
+      9,
+      7
+    ],
+    "adicional": null,
+    "edicion": "",
+    "bolsa": "",
+    "hora_sorteo": "21:00",
+    "zona": "America/Mexico_City",
+    "verificado": false,
+    "fuentes": [
+      "contraste"
+    ],
+    "generado_en": "2026-12-13T06:53:35+00:00"
+  },
+  {
+    "concurso": "37076",
+    "fecha": "2026-12-11",
+    "numeros": [
+      3,
+      1,
+      8,
+      3,
+      0
+    ],
+    "adicional": null,
+    "edicion": "",
+    "bolsa": "",
+    "hora_sorteo": "19:00",
+    "zona": "America/Mexico_City",
+    "verificado": false,
+    "fuentes": [
+      "contraste"
+    ],
+    "generado_en": "2026-12-13T06:53:35+00:00"
+  },
+  {
+    "concurso": "37075",
+    "fecha": "2026-12-11",
+    "numeros": [
+      2,
+      9,
+      7,
+      1,
+      7
+    ],
+    "adicional": null,
+    "edicion": "",
+    "bolsa": "",
+    "hora_sorteo": "17:00",
+    "zona": "America/Mexico_City",
+    "verificado": false,
+    "fuentes": [
+      "contraste"
+    ],
+    "generado_en": "2026-12-13T06:53:35+00:00"
+  },
+  {
+    "concurso": "37074",
+    "fecha": "2026-12-11",
+    "numeros": [
+      0,
+      7,
+      6,
+      1,
+      2
+    ],
+    "adicional": null,
+    "edicion": "",
+    "bolsa": "",
+    "hora_sorteo": "15:00",
+    "zona": "America/Mexico_City",
+    "verificado": false,
+    "fuentes": [
+      "contraste"
+    ],
+    "generado_en": "2026-12-13T06:53:35+00:00"
+  },
+  {
+    "concurso": "37073",
+    "fecha": "2026-12-11",
+    "numeros": [
+      2,
+      8,
+      7,
+      0,
+      4
+    ],
+    "adicional": null,
+    "edicion": "",
+    "bolsa": "",
+    "hora_sorteo": "13:00",
+    "zona": "America/Mexico_City",
+    "verificado": false,
+    "fuentes": [
+      "contraste"
+    ],
+    "generado_en": "2026-12-13T06:53:35+00:00"
+  },
+  {
+    "concurso": "37072",
+    "fecha": "2026-12-10",
+    "numeros": [
+      3,
+      4,
+      0,
+      0,
+      6
+    ],
+    "adicional": null,
+    "edicion": "",
+    "bolsa": "",
+    "hora_sorteo": "21:00",
+    "zona": "America/Mexico_City",
+    "verificado": false,
+    "fuentes": [
+      "contraste"
+    ],
+    "generado_en": "2026-12-13T06:53:35+00:00"
+  },
+  {
+    "concurso": "37071",
+    "fecha": "2026-12-10",
+    "numeros": [
+      2,
+      9,
+      8,
+      1,
+      0
+    ],
+    "adicional": null,
+    "edicion": "",
+    "bolsa": "",
+    "hora_sorteo": "19:00",
+    "zona": "America/Mexico_City",
+    "verificado": false,
+    "fuentes": [
+      "contraste"
+    ],
+    "generado_en": "2026-12-13T06:53:35+00:00"
+  },
+  {
+    "concurso": "37070",
+    "fecha": "2026-12-10",
+    "numeros": [
+      1,
+      2,
+      1,
+      2,
+      0
+    ],
+    "adicional": null,
+    "edicion": "",
+    "bolsa": "",
+    "hora_sorteo": "17:00",
+    "zona": "America/Mexico_City",
+    "verificado": false,
+    "fuentes": [
+      "contraste"
+    ],
+    "generado_en": "2026-12-13T06:53:35+00:00"
+  },
+  {
+    "concurso": "37069",
+    "fecha": "2026-12-10",
+    "numeros": [
+      3,
+      8,
+      7,
+      8,
+      3
+    ],
+    "adicional": null,
+    "edicion": "",
+    "bolsa": "",
+    "hora_sorteo": "15:00",
+    "zona": "America/Mexico_City",
+    "verificado": false,
+    "fuentes": [
+      "contraste"
+    ],
+    "generado_en": "2026-12-13T06:53:35+00:00"
+  },
+  {
+    "concurso": "37068",
+    "fecha": "2026-12-10",
+    "numeros": [
+      8,
+      0,
+      3,
+      4,
+      4
+    ],
+    "adicional": null,
+    "edicion": "",
+    "bolsa": "",
+    "hora_sorteo": "13:00",
+    "zona": "America/Mexico_City",
+    "verificado": false,
+    "fuentes": [
+      "contraste"
+    ],
+    "generado_en": "2026-12-13T06:53:35+00:00"
+  },
+  {
+    "concurso": "37067",
+    "fecha": "2026-12-09",
+    "numeros": [
+      7,
+      0,
+      6,
+      7,
+      4
+    ],
+    "adicional": null,
+    "edicion": "",
+    "bolsa": "",
+    "hora_sorteo": "21:00",
+    "zona": "America/Mexico_City",
+    "verificado": false,
+    "fuentes": [
+      "contraste"
+    ],
+    "generado_en": "2026-12-13T06:53:35+00:00"
+  },
+  {
+    "concurso": "37066",
+    "fecha": "2026-12-09",
+    "numeros": [
+      2,
+      8,
+      3,
+      3,
+      1
+    ],
+    "adicional": null,
+    "edicion": "",
+    "bolsa": "",
+    "hora_sorteo": "19:00",
+    "zona": "America/Mexico_City",
+    "verificado": false,
+    "fuentes": [
+      "contraste"
+    ],
+    "generado_en": "2026-12-13T06:53:35+00:00"
+  },
+  {
+    "concurso": "37065",
+    "fecha": "2026-12-09",
+    "numeros": [
+      5,
+      3,
+      2,
+      2,
+      8
+    ],
+    "adicional": null,
+    "edicion": "",
+    "bolsa": "",
+    "hora_sorteo": "17:00",
+    "zona": "America/Mexico_City",
+    "verificado": false,
+    "fuentes": [
+      "contraste"
+    ],
+    "generado_en": "2026-12-13T06:53:35+00:00"
+  },
+  {
+    "concurso": "37064",
+    "fecha": "2026-12-09",
+    "numeros": [
+      5,
+      8,
+      6,
+      7,
+      7
+    ],
+    "adicional": null,
+    "edicion": "",
+    "bolsa": "",
+    "hora_sorteo": "15:00",
+    "zona": "America/Mexico_City",
+    "verificado": false,
+    "fuentes": [
+      "contraste"
+    ],
+    "generado_en": "2026-12-13T06:53:35+00:00"
+  },
+  {
+    "concurso": "37063",
+    "fecha": "2026-12-09",
+    "numeros": [
+      7,
+      2,
+      9,
+      7,
+      5
+    ],
+    "adicional": null,
+    "edicion": "",
+    "bolsa": "",
+    "hora_sorteo": "13:00",
+    "zona": "America/Mexico_City",
+    "verificado": false,
+    "fuentes": [
+      "contraste"
+    ],
+    "generado_en": "2026-12-13T06:53:35+00:00"
+  },
+  {
     "concurso": "37062",
     "fecha": "2026-12-08",
     "numeros": [

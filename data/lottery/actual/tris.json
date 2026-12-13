@@ -1,12 +1,12 @@
 {
-  "concurso": "37062",
-  "fecha": "2026-12-08",
+  "concurso": "37082",
+  "fecha": "2026-12-12",
   "numeros": [
+    3,
+    5,
     1,
     4,
-    4,
-    6,
-    6
+    2
   ],
   "adicional": null,
   "edicion": "Tris Clásico",
@@ -17,5 +17,5 @@
   "fuentes": [
     "contraste"
   ],
-  "generado_en": "2026-12-09T04:30:48+00:00"
+  "generado_en": "2026-12-13T06:53:37+00:00"
 }
