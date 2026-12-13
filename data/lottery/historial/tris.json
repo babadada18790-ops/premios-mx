@@ -1,5 +1,26 @@
 [
   {
+    "concurso": "37084",
+    "fecha": "2026-12-13",
+    "numeros": [
+      8,
+      8,
+      8,
+      3,
+      4
+    ],
+    "adicional": null,
+    "edicion": "Tris de las Tres",
+    "bolsa": "",
+    "hora_sorteo": "15:00",
+    "zona": "America/Mexico_City",
+    "verificado": false,
+    "fuentes": [
+      "contraste"
+    ],
+    "generado_en": "2026-12-13T22:23:28+00:00"
+  },
+  {
     "concurso": "37083",
     "fecha": "2026-12-13",
     "numeros": [
@@ -18,7 +39,7 @@
     "fuentes": [
       "contraste"
     ],
-    "generado_en": "2026-12-13T20:26:58+00:00"
+    "generado_en": "2026-12-13T22:23:28+00:00"
   },
   {
     "concurso": "37082",
