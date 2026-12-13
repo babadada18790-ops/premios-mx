@@ -40,6 +40,10 @@
 /archivo/                    /historico/                        301
 /estadisticas/               /melate/estadisticas/              301
 
+# --- Autor retirado (2026-12-13): la URL no muere, apunta a quiénes somos ---
+/autor/alejandro-mendoza/  /sobre-nosotros/  301
+/autor/                    /sobre-nosotros/  301
+
 # --- Fallback explícito (Cloudflare ya sirve /404.html con estado 404;
 #     esto solo evita que ciertas rutas profundas devuelvan la página de marca) ---
 /404.html /404.html 404

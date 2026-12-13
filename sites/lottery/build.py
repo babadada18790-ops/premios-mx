@@ -40,13 +40,15 @@ DOMINIO = os.environ.get("MX_DOMAIN_LOTERIA", "premiosmx.com")
 BASE_URL = f"https://{DOMINIO}"
 NOINDEX = os.environ.get("MX_NOINDEX") == "1"
 SITE_NAME = "Premios MX"
+# Sitemap reducido (2026-12-13): solo portada, hubs, hoy/ayer, páginas de
+# sección y sorteos recientes. El archivo histórico completo (sorteos
+# antiguos, /fecha/, /numero/, histórico por año/mes) sigue publicado y
+# enlazado internamente, pero fuera del sitemap: enviar 16.933 URL
+# diluía el rastreo de las páginas que importan cada día.
+SITEMAP_DIAS_RECIENTES = 30
 
-# Editor del sitio (C5). Un solo autor para todo el sitio; el nombre no se
-# reutiliza en ningún otro sitio del grupo. Presentación por rol, sin
-# credenciales inventadas: lo que hace es mantener los resultados.
-AUTOR_NOMBRE = "Alejandro Mendoza"
-AUTOR_SLUG = "alejandro-mendoza"
-AUTOR_CARGO = "Editor de Premios MX"
+# Sin página de autor (retirada 2026-12-13): la autoría se presenta por rol
+# en /sobre-nosotros/, /fuentes/ y /metodologia/, sin nombre propio.
 # Buzón único de contacto de las páginas institucionales. Se puede cambiar sin
 # tocar el código: MX_CONTACTO_EMAIL=hola@tudominio.com bash build.sh
 CONTACTO_EMAIL = os.environ.get("MX_CONTACTO_EMAIL", "contacto@premiosmx.com")
@@ -1886,20 +1888,6 @@ def faq_fuentes() -> list[dict]:
     ]
 
 
-def faq_autor() -> list[dict]:
-    return [
-        {"p": "¿Quién publica los resultados de Premios MX?",
-         "r": "Alejandro Mendoza, editor del sitio. Recopila los resultados después de cada sorteo, los "
-              "contrasta con un segundo origen y los publica solo cuando coinciden."},
-        {"p": "¿Puedo pedirle un pronóstico o un número recomendado?",
-         "r": "No. El sitio no publica pronósticos ni números recomendados: cada sorteo es independiente y "
-              "todas las combinaciones tienen la misma probabilidad."},
-        {"p": "¿Cómo reporto un error en un resultado?",
-         "r": "Escribe por correo indicando el juego, el número de sorteo y el enlace de la página. Se revisa "
-              "contra la fuente y, si hay un error, se corrige y se deja constancia en la metodología."},
-    ]
-
-
 def faq_generador() -> list[dict]:
     return [
         {"p": "¿Estos números aumentan mi probabilidad de ganar?",
@@ -2152,7 +2140,6 @@ def build() -> dict:
         "L18_pendiente.html": _fecha_estable("sites/lottery/templates/L18_pendiente.html"),
         "L19_legal.html": _fecha_estable("sites/lottery/legal.py",
                                          "sites/lottery/templates/L19_legal.html"),
-        "L20_autor.html": _fecha_estable("sites/lottery/templates/L20_autor.html"),
     }
     # Hash de fuentes por juego (D7): sha256 de los JSON de entrada.
     import hashlib
@@ -2403,7 +2390,7 @@ def build() -> dict:
            bolsas_ultimas=bolsas_ultimas,
            fechas_recientes=fechas[:30],
            titulo=f"Resultados de lotería de hoy en México | {SITE_NAME}",
-           descripcion="Resultados de Melate, Chispazo, Tris, Melate Retro y Gana Gato actualizados cada sorteo, con premios por categoría, frecuencia y comprobador de boleto.")
+           descripcion="Números ganadores de hoy de la Lotería Nacional: Melate, Chispazo, Tris, Melate Retro y Gana Gato, con premios por categoría y comprobador de boleto.")
 
     # --- L2 · Hub por juego -------------------------------------------------
     for juego, d in datos.items():
@@ -2421,6 +2408,7 @@ def build() -> dict:
                                            d["proximo"]))
 
     # --- L3 · Página de sorteo + L5 · premios -------------------------------
+    _corte_sitemap = (ahora.date() - timedelta(days=SITEMAP_DIAS_RECIENTES)).isoformat()
     for juego, d in datos.items():
         if not d["sorteos"]:
             continue
@@ -2442,6 +2430,7 @@ def build() -> dict:
             }
             render("L3_sorteo.html", f"/{slug}/{s['concurso']}/",
                    migas=migas, faqs=faq_sorteo(d, s),
+                   en_sitemap=(s.get("fecha") or "")[:10] >= _corte_sitemap,
                    juego=juego, d=d, s=s, contador_juego=juego,
                    imagen=imagen(juego), imagen_compacta=True,
                    ficha=_ficha,
@@ -2493,6 +2482,7 @@ def build() -> dict:
         # celebrado; la página lo dice explícitamente (MX-J16).
         _dia_incompleto = fecha == _hoy_iso and ahora.hour < 21
         render("L4_fecha.html", f"/fecha/{fecha}/",
+               en_sitemap=False,
                migas=[("Inicio", "/"), (f"Resultados del {fecha_media(fecha)}", f"/fecha/{fecha}/")],
                faqs=None,
                fecha=fecha, deldia=deldia, lastmod=fecha,
@@ -2518,6 +2508,7 @@ def build() -> dict:
                 for anio, conteo in sorted(d["stats"]["por_anio"].items())
             ]
             render("L6_numero.html", f"/{info['slug']}/numero/{n}/",
+                   en_sitemap=False,
                    migas=[("Inicio", "/"), (info["nombre"], f"/{info['slug']}/"),
                           ("Estadísticas", f"/{info['slug']}/estadisticas/"),
                           (f"Número {n}", f"/{info['slug']}/numero/{n}/")],
@@ -2652,6 +2643,7 @@ def build() -> dict:
                               "hasta": v[0]["fecha"][:10]}
                              for m, v in sorted(meses.items(), reverse=True)]
             render("L10_historico.html", f"/{slug}/historico/{anio}/",
+                   en_sitemap=False,
                    migas=[("Inicio", "/"), ("Histórico", "/historico/"),
                           (nombre, f"/{slug}/historico/"),
                           (anio, f"/{slug}/historico/{anio}/")],
@@ -2676,6 +2668,7 @@ def build() -> dict:
                     {"anio": anio_previo, "total": len(meses_previo[mes])}
                     if meses_previo.get(mes) else None)
                 render("L10_historico.html", f"/{slug}/historico/{anio}/{mes}/",
+                       en_sitemap=False,
                        migas=[("Inicio", "/"), ("Histórico", "/historico/"),
                               (nombre, f"/{slug}/historico/"),
                               (anio, f"/{slug}/historico/{anio}/"),
@@ -2787,21 +2780,6 @@ def build() -> dict:
            titulo=f"Metodología y política de correcciones | {SITE_NAME}",
            descripcion="Cómo se recopilan, contrastan y corrigen los resultados de lotería que publica "
                        "Premios MX, y cada cuánto se actualizan. Política de correcciones incluida.")
-
-    # --- L20 · Autor ---------------------------------------------------------
-    # Página del editor (C5): presentación por rol, sin credenciales inventadas.
-    # La metodología y las fuentes ya existían; lo que faltaba era la autoría.
-    # MX-J13: sin Person en JSON-LD — no hay credenciales verificables que
-    # respaldar. La página describe el rol, no una persona.
-    render("L20_autor.html", f"/autor/{AUTOR_SLUG}/",
-           migas=[("Inicio", "/"), ("Sobre nosotros", "/sobre-nosotros/"),
-                  (AUTOR_NOMBRE, f"/autor/{AUTOR_SLUG}/")],
-           faqs=faq_autor(),
-           datos=datos,
-           lastmod=fechas_estables["L20_autor.html"],
-           titulo=f"{AUTOR_NOMBRE} · {AUTOR_CARGO} | {SITE_NAME}",
-           descripcion=f"Quién mantiene los resultados de {SITE_NAME}: qué hace {AUTOR_NOMBRE}, "
-                       "qué no hace y cómo se corrige un error en un resultado publicado.")
 
     # --- L16 · Cómo jugar --------------------------------------------------
     for juego, d in datos.items():

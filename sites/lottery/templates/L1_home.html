@@ -2,8 +2,8 @@
 {% block cuerpo %}
 <section class="hero">
   <h1>Resultados de lotería de hoy en México</h1>
-  <p>Combinaciones ganadoras de Melate, Revancha, Revanchita, Melate Retro, Chispazo, Tris y Gana Gato,
-  con premios, frecuencia histórica y comprobador de boleto. Actualizado al {{ actualizado_pagina }} (hora del centro de México).</p>
+  <p>Números ganadores de hoy de la Lotería Nacional: combinaciones de Melate, Revancha, Revanchita,
+  Melate Retro, Chispazo, Tris y Gana Gato, con premios, frecuencia histórica y comprobador de boleto. Actualizado al {{ actualizado_pagina }} (hora del centro de México).</p>
 </section>
 
 <section class="margen-arriba hoja" aria-labelledby="agenda">
@@ -152,7 +152,7 @@
   <div class="rejilla rejilla-2">
     {% for clave, d in datos.items() %}
     <div class="hoja hoja-compacta">
-      <h3><a href="/{{ d.info.slug }}/">{{ d.info.nombre }}</a></h3>
+      <h3><a href="/{{ d.info.slug }}/">Resultados de {{ d.info.nombre }} de hoy</a></h3>
       <p class="chico texto-tenue">{{ d.info.dias }}, {{ d.info.hora }}<br>
       {{ d.info.precio }}{% if d.info.paquete %} por paquete{% else %} por jugada{% endif %},
       {% if d.info.adicional %}{{ d.info.bolas }} números + adicional{% else %}{{ d.info.bolas }} números{% endif %}</p>
