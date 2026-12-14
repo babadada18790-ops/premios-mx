@@ -1,21 +1,20 @@
 {
-  "concurso": "37084",
+  "concurso": "37085",
+  "edicion": "Tris Extra",
   "fecha": "2026-12-13",
   "numeros": [
+    6,
+    9,
+    4,
     8,
-    8,
-    8,
-    3,
-    4
+    7
   ],
   "adicional": null,
-  "edicion": "Tris de las Tres",
-  "bolsa": "",
-  "hora_sorteo": "15:00",
+  "hora_sorteo": "17:00",
   "zona": "America/Mexico_City",
+  "generado_en": "2026-12-14T00:14:32+00:00",
   "verificado": false,
   "fuentes": [
     "contraste"
-  ],
-  "generado_en": "2026-12-13T22:23:28+00:00"
+  ]
 }
