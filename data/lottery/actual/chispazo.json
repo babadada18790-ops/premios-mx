@@ -1,12 +1,12 @@
 {
-  "concurso": "12434",
-  "fecha": "2026-12-14",
+  "concurso": "12435",
+  "fecha": "2026-12-15",
   "numeros": [
     9,
-    11,
-    15,
-    20,
-    21
+    12,
+    13,
+    17,
+    27
   ],
   "adicional": null,
   "edicion": "Clásico",
@@ -17,5 +17,5 @@
   "fuentes": [
     "contraste"
   ],
-  "generado_en": "2026-12-15T20:36:11+00:00"
+  "generado_en": "2026-12-15T22:29:37+00:00"
 }
