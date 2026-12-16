@@ -1,5 +1,25 @@
 [
   {
+    "concurso": "37098",
+    "edicion": "Tris Mediodía",
+    "fecha": "2026-12-16",
+    "numeros": [
+      6,
+      2,
+      4,
+      7,
+      1
+    ],
+    "adicional": null,
+    "hora_sorteo": "13:00",
+    "zona": "America/Mexico_City",
+    "generado_en": "2026-12-16T19:51:18+00:00",
+    "verificado": false,
+    "fuentes": [
+      "contraste"
+    ]
+  },
+  {
     "concurso": "37097",
     "fecha": "2026-12-15",
     "numeros": [

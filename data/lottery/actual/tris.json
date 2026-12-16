@@ -1,21 +1,20 @@
 {
-  "concurso": "37097",
-  "fecha": "2026-12-15",
+  "concurso": "37098",
+  "edicion": "Tris Mediodía",
+  "fecha": "2026-12-16",
   "numeros": [
+    6,
+    2,
+    4,
     7,
-    7,
-    1,
-    1,
-    0
+    1
   ],
   "adicional": null,
-  "edicion": "Tris Clásico",
-  "bolsa": "",
-  "hora_sorteo": "21:00",
+  "hora_sorteo": "13:00",
   "zona": "America/Mexico_City",
+  "generado_en": "2026-12-16T19:51:18+00:00",
   "verificado": false,
   "fuentes": [
     "contraste"
-  ],
-  "generado_en": "2026-12-16T06:20:44+00:00"
+  ]
 }
