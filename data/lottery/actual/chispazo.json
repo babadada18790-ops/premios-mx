@@ -1,21 +1,20 @@
 {
-  "concurso": "12436",
-  "fecha": "2026-12-15",
+  "concurso": "12437",
+  "edicion": "Clásico",
+  "fecha": "2026-12-16",
   "numeros": [
-    2,
-    6,
+    4,
     7,
-    17,
+    9,
+    19,
     20
   ],
   "adicional": null,
-  "edicion": "Clásico",
-  "bolsa": "",
   "hora_sorteo": "21:00",
   "zona": "America/Mexico_City",
+  "generado_en": "2026-12-16T21:51:02+00:00",
   "verificado": false,
   "fuentes": [
     "contraste"
-  ],
-  "generado_en": "2026-12-16T19:51:18+00:00"
+  ]
 }
