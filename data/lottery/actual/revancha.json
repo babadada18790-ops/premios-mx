@@ -1,21 +1,22 @@
 {
-  "concurso": "4304",
-  "edicion": "",
-  "fecha": "2026-12-13",
+  "concurso": "4305",
+  "fecha": "2026-12-16",
   "numeros": [
-    2,
-    12,
-    24,
-    31,
-    35,
-    39
+    8,
+    9,
+    10,
+    21,
+    23,
+    55
   ],
   "adicional": null,
+  "edicion": "",
+  "bolsa": "",
   "hora_sorteo": "21:00",
   "zona": "America/Mexico_City",
-  "generado_en": "2026-12-17T03:39:52+00:00",
   "verificado": false,
   "fuentes": [
     "contraste"
-  ]
+  ],
+  "generado_en": "2026-12-17T06:23:08+00:00"
 }
