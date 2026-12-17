@@ -1,5 +1,25 @@
 [
   {
+    "concurso": "37105",
+    "edicion": "Tris Extra",
+    "fecha": "2026-12-17",
+    "numeros": [
+      7,
+      6,
+      2,
+      5,
+      1
+    ],
+    "adicional": null,
+    "hora_sorteo": "17:00",
+    "zona": "America/Mexico_City",
+    "generado_en": "2026-12-17T23:43:45+00:00",
+    "verificado": false,
+    "fuentes": [
+      "contraste"
+    ]
+  },
+  {
     "concurso": "37104",
     "fecha": "2026-12-17",
     "numeros": [
@@ -18,7 +38,7 @@
     "fuentes": [
       "contraste"
     ],
-    "generado_en": "2026-12-17T21:49:26+00:00"
+    "generado_en": "2026-12-17T23:43:45+00:00"
   },
   {
     "concurso": "37103",
@@ -39,7 +59,7 @@
     "fuentes": [
       "contraste"
     ],
-    "generado_en": "2026-12-17T21:49:26+00:00"
+    "generado_en": "2026-12-17T23:43:45+00:00"
   },
   {
     "concurso": "37102",
