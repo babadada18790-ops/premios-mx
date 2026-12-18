@@ -10,7 +10,7 @@
       18
     ],
     "adicional": null,
-    "edicion": "",
+    "edicion": "Clásico",
     "bolsa": "",
     "hora_sorteo": "21:00",
     "zona": "America/Mexico_City",
@@ -18,7 +18,7 @@
     "fuentes": [
       "contraste"
     ],
-    "generado_en": "2026-12-18T03:45:01+00:00"
+    "generado_en": "2026-12-18T06:17:40+00:00"
   },
   {
     "concurso": "12439",
@@ -33,13 +33,13 @@
     "adicional": null,
     "edicion": "Clásico",
     "bolsa": "",
-    "hora_sorteo": "21:00",
+    "hora_sorteo": "15:00",
     "zona": "America/Mexico_City",
     "verificado": false,
     "fuentes": [
       "contraste"
     ],
-    "generado_en": "2026-12-18T03:45:04+00:00"
+    "generado_en": "2026-12-18T06:17:40+00:00"
   },
   {
     "concurso": "12438",
