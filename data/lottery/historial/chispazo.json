@@ -1,5 +1,26 @@
 [
   {
+    "concurso": "12440",
+    "fecha": "2026-12-17",
+    "numeros": [
+      7,
+      12,
+      14,
+      17,
+      18
+    ],
+    "adicional": null,
+    "edicion": "",
+    "bolsa": "",
+    "hora_sorteo": "21:00",
+    "zona": "America/Mexico_City",
+    "verificado": false,
+    "fuentes": [
+      "contraste"
+    ],
+    "generado_en": "2026-12-18T03:45:01+00:00"
+  },
+  {
     "concurso": "12439",
     "fecha": "2026-12-17",
     "numeros": [
@@ -18,7 +39,7 @@
     "fuentes": [
       "contraste"
     ],
-    "generado_en": "2026-12-18T02:05:09+00:00"
+    "generado_en": "2026-12-18T03:45:04+00:00"
   },
   {
     "concurso": "12438",
