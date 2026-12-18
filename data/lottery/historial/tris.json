@@ -1,5 +1,26 @@
 [
   {
+    "concurso": "37108",
+    "fecha": "2026-12-18",
+    "numeros": [
+      9,
+      4,
+      5,
+      1,
+      0
+    ],
+    "adicional": null,
+    "edicion": "Tris Mediodía",
+    "bolsa": "",
+    "hora_sorteo": "13:00",
+    "zona": "America/Mexico_City",
+    "verificado": false,
+    "fuentes": [
+      "contraste"
+    ],
+    "generado_en": "2026-12-18T19:55:22+00:00"
+  },
+  {
     "concurso": "37107",
     "fecha": "2026-12-17",
     "numeros": [
