@@ -1715,12 +1715,23 @@ def jsonld_pagina(titulo: str, descripcion: str, canonical: str,
         "description": descripcion,
         "inLanguage": "es-MX",
         "dateModified": actualizado,
-        "isPartOf": {"@type": "WebSite", "name": SITE_NAME, "url": f"{BASE_URL}/"},
-        "publisher": {"@type": "Organization", "name": SITE_NAME, "url": f"{BASE_URL}/"},
+        "isPartOf": {"@type": "WebSite", "@id": f"{BASE_URL}/#website",
+                     "name": SITE_NAME, "url": f"{BASE_URL}/"},
+        "publisher": {"@type": "Organization", "@id": f"{BASE_URL}/#organization",
+                      "name": SITE_NAME, "url": f"{BASE_URL}/"},
     }
     if publicado:
         pagina["datePublished"] = publicado
     grafo = [pagina]
+    if sin_migas:
+        # Portada: nodos completos de la entidad, con el mismo @id que
+        # referencian isPartOf/publisher en todas las páginas.
+        grafo.append({"@type": "Organization", "@id": f"{BASE_URL}/#organization",
+                      "name": SITE_NAME, "url": f"{BASE_URL}/"})
+        grafo.append({"@type": "WebSite", "@id": f"{BASE_URL}/#website",
+                      "name": SITE_NAME, "url": f"{BASE_URL}/",
+                      "inLanguage": "es-MX",
+                      "publisher": {"@id": f"{BASE_URL}/#organization"}})
     if not sin_migas:
         grafo.append({
             "@type": "BreadcrumbList",
@@ -1752,9 +1763,11 @@ def jsonld_pagina(titulo: str, descripcion: str, canonical: str,
 def faq_home(datos: dict) -> list[dict]:
     return [
         {"p": "¿A qué hora se publican los resultados?",
-         "r": "Los sorteos se celebran por la noche y la página se actualiza en cuanto la combinación "
-              "ganadora queda publicada por la fuente. Cada página de sorteo muestra su fecha "
-              "de actualización."},
+         "r": "No todos los sorteos son de noche: Tris se sortea cinco veces al día (13:00, 15:00, "
+              "17:00, 19:00 y 21:00 h) y Chispazo dos veces (15:00 y 21:00 h); Melate, Revancha, "
+              "Revanchita, Melate Retro y Gana Gato se sortean a las 21:00 h (hora del centro de "
+              "México). La página se actualiza en cuanto la combinación ganadora queda publicada "
+              "por la fuente, y cada página de sorteo muestra su fecha de actualización."},
         {"p": "¿Qué diferencia hay entre Melate, Revancha y Revanchita?",
          "r": "Son tres oportunidades con la misma combinación. Melate es el sorteo principal; Revancha y "
               "Revanchita usan tus mismos seis números en sorteos adicionales. Con el paquete completo "
@@ -1765,7 +1778,7 @@ def faq_home(datos: dict) -> list[dict]:
         {"p": "¿Las estadísticas sirven para predecir el próximo sorteo?",
          "r": "No. Cada sorteo es independiente y todas las combinaciones tienen la misma probabilidad. "
               "Las listas de frecuencia y ausencia describen lo que ya ocurrió; no anticipan resultados."},
-        {"p": "¿Cuánto tiempo tengo para cobrar un premio?",
+        {"p": "¿Cuánto tiempo tengo para cobrar un premio de lotería en México?",
          "r": "Sesenta días naturales a partir del día siguiente al sorteo. Los detalles por monto y por "
               "punto de pago están en la guía Cómo cobrar un premio."},
         {"p": "¿Los resultados de esta página son oficiales?",
@@ -1775,18 +1788,24 @@ def faq_home(datos: dict) -> list[dict]:
 
 
 def faq_juego(info: dict, d: dict) -> list[dict]:
+    # Preguntas con el nombre del juego: la dedup global (MX-J5) elimina de
+    # FAQPage cualquier pregunta repetida en otra página candidata, así que
+    # una redacción genérica idéntica en los 7 hubs borraba el FAQPage entero.
+    nombre = info["nombre"]
     return [
-        {"p": f"¿Cuándo se juega {info['nombre']}?",
+        {"p": f"¿Cuándo se juega {nombre}?",
          "r": f"{info['dias']}, a las {info['hora']}."},
-        {"p": "¿Dónde consulto el resultado oficial?",
-         "r": "Esta página publica la combinación ganadora en cuanto se confirma, con la hora de "
-              "actualización a la vista. También puedes verificar tu boleto en cualquier punto de venta "
-              "autorizado."},
-        {"p": "¿Qué pasa si la página muestra un resultado distinto al oficial?",
-         "r": "Prevalece siempre el resultado oficial y el boleto físico. Cuando dos fuentes no coinciden, "
-              "no publicamos el dato: el sorteo queda marcado para revisión hasta confirmarlo."},
-        {"p": "¿Puedo comprar boletos en este sitio?",
-         "r": "No. Este es un sitio informativo: no vendemos boletos ni aceptamos apuestas."},
+        {"p": f"¿Dónde consulto el resultado oficial de {nombre}?",
+         "r": f"Esta página publica la combinación ganadora de {nombre} en cuanto se confirma, con "
+              "la hora de actualización a la vista. También puedes verificar tu boleto en cualquier "
+              "punto de venta autorizado."},
+        {"p": f"¿Qué pasa si el resultado de {nombre} aquí difiere del oficial?",
+         "r": f"Prevalece siempre el resultado oficial de {nombre} y el boleto físico. Cuando dos "
+              "fuentes no coinciden, no publicamos el dato: el sorteo queda marcado para revisión "
+              "hasta confirmarlo."},
+        {"p": f"¿Puedo comprar boletos de {nombre} en este sitio?",
+         "r": f"No. Este es un sitio informativo: no vendemos boletos de {nombre} ni aceptamos "
+              "apuestas."},
     ]
 
 
@@ -1804,16 +1823,17 @@ def faq_sorteo(d: dict, s: dict) -> list[dict]:
 
 
 def faq_estadisticas(info: dict) -> list[dict]:
+    nombre = info["nombre"]
     return [
-        {"p": "¿Con estos datos puedo aumentar mi probabilidad de ganar?",
-         "r": "No. Las estadísticas describen lo que ya pasó. Cada combinación tiene la misma probabilidad "
-              "en cada sorteo, independientemente de lo anterior."},
-        {"p": "¿Por qué dos números salen más que otros?",
-         "r": "Por azar y por el tamaño de la muestra. Con cientos de sorteos aparecen diferencias normales "
-              "entre números; no indican preferencia del sorteo."},
-        {"p": "¿Cada cuánto se actualizan estas estadísticas?",
-         "r": "Después de cada sorteo, cuando la combinación ganadora queda confirmada. La fecha de corte "
-              "aparece al inicio de la página."},
+        {"p": f"¿Con las estadísticas de {nombre} puedo aumentar mi probabilidad de ganar?",
+         "r": f"No. Las estadísticas de {nombre} describen lo que ya pasó. Cada combinación tiene la "
+              "misma probabilidad en cada sorteo, independientemente de lo anterior."},
+        {"p": f"¿Por qué unos números de {nombre} salen más que otros?",
+         "r": "Por azar y por el tamaño de la muestra. Con cientos de sorteos aparecen diferencias "
+              f"normales entre los números de {nombre}; no indican preferencia del sorteo."},
+        {"p": f"¿Cada cuánto se actualizan las estadísticas de {nombre}?",
+         "r": f"Después de cada sorteo de {nombre}, cuando la combinación ganadora queda confirmada. "
+              "La fecha de corte aparece al inicio de la página."},
     ]
 
 
@@ -1831,7 +1851,28 @@ def faq_numero(n: int, info: dict) -> list[dict]:
     ]
 
 
-def faq_como_cobrar() -> list[dict]:
+def faq_como_cobrar(info: dict | None = None) -> list[dict]:
+    # Con info, preguntas propias del juego; sin info, la guía general.
+    # Sin esto, las 8 páginas de cobro compartían las mismas preguntas y la
+    # dedup global eliminaba el FAQPage de todas.
+    if info:
+        nombre = info["nombre"]
+        return [
+            {"p": f"¿Cuánto tiempo tengo para cobrar un premio de {nombre}?",
+             "r": f"Sesenta días naturales contados desde el día siguiente al sorteo de {nombre}. "
+                  "Pasado ese plazo el premio prescribe y ya no se puede cobrar."},
+            {"p": f"¿Qué documentos necesito para cobrar un premio de {nombre}?",
+             "r": "El boleto original firmado por el reverso y una identificación oficial vigente. "
+                  "Para montos altos el punto de pago puede pedir además comprobante de domicilio "
+                  "y datos bancarios."},
+            {"p": f"¿Puedo cobrar un boleto de {nombre} dañado o roto?",
+             "r": "Un boleto roto, enmendado, plastificado o ilegible puede ser rechazado. "
+                  "Consérvalo completo y sin alteraciones; la decisión final corresponde siempre "
+                  "al punto de pago autorizado."},
+            {"p": f"¿Esta página cobra comisiones por ayudarme a cobrar un premio de {nombre}?",
+             "r": "No. Somos un sitio informativo y no intervenimos en el cobro. Desconfía de quien "
+                  "pida anticipos o el boleto original para gestionar un premio."},
+        ]
     return [
         {"p": "¿Cuánto tiempo tengo para cobrar un premio?",
          "r": "Sesenta días naturales contados desde el día siguiente al sorteo. Pasado ese plazo el premio "
@@ -1853,7 +1894,7 @@ def faq_como_jugar(info: dict) -> list[dict]:
         {"p": f"¿Cuántos números se eligen en {info['nombre']}?",
          "r": f"Se eligen {info['bolas']} números de una esfera de {info['esfera']}"
               + (" más un número adicional." if info["adicional"] else ".")},
-        {"p": f"¿Cuándo se juega {info['nombre']}?",
+        {"p": f"¿Qué días y a qué hora se juega {info['nombre']}?",
          "r": f"{info['dias']}, a las {info['hora']}."},
         {"p": f"¿Este sitio vende boletos de {info['nombre']}?",
          "r": "No. Este sitio solo publica resultados y estadísticas: no vende boletos ni acepta apuestas."},
@@ -1979,9 +2020,10 @@ def hub_diferencia(juego: str, info: dict) -> str:
                 f"{info['esfera']}, {info['dias']} a las {info['hora']}, a {info['precio']} por "
                 f"jugada. Es el único juego de la familia que se sortea martes y sábado.")
     if juego == "chispazo":
-        return (f"Chispazo es el juego más frecuente del sitio: {info['bolas']} números de una "
-                f"esfera de {info['esfera']}, dos sorteos todos los días (15:00 y 21:00 h), a "
-                f"{info['precio']} por jugada. No tiene bolsa acumulada por sorteo.")
+        return (f"Chispazo es el segundo juego más frecuente del sitio: {info['bolas']} números de "
+                f"una esfera de {info['esfera']}, dos sorteos todos los días (15:00 y 21:00 h), a "
+                f"{info['precio']} por jugada; solo Tris se sortea más seguido, cinco veces al día. "
+                f"No tiene bolsa acumulada por sorteo.")
     if juego == "tris":
         return (f"Tris no usa bolas numeradas del 1 al 56: son {info['bolas']} dígitos del 0 al 9, "
                 f"cinco sorteos todos los días (13:00, 15:00, 17:00, 19:00 y 21:00 h), desde "
@@ -2022,6 +2064,64 @@ def hub_lectura(juego: str, d: dict, c1j: dict) -> list[str]:
             f"archivo y no anticipan el próximo sorteo.")
     parrafos.append(hub_diferencia(juego, info))
     return parrafos
+
+
+def conclusion_hub(juego: str, d: dict, c1j: dict) -> str:
+    """Conclusión calculada del hub para el hero: último resultado, suma,
+    número más frecuente de la ventana de 30 y próximo sorteo. Todo sale
+    de los datos del juego; nada escrito a mano ni predictivo."""
+    info, actual = d["info"], d["actual"]
+    nums = ", ".join(str(n) for n in actual["numeros"])
+    adicional = (f" y adicional {actual['adicional']}" if actual.get("adicional") else "")
+    partes = [f"El resultado más reciente de {info['nombre']} es el sorteo "
+              f"#{actual['concurso']} del {fecha_media(actual.get('fecha', ''))}: "
+              f"{nums}{adicional} (suma {sum(actual['numeros'])})."]
+    ventana = _ventana(c1j, actual.get("fecha", "") or "", 30)
+    if len(ventana) >= 5:
+        frec: Counter = Counter()
+        for sorteo in ventana:
+            for n in sorteo["numeros"]:
+                frec[n] += 1
+        mas = max(frec.items(), key=lambda kv: (kv[1], -kv[0]))
+        partes.append(f"En los últimos {len(ventana)} sorteos, el número {mas[0]} es el que más "
+                      f"ha salido ({mas[1]} {'vez' if mas[1] == 1 else 'veces'}); es un recuento "
+                      f"del archivo y no anticipa el próximo sorteo.")
+    proximo = d.get("proximo")
+    if proximo:
+        partes.append(f"El próximo sorteo de {info['nombre']} es el {proximo['dia_semana']} "
+                      f"{proximo['fecha_texto']} a las {proximo['hora']} h (CDMX).")
+    return " ".join(partes)
+
+
+def conclusion_home(datos: dict, bolsas_ultimas: dict, agenda: list[dict]) -> str:
+    """Conclusión calculada de la portada para el hero: fecha del resultado
+    más reciente publicado, funciones de hoy y bolsa publicada más alta."""
+    fechas = [(d["actual"].get("fecha") or "")[:10] for d in datos.values()
+              if d["actual"].get("fecha")]
+    partes = []
+    if fechas:
+        ultima = max(fechas)
+        juegos_ultima = [d["info"]["nombre"] for d in datos.values()
+                         if (d["actual"].get("fecha") or "")[:10] == ultima]
+        partes.append(f"El resultado más reciente publicado es del {fecha_media(ultima)} "
+                      f"({', '.join(juegos_ultima)}).")
+    if agenda:
+        horas = sorted(f["hora"] for f in agenda)
+        partes.append(f"Hoy hay {len(agenda)} funciones de sorteo, de las {horas[0]} a las "
+                      f"{horas[-1]} h (CDMX): Tris y Chispazo también se sortean de día, el resto "
+                      f"a las 21:00 h.")
+    bolsas = []
+    for clave, bolsa in bolsas_ultimas.items():
+        digitos = "".join(c for c in bolsa["valor"] if c.isdigit())
+        if digitos:
+            bolsas.append((int(digitos), datos[clave]["info"]["nombre"], bolsa))
+    if bolsas:
+        _, nombre, bolsa = max(bolsas)
+        etiqueta = ("bolsa del próximo sorteo" if bolsa.get("actual_para_proximo")
+                    else "última cifra publicada de la bolsa")
+        partes.append(f"La {etiqueta} más alta es la de {nombre}: {bolsa['valor']} "
+                      f"(sorteo #{bolsa['concurso']}).")
+    return " ".join(partes)
 
 
 def titulo_hub(info: dict, actual: dict) -> str:
@@ -2387,6 +2487,7 @@ def build() -> dict:
            datos=datos, imagen=imagen("home"),
            contador_juego="_todos", fechas_json=fechas_json,
            agenda=agenda_del_dia(ahora),
+           conclusion=conclusion_home(datos, bolsas_ultimas, agenda_del_dia(ahora)),
            bolsas_ultimas=bolsas_ultimas,
            fechas_recientes=fechas[:30],
            titulo=f"Resultados de lotería de hoy en México | {SITE_NAME}",
@@ -2402,6 +2503,7 @@ def build() -> dict:
                bolsa_siguiente=bolsas_ultimas.get(juego),
                siguiente_numero=siguientes[juego],
                lectura_hub=hub_lectura(juego, d, c1[juego]),
+               conclusion=conclusion_hub(juego, d, c1[juego]),
                lastmod=(d["actual"].get("fecha") or "")[:10] or None,
                titulo=titulo_hub(d["info"], d["actual"]),
                descripcion=descripcion_hub(juego, d, bolsas_ultimas.get(juego),
@@ -2576,7 +2678,7 @@ def build() -> dict:
         render("L9_como_cobrar.html", f"/como-cobrar/{d['info']['slug']}/",
                migas=[("Inicio", "/"), ("Cómo cobrar", "/como-cobrar/"),
                       (d["info"]["nombre"], f"/como-cobrar/{d['info']['slug']}/")],
-               faqs=faq_como_cobrar(),
+               faqs=faq_como_cobrar(d["info"]),
                datos=datos, juego_fijo=juego,
                lastmod=fechas_estables["L9_como_cobrar.html"],
                titulo=f"Cómo cobrar un premio de {d['info']['nombre']}",

@@ -4,6 +4,7 @@
 
 <section class="hero">
   <h1>Resultados de {{ d.info.nombre }}</h1>
+  {% if conclusion %}<p class="conclusion">{{ conclusion }}</p>{% endif %}
   <p>{{ d.info.nombre }} se juega {{ d.info.dias }} a las {{ d.info.hora }}. Aquí están la combinación ganadora
   más reciente{% if d.premios or d.actual.get('premios_detalle') %}, la tabla de premios por acierto{% endif %} y el archivo de sorteos anteriores.</p>
 </section>

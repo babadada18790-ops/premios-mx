@@ -2,6 +2,7 @@
 {% block cuerpo %}
 <section class="hero">
   <h1>Resultados de lotería de hoy en México</h1>
+  {% if conclusion %}<p class="conclusion">{{ conclusion }}</p>{% endif %}
   <p>Números ganadores de hoy de la Lotería Nacional: combinaciones de Melate, Revancha, Revanchita,
   Melate Retro, Chispazo, Tris y Gana Gato, con premios, frecuencia histórica y comprobador de boleto. Actualizado al {{ actualizado_pagina }} (hora del centro de México).</p>
 </section>
