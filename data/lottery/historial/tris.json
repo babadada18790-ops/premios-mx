@@ -1,5 +1,26 @@
 [
   {
+    "concurso": "37119",
+    "fecha": "2026-12-20",
+    "numeros": [
+      3,
+      5,
+      6,
+      0,
+      5
+    ],
+    "adicional": null,
+    "edicion": "Tris de las Tres",
+    "bolsa": "",
+    "hora_sorteo": "15:00",
+    "zona": "America/Mexico_City",
+    "verificado": false,
+    "fuentes": [
+      "contraste"
+    ],
+    "generado_en": "2026-12-20T21:55:59+00:00"
+  },
+  {
     "concurso": "37118",
     "edicion": "Tris Mediodía",
     "fecha": "2026-12-20",
@@ -13,7 +34,7 @@
     "adicional": null,
     "hora_sorteo": "13:00",
     "zona": "America/Mexico_City",
-    "generado_en": "2026-12-20T19:50:13+00:00",
+    "generado_en": "2026-12-20T21:55:59+00:00",
     "verificado": false,
     "fuentes": [
       "contraste"
