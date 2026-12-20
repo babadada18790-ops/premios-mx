@@ -1,16 +1,16 @@
 {
-  "concurso": "1695",
-  "fecha": "2026-12-15",
+  "concurso": "1696",
+  "fecha": "2026-12-19",
   "numeros": [
-    3,
     4,
-    5,
-    7,
-    9,
-    15,
-    13
+    12,
+    22,
+    26,
+    34,
+    35,
+    16
   ],
-  "adicional": 13,
+  "adicional": 16,
   "edicion": "",
   "bolsa": "",
   "hora_sorteo": "21:00",
@@ -19,5 +19,5 @@
   "fuentes": [
     "contraste"
   ],
-  "generado_en": "2026-12-20T03:39:35+00:00"
+  "generado_en": "2026-12-20T06:12:49+00:00"
 }
