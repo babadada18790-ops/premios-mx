@@ -16,8 +16,10 @@ Uso: python3 sites/lottery/build.py
 
 from __future__ import annotations
 
+import html as _html
 import json
 import os
+import re
 import shutil
 import zlib
 from bisect import bisect_right
@@ -1814,7 +1816,7 @@ def faq_sorteo(d: dict, s: dict) -> list[dict]:
     if s.get("adicional"):
         combinacion += f", con {s['adicional']} como número adicional"
     return [
-        {"p": f"¿Cuál fue la combinación ganadora del sorteo {s['concurso']}?",
+        {"p": f"¿Cuál fue la combinación ganadora del sorteo {s['concurso']} de {d['info']['nombre']}?",
          "r": f"{combinacion} ({d['info']['nombre']}, {fecha_media(s.get('fecha', ''))})."},
         {"p": "¿Hasta cuándo puedo cobrar un premio de este sorteo?",
          "r": "Sesenta días naturales contados desde el día siguiente al sorteo. Pasado ese plazo el premio "
@@ -1839,13 +1841,13 @@ def faq_estadisticas(info: dict) -> list[dict]:
 
 def faq_numero(n: int, info: dict) -> list[dict]:
     return [
-        {"p": f"¿El número {n} va a salir pronto?",
+        {"p": f"¿El número {n} de {info['nombre']} va a salir pronto?",
          "r": "No se puede saber. Los sorteos no tienen memoria: la probabilidad del número es la misma en "
               "cada sorteo, aunque lleve muchos sin aparecer."},
-        {"p": "¿Qué significa la ausencia que se muestra arriba?",
+        {"p": f"¿Qué significa la ausencia del número {n} en {info['nombre']}?",
          "r": "Es el número de sorteos consecutivos, contados desde el más reciente hacia atrás, en los que "
               "el número no apareció."},
-        {"p": f"¿Cómo se calcula la posición del número {n}?",
+        {"p": f"¿Cómo se calcula la posición del número {n} en {info['nombre']}?",
          "r": "Se ordenan todos los números del juego por número de apariciones, de mayor a menor. La "
               "posición indica el lugar que ocupa en ese ranking."},
     ]
@@ -1993,6 +1995,165 @@ def faq_hoy(info: dict) -> list[dict]:
         {"p": f"¿Dónde veo el resultado de {info['nombre']} de hoy?",
          "r": "En esta misma página: el resultado más reciente aparece arriba en cuanto la fuente lo "
               "confirma."},
+    ]
+
+
+def faq_respaldo(trabajo: dict) -> list[dict]:
+    """GEO central (2026-12-21): FAQ visible+schema para las páginas que no
+    traen faqs propios (premios, fecha, comprobar, histórico, legal).
+
+    Cada pregunta lleva el dato único de la página (juego, concurso, fecha,
+    mes o sección) para sobrevivir a la dedup global de preguntas, y cada
+    respuesta sale de los datos de esa página, nunca de una plantilla
+    genérica repetida. La sección visible la pinta base.html
+    (faq_central) y el FAQPage sale de esta misma lista."""
+    plantilla = trabajo["plantilla"]
+    extra = trabajo["extra"]
+    if plantilla == "L5_premios.html":
+        nombre = extra["d"]["info"]["nombre"]
+        s = extra["s"]
+        combinacion = ", ".join(str(n) for n in s["numeros"])
+        if s.get("adicional"):
+            combinacion += f" + adicional {s['adicional']}"
+        if extra["d"].get("premios"):
+            primera = extra["d"]["premios"][0]
+            return [
+                {"p": f"¿Cuánto paga el primer lugar de {nombre} (sorteo {s['concurso']})?",
+                 "r": f"La referencia de esta página para el primer lugar ({primera['aciertos']}) es "
+                      f"{primera['ultimo']} como último monto publicado, con promedio por ganador de "
+                      f"{primera['promedio']} y probabilidad de {primera['probabilidad']}. Son importes "
+                      f"de referencia por categoría, no el desglose cerrado del sorteo {s['concurso']}."},
+                {"p": f"¿Cuál fue la combinación del sorteo {s['concurso']} de {nombre}?",
+                 "r": f"{combinacion} ({fecha_media(s.get('fecha', ''))}). El monto por categoría se "
+                      f"reparte entre todos los ganadores de esa categoría, por eso cambia en cada sorteo."},
+            ]
+        detalle = s.get("premios_detalle") or []
+        primera = detalle[0] if detalle else {}
+        return [
+            {"p": f"¿Cuánto pagó el primer lugar del sorteo {s['concurso']} de {nombre}?",
+             "r": f"El premio individual del primer lugar ({primera.get('aciertos', '')}) fue "
+                  f"{primera.get('premio', '')}, con {primera.get('ganadores', '')} ganadores, según la "
+                  f"fuente de contraste."},
+            {"p": f"¿Cuál fue la combinación del sorteo {s['concurso']} de {nombre}?",
+             "r": f"{combinacion} ({fecha_media(s.get('fecha', ''))})."},
+        ]
+    if plantilla == "L4_fecha.html":
+        fecha = extra["fecha"]
+        deldia = extra["deldia"]
+        partes = []
+        for juego, lista in deldia.items():
+            for s in lista:
+                combinacion = ", ".join(str(n) for n in s["numeros"])
+                if s.get("adicional"):
+                    combinacion += f" + adicional {s['adicional']}"
+                partes.append(f"{JUEGOS[juego]['nombre']} #{s['concurso']}: {combinacion}")
+        return [
+            {"p": f"¿Qué sorteos se celebraron el {fecha_media(fecha)}?",
+             "r": (f"El {fecha_media(fecha)} se publicaron {len(partes)} resultados: "
+                   + "; ".join(partes) + ".") if partes else
+                  f"El {fecha_media(fecha)} todavía no hay resultados publicados en esta página; "
+                  "si un sorteo del día no aparece, la fuente aún no lo había publicado al actualizar."},
+            {"p": f"¿Cómo busco los resultados de otro día distinto al {fecha_media(fecha)}?",
+             "r": "Cambia la fecha en la barra de direcciones con el formato /fecha/AAAA-MM-DD/ o entra "
+                  "al histórico completo por juego y por año."},
+        ]
+    if plantilla == "L8_comprobar.html":
+        fijo = extra.get("juego_fijo")
+        datos = extra["datos"]
+        if fijo:
+            nombre = datos[fijo]["info"]["nombre"]
+            actual = datos[fijo]["actual"]
+            return [
+                {"p": f"¿Contra qué sorteos de {nombre} comprueba mi boleto esta página?",
+                 "r": f"Contra los últimos 30 sorteos de {nombre} publicados en este sitio; el más "
+                      f"reciente es el #{actual['concurso']} del {fecha_media(actual.get('fecha', ''))}. "
+                      "Todo se calcula en tu navegador, sin registro."},
+                {"p": f"¿El comprobador de {nombre} confirma oficialmente mi premio?",
+                 "r": f"No. El resultado es informativo: solo el organismo, con tu boleto físico de "
+                      f"{nombre}, puede confirmar un premio en un punto autorizado."},
+            ]
+        recientes = "; ".join(
+            f"{d['info']['nombre']} #{d['actual']['concurso']} "
+            f"({fecha_media(d['actual'].get('fecha', ''))})"
+            for d in datos.values() if d.get("actual"))
+        return [
+            {"p": "¿Contra qué sorteos comprueba mi boleto el comprobador?",
+             "r": f"Contra los últimos 30 sorteos de cada juego publicados en este sitio. Los más "
+                  f"recientes son: {recientes}. Todo se calcula en tu navegador, sin registro."},
+            {"p": "¿El comprobador confirma oficialmente mi premio?",
+             "r": "No. El resultado es informativo: solo el organismo, con tu boleto físico, puede "
+                  "confirmar un premio en un punto autorizado."},
+        ]
+    if plantilla == "L10_historico.html":
+        if "mes_filtro" in extra:
+            nombre = extra["d"]["info"]["nombre"]
+            mes_nombre = extra["mes_nombre"]
+            anio = extra["anio_filtro"]
+            sorteos_mes = extra["sorteos_mes"]
+            primero, ultimo = sorteos_mes[-1], sorteos_mes[0]
+            return [
+                {"p": f"¿Cuántos sorteos de {nombre} hubo en {mes_nombre} de {anio}?",
+                 "r": f"Hubo {len(sorteos_mes)} sorteos de {nombre} en {mes_nombre} de {anio}, del "
+                      f"#{primero['concurso']} ({fecha_media(primero.get('fecha', ''))}) al "
+                      f"#{ultimo['concurso']} ({fecha_media(ultimo.get('fecha', ''))}), cada uno con su "
+                      "combinación ganadora en esta página."},
+                {"p": f"¿Dónde veo el detalle de un sorteo de {nombre} de {mes_nombre} de {anio}?",
+                 "r": "Cada número de sorteo de la tabla enlaza a su ficha, con la combinación ganadora, "
+                      "la fecha y el enlace a los premios cuando están publicados."},
+            ]
+        if "anio_filtro" in extra:
+            nombre = extra["d"]["info"]["nombre"]
+            anio = extra["anio_filtro"]
+            return [
+                {"p": f"¿Cuántos sorteos de {nombre} hubo en {anio}?",
+                 "r": f"En {anio} se registraron {extra['total_anio']} sorteos de {nombre}, repartidos "
+                      f"en {len(extra['meses_resumen'])} meses; esta página enlaza al detalle de cada mes."},
+                {"p": f"¿Cómo consulto un mes concreto de {nombre} en {anio}?",
+                 "r": "Elige el mes en el resumen de esta página: cada mes lista sus sorteos con la "
+                      "combinación ganadora y el enlace a cada ficha."},
+            ]
+        if "d" in extra:
+            nombre = extra["d"]["info"]["nombre"]
+            sorteos = extra["d"]["sorteos"]
+            return [
+                {"p": f"¿Cuántos sorteos de {nombre} hay en el archivo histórico?",
+                 "r": f"El archivo de {nombre} registra {len(sorteos)} sorteos, del "
+                      f"#{sorteos[-1]['concurso']} ({fecha_media(sorteos[-1].get('fecha', ''))}) al "
+                      f"#{sorteos[0]['concurso']} ({fecha_media(sorteos[0].get('fecha', ''))}), "
+                      "ordenados por año y por mes."},
+                {"p": f"¿Cómo busco un resultado antiguo de {nombre} por fecha?",
+                 "r": f"Entra al año y al mes del sorteo desde esta página, o usa el archivo por fecha "
+                      f"con el formato /fecha/AAAA-MM-DD/ para ver todos los juegos de ese día."},
+            ]
+        datos = extra["datos"]
+        total = sum(len(d["sorteos"]) for d in datos.values())
+        por_juego = "; ".join(f"{d['info']['nombre']}: {len(d['sorteos'])}"
+                              for d in datos.values())
+        return [
+            {"p": "¿Cuántos sorteos hay en el histórico completo de Premios MX?",
+             "r": f"El archivo registra {total} sorteos en total ({por_juego}), cada uno con su "
+                  "combinación ganadora y su número de sorteo, ordenados por juego, año y mes."},
+            {"p": "¿Cómo busco un resultado histórico por fecha?",
+             "r": "Elige un día en el calendario de esta página o escribe la fecha en la barra de "
+                  "direcciones con el formato /fecha/AAAA-MM-DD/."},
+        ]
+    if plantilla == "L19_legal.html":
+        legal = extra["legal"]
+        return [
+            {"p": f"¿Qué cubre la página «{legal['nav']}» de {SITE_NAME}?",
+             "r": extra["descripcion"]},
+            {"p": f"¿Cuándo se actualizó la página «{legal['nav']}»?",
+             "r": f"La última actualización de esta página es del {legal['actualizado']}. "
+                  f"{SITE_NAME} es un sitio informativo independiente: no vende boletos ni acepta apuestas."},
+        ]
+    # Respaldo genérico: cualquier plantilla futura sin faqs recibe una FAQ
+    # con el título y la descripción únicos de la página.
+    return [
+        {"p": f"¿Qué muestra la página «{extra['titulo']}»?",
+         "r": extra["descripcion"]},
+        {"p": f"¿Cuándo se actualizó la página «{extra['titulo']}»?",
+         "r": f"La fecha de actualización de esta página es {trabajo['actualizado']}. La fuente de cada "
+              "dato se detalla en la página de fuentes del sitio."},
     ]
 
 
@@ -2291,13 +2452,19 @@ def build() -> dict:
             ensure_ascii=False, separators=(",", ":")),
     }
 
-    # Plantillas candidatas a conservar FAQPage (MX-J5 §4.1a): solo estas
-    # pueden emitir FAQPage, y solo con las preguntas que sobreviven a la
-    # dedup. El resto emite visible FAQ pero sin FAQPage en JSON-LD.
-    FAQ_CANDIDATAS = {"L1_home.html", "L2_juego.html", "L7_estadisticas.html",
-                      "L9_como_cobrar.html", "L12_generador.html",
-                      "L13_bolsa.html", "L15_metodologia.html",
-                      "L16_como_jugar.html"}
+    # GEO central (2026-12-21): TODAS las plantillas emiten FAQPage con las
+    # preguntas que sobreviven a la dedup global (MX-J5 §4.1a). Antes la
+    # lista blanca dejaba sin schema a sorteo/fecha/número/hoy/ayer/fuentes
+    # aunque el FAQ visible existiera; las preguntas llevan el dato único de
+    # la página (juego+concurso, número+juego, fecha, mes) para sobrevivir.
+    FAQ_CANDIDATAS = {"L1_home.html", "L2_juego.html", "L3_sorteo.html",
+                      "L4_fecha.html", "L5_premios.html", "L6_numero.html",
+                      "L7_estadisticas.html", "L8_comprobar.html",
+                      "L9_como_cobrar.html", "L10_historico.html",
+                      "L11_hoy.html", "L12_generador.html", "L13_bolsa.html",
+                      "L14_fuentes.html", "L15_metodologia.html",
+                      "L16_como_jugar.html", "L17_ayer.html",
+                      "L18_pendiente.html", "L19_legal.html"}
 
     def _procedencia(trabajo: dict) -> tuple[str, bool]:
         """Línea de procedencia (MX-J29 §4.7) + si va en el cuerpo (hub/sorteo)
@@ -2384,6 +2551,13 @@ def build() -> dict:
     def _ejecutar() -> dict:
         """Segundo pase: dedup de FAQ, ItemList, procedencia, JSON-LD y
         escritura. Devuelve el resumen de la dedup para build-info.json."""
+        # GEO central: las páginas sin faqs propios reciben el respaldo
+        # calculado desde sus datos únicos (visible en base.html vía
+        # faq_central, schema desde la misma lista).
+        for t in trabajos:
+            t["faq_central"] = not t["faqs"]
+            if t["faq_central"]:
+                t["faqs"] = faq_respaldo(t)
         # Dedup global de preguntas (MX-J5 §4.1a): una pregunta que aparece en
         # más de una página candidata se elimina de FAQPage en TODAS.
         conteo_preguntas: Counter = Counter()
@@ -2412,7 +2586,11 @@ def build() -> dict:
                    "noindex": NOINDEX or t["noindex_pagina"],
                    "actualizado_pagina": t["actualizado"],
                    "procedencia": procedencia,
-                   "procedencia_en_cuerpo": en_cuerpo}
+                   # GEO central: la procedencia (fuente + actualizado) va
+                   # arriba, bajo el H1, no en el pie. L2/L3 la pintan en su
+                   # plantilla; el resto la recibe inyectada abajo.
+                   "procedencia_en_cuerpo": True,
+                   "faq_central": t["faq_central"]}
             html = env.get_template(t["plantilla"]).render(
                 **ctx, ruta=ruta, canonical=canonical, migas=t["migas"],
                 faqs=t["faqs"],
@@ -2422,6 +2600,23 @@ def build() -> dict:
                                      publicado=t["publicado"],
                                      sin_migas=(t["plantilla"] == "L1_home.html")),
                 og=og, resultado_fecha=_resultado_fecha(t["extra"]), **t["extra"])
+            # GEO central: respuesta directa + corte (actualizado/fuente)
+            # bajo el H1 en toda página que no lo traiga. La respuesta es la
+            # descripción única de la página (con su dato: combinación,
+            # fecha, conteo); el corte es la procedencia ya calculada.
+            if "Respuesta directa" not in html and "</h1>" in html:
+                if t["plantilla"] == "L19_legal.html":
+                    corte = (f"Actualizado: {t['extra']['legal']['actualizado']}. "
+                             f"Fuente: información propia de {SITE_NAME}; el origen de los "
+                             "resultados se detalla en la página de fuentes.")
+                else:
+                    corte = procedencia
+                bloque = (f'<p class="respuesta-directa"><strong>Respuesta directa:</strong> '
+                          f'{_html.escape(t["extra"]["descripcion"])}</p>\n')
+                if not en_cuerpo:
+                    bloque += (f'<p class="chico texto-tenue geo-corte">'
+                               f'{_html.escape(corte)}</p>\n')
+                html = html.replace("</h1>", "</h1>\n" + bloque, 1)
             destino = (DIST / t["salida"].strip("/") / "index.html"
                        if t["salida"].strip("/") else DIST / "index.html")
             destino.parent.mkdir(parents=True, exist_ok=True)

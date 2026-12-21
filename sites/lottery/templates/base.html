@@ -96,6 +96,17 @@
 {% endif %}
 
 {% block cuerpo %}{% endblock %}
+{% if faq_central is defined and faq_central and faqs %}
+<section class="margen-arriba hoja faq" aria-labelledby="faq-central">
+  <h2 id="faq-central">Preguntas frecuentes</h2>
+  {% for f in faqs %}
+  <details>
+    <summary>{{ f.p }}</summary>
+    <p>{{ f.r }}</p>
+  </details>
+  {% endfor %}
+</section>
+{% endif %}
 </main>
 
 <footer class="pie">
