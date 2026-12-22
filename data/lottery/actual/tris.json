@@ -1,21 +1,21 @@
 {
-  "concurso": "37127",
-  "fecha": "2026-12-21",
+  "concurso": "37130",
+  "fecha": "2026-12-22",
   "numeros": [
+    4,
+    3,
     2,
     3,
-    1,
-    0,
-    4
+    0
   ],
   "adicional": null,
-  "edicion": "Tris Clásico",
+  "edicion": "Tris Extra",
   "bolsa": "",
-  "hora_sorteo": "21:00",
+  "hora_sorteo": "17:00",
   "zona": "America/Mexico_City",
   "verificado": false,
   "fuentes": [
     "contraste"
   ],
-  "generado_en": "2026-12-22T12:58:24+00:00"
+  "generado_en": "2026-12-22T23:52:19+00:00"
 }
