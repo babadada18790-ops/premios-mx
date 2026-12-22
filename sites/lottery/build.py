@@ -2224,7 +2224,135 @@ def hub_lectura(juego: str, d: dict, c1j: dict) -> list[str]:
             f"{'vez' if menos[1] == 1 else 'veces'}, el que menos. Son recuentos del "
             f"archivo y no anticipan el próximo sorteo.")
     parrafos.append(hub_diferencia(juego, info))
+    parrafos.extend(hub_exclusivo(juego, d))
     return parrafos
+
+
+def hub_exclusivo(juego: str, d: dict) -> list[str]:
+    """Sección calculada exclusiva de cada hub (2026-12-22): métricas que
+    solo tienen sentido en ESE juego, con redacción distinta por juego,
+    para bajar la similitud entre hubs (0.77-0.96). Todo sale del archivo
+    del propio juego; descriptivo, nunca predictivo."""
+    sorteos = d["sorteos"]
+    info = d["info"]
+    ultimos = sorteos[:100]
+    if len(ultimos) < 20:
+        return []
+    sumas = [sum(s["numeros"]) for s in ultimos]
+    suma_media = sum(sumas) / len(sumas)
+    if juego == "melate":
+        adicionales = [s["adicional"] for s in ultimos if s.get("adicional")]
+        frec_ad = Counter(adicionales)
+        ad_mas = max(frec_ad.items(), key=lambda kv: (kv[1], -kv[0])) if frec_ad else (0, 0)
+        bolsas = [(s["concurso"], s["bolsa_siguiente"]) for s in sorteos
+                  if (s.get("bolsa_siguiente") or "").strip()][:1]
+        bolsa_txt = (f" La última cifra de bolsa publicada para el sorteo siguiente es "
+                     f"{monto(bolsas[0][1])} (tras el sorteo #{bolsas[0][0]})."
+                     if bolsas else "")
+        return [f"En Melate el número adicional decide el primer lugar cuando se aciertan los seis "
+                f"principales: en los últimos {len(adicionales)} sorteos con adicional publicado, "
+                f"el adicional más repetido fue el {ad_mas[0]} ({ad_mas[1]} veces) y la suma media "
+                f"de la combinación principal fue {suma_media:.1f}.{bolsa_txt}"]
+    if juego == "revancha":
+        pares: Counter = Counter()
+        for s in sorteos[:200]:
+            nums = sorted(set(s["numeros"]))
+            for i in range(len(nums)):
+                for j in range(i + 1, len(nums)):
+                    pares[(nums[i], nums[j])] += 1
+        par_mas = max(pares.items(), key=lambda kv: (kv[1], -kv[0][0], -kv[0][1]))
+        pares_media = sum(sum(1 for n in s["numeros"] if n % 2 == 0) for s in ultimos) / len(ultimos)
+        return [f"Revancha se lee en parejas dentro del paquete Melate: en los últimos 200 sorteos "
+                f"la pareja que más veces salió junta fue {par_mas[0][0]}-{par_mas[0][1]} "
+                f"({par_mas[1]} veces), y cada combinación trajo en promedio {pares_media:.1f} "
+                f"números pares de seis. Es el recuento del archivo de Revancha, no una guía de juego."]
+    if juego == "revanchita":
+        rangos = [max(s["numeros"]) - min(s["numeros"]) for s in ultimos]
+        altos = sum(sum(1 for n in s["numeros"] if n > 40) for s in ultimos) / len(ultimos)
+        return [f"Revanchita, el tercer sorteo del paquete, tiende a repartir su combinación por "
+                f"toda la esfera de {info['esfera']}: en los últimos {len(ultimos)} sorteos la "
+                f"distancia media entre el número menor y el mayor fue {sum(rangos)/len(rangos):.1f} "
+                f"y cada combinación incluyó en promedio {altos:.1f} números mayores de 40."]
+    if juego == "melate_retro":
+        adicionales = [s["adicional"] for s in ultimos if s.get("adicional")]
+        return [f"Con su esfera de {info['esfera']}, Melate Retro concentra las sumas más bajas de "
+                f"la familia Melate: en los últimos {len(ultimos)} sorteos la suma media fue "
+                f"{suma_media:.1f}, con mínimo de {min(sumas)} y máximo de {max(sumas)}, y el "
+                f"adicional se publicó en {len(adicionales)} de esos sorteos."]
+    if juego == "chispazo":
+        ediciones = Counter((s.get("edicion") or "sin edición") for s in sorteos[:200])
+        detalle = ", ".join(f"{k}: {v}" for k, v in ediciones.most_common())
+        horas = Counter((s.get("hora_sorteo") or "") for s in sorteos[:200] if s.get("hora_sorteo"))
+        horas_txt = ", ".join(f"{h} h: {v}" for h, v in sorted(horas.items()))
+        return [f"Chispazo corre dos veces al día y su archivo reciente lo refleja: de los últimos "
+                f"200 sorteos registrados, por edición ({detalle}) y por hora ({horas_txt}). "
+                f"La suma media de sus cinco números en los últimos {len(ultimos)} sorteos fue "
+                f"{suma_media:.1f}, la más baja entre los juegos de bolas del sitio."]
+    if juego == "tris":
+        con_repetido = sum(1 for s in ultimos if len(set(s["numeros"])) < len(s["numeros"]))
+        primer_digito = Counter(s["numeros"][0] for s in ultimos if s["numeros"])
+        pd_mas = max(primer_digito.items(), key=lambda kv: (kv[1], -kv[0]))
+        return [f"En Tris cada posición es un dígito del 0 al 9 y puede repetirse: en los últimos "
+                f"{len(ultimos)} sorteos, {con_repetido} combinaciones trajeron al menos un dígito "
+                f"repetido y la suma media de los cinco dígitos fue {suma_media:.1f}. El primer "
+                f"dígito más frecuente en esa ventana fue el {pd_mas[0]} ({pd_mas[1]} veces)."]
+    # gana_gato
+    valores: Counter = Counter()
+    for s in ultimos:
+        valores.update(s["numeros"])
+    total_valores = sum(valores.values()) or 1
+    detalle = ", ".join(f"{v}: {valores.get(v, 0) * 100 // total_valores}%"
+                        for v in sorted(valores))
+    sin_ganador = sum(1 for s in sorteos
+                      if s.get("premios_detalle")
+                      and str(s["premios_detalle"][0].get("ganadores")) == "0")
+    con_detalle = sum(1 for s in sorteos if s.get("premios_detalle"))
+    return [f"Gana Gato se lee por posiciones del tablero, no por bolas: en los últimos "
+            f"{len(ultimos)} sorteos la distribución de valores publicados fue {detalle}. "
+            f"De los {con_detalle} sorteos con desglose de premios en el archivo, {sin_ganador} "
+            f"no tuvieron ganador de primer lugar (8 líneas)."]
+
+
+def _combinacion_texto(s: dict) -> str:
+    nums = ", ".join(str(n) for n in s["numeros"])
+    if s.get("adicional"):
+        nums += f" + adicional {s['adicional']}"
+    return nums
+
+
+def descripcion_hoy(info: dict, d: dict, es_de_hoy: bool) -> str:
+    """Descripción/respuesta directa de /hoy/ con la combinación vigente
+    (2026-12-22): número de sorteo, fecha y números, honesta si el último
+    resultado publicado aún no es de hoy. Tope 160 caracteres."""
+    actual = d["actual"]
+    if not actual:
+        return (f"Resultado de {info['nombre']} de hoy, cuenta regresiva para el próximo "
+                f"sorteo y el resultado del día anterior.")
+    base = (f"{'Resultado de hoy' if es_de_hoy else 'Último resultado publicado'} de "
+            f"{info['nombre']}: sorteo #{actual['concurso']} del "
+            f"{fecha_corta(actual.get('fecha', ''))}: {_combinacion_texto(actual)}.")
+    extra = " Próxima hora y cuenta regresiva en esta página."
+    return base + extra if len(base) + len(extra) <= 160 else base
+
+
+def descripcion_ayer(info: dict, ayer: dict) -> str:
+    """Descripción/respuesta directa de /ayer/ con los números del día
+    anterior (2026-12-22); si ese día no hubo sorteo, el más reciente
+    anterior, etiquetado como tal. Tope 160 caracteres."""
+    deldia = ayer.get("deldia") or []
+    if deldia:
+        partes = "; ".join(f"#{s['concurso']}: {_combinacion_texto(s)}" for s in deldia)
+        base = (f"Resultado de {info['nombre']} de ayer "
+                f"({fecha_corta(ayer['fecha_ayer'])}): {partes}.")
+        extra = " Consulta también el de hoy."
+        return base + extra if len(base) + len(extra) <= 160 else base[:160].rsplit(" ", 1)[0]
+    ultimo = ayer.get("ultimo")
+    if ultimo:
+        return (f"Aún no hay resultado de {info['nombre']} de ayer publicado; el más reciente anterior es el "
+                f"#{ultimo['concurso']} del {fecha_corta(ultimo.get('fecha', ''))}: "
+                f"{_combinacion_texto(ultimo)}.")
+    return (f"Resultados de {info['nombre']} del día anterior, con la combinación ganadora "
+            f"y la fecha exacta del sorteo.")
 
 
 def conclusion_hub(juego: str, d: dict, c1j: dict) -> str:
@@ -3003,8 +3131,7 @@ def build() -> dict:
                agenda_hoy=agenda_juego, pendientes_hoy=pendientes_hoy,
                hoy_texto=fecha_media(hoy_iso),
                titulo=f"{d['info']['nombre']} de hoy: resultado y próxima hora",
-               descripcion=f"Resultado de {d['info']['nombre']} de hoy, cuenta regresiva para el "
-                           f"próximo sorteo y el resultado del día anterior. Actualizado en cuanto se confirma el sorteo.")
+               descripcion=descripcion_hoy(d["info"], d, es_de_hoy))
 
     # --- L17 · Página "ayer" por juego -------------------------------------
     for juego, d in datos.items():
@@ -3016,8 +3143,7 @@ def build() -> dict:
                juego=juego, d=d, ayer=ayer, imagen=imagen(juego), contador_juego=juego,
                lastmod=(ayer.get("fecha_ayer") or "")[:10] or None,
                titulo=f"{d['info']['nombre']} de ayer: resultados del sorteo",
-               descripcion=f"Resultados de {d['info']['nombre']} del día anterior, con la combinación "
-                           f"ganadora y la fecha exacta del sorteo. Consulta también el resultado de hoy y su horario.")
+               descripcion=descripcion_ayer(d["info"], ayer))
 
     # --- L12 · Generador ---------------------------------------------------
     render("L12_generador.html", "/generador/",
