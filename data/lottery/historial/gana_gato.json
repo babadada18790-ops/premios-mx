@@ -1,5 +1,73 @@
 [
   {
+    "concurso": "3104",
+    "fecha": "2026-12-22",
+    "numeros": [
+      3,
+      3,
+      2,
+      1,
+      1,
+      1,
+      2,
+      3
+    ],
+    "adicional": null,
+    "edicion": "",
+    "bolsa": "",
+    "hora_sorteo": "21:00",
+    "zona": "America/Mexico_City",
+    "verificado": false,
+    "fuentes": [
+      "contraste"
+    ],
+    "generado_en": "2026-12-23T07:23:17+00:00",
+    "premios_detalle": [
+      {
+        "lugar": "1er",
+        "aciertos": "8 líneas",
+        "ganadores": 0,
+        "premio": "$0.00"
+      },
+      {
+        "lugar": "2ndo",
+        "aciertos": "6 líneas",
+        "ganadores": 7,
+        "premio": "$23,744.48"
+      },
+      {
+        "lugar": "3ro",
+        "aciertos": "5 líneas",
+        "ganadores": 40,
+        "premio": "$1,699.43"
+      },
+      {
+        "lugar": "4to",
+        "aciertos": "4 líneas",
+        "ganadores": 120,
+        "premio": "$1,209.26"
+      },
+      {
+        "lugar": "5to",
+        "aciertos": "3 líneas",
+        "ganadores": 839,
+        "premio": "$234.16"
+      },
+      {
+        "lugar": "6to",
+        "aciertos": "2 líneas",
+        "ganadores": 4592,
+        "premio": "$50.19"
+      },
+      {
+        "lugar": "7mo",
+        "aciertos": "1 línea",
+        "ganadores": 37057,
+        "premio": "$10.00"
+      }
+    ]
+  },
+  {
     "concurso": "3103",
     "fecha": "2026-12-19",
     "numeros": [
