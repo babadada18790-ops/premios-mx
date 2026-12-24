@@ -3,7 +3,7 @@
 <nav class="migas" aria-label="Ruta"><a href="/">Inicio</a> › <span>Cómo cobrar un premio</span></nav>
 
 <section class="hero">
-  <h1>Cómo cobrar un premio de lotería en México</h1>
+  {% if juego_fijo is defined and juego_fijo %}<h1>Cómo cobrar un premio de {{ datos[juego_fijo].info.nombre }} en México</h1>{% else %}<h1>Cómo cobrar un premio de lotería en México</h1>{% endif %}
   <p>Plazo, documentos y puntos de pago según el monto. Esta guía explica el trámite para cobrar un premio de
   los sorteos electrónicos y de los sorteos tradicionales. No explica cómo jugar ni dónde comprar boletos.</p>
 </section>

@@ -1520,16 +1520,16 @@ def miles(valor: str) -> str:
     return valor
 
 
-def titulo_sorteo(nombre: str, iso: str) -> str:
+def titulo_sorteo(nombre: str, iso: str, concurso: str = "") -> str:
     """Título de una página de sorteo, siempre ≤ 60 caracteres.
 
-    Mantiene las tres piezas que sí se buscan: nombre del juego, fecha larga en
-    español ("22 de noviembre de 2026") y la palabra "resultado". El sufijo
-    " y premios" se quitó en 2026-11-26 (P2-10): los 9.548 títulos que lo
-    llevaban rompían la uniformidad con Melate Retro (que ya era solo
-    ": resultado") y alargaban el título sin aportar búsquedas.
+    Nombre + concurso + fecha larga + "resultado". El concurso es obligatorio:
+    Tris sortea 5 veces al día y Chispazo 2, así que sin concurso los títulos
+    del mismo día eran idénticos (210 de 344 URLs del sitemap en grupos
+    duplicados, auditoría 2026-12-25) y GSC muestra búsquedas por concurso
+    ("chispazo 12396", "tris 36992").
     """
-    return f"{nombre} del {fecha_media(iso)}: resultado"
+    return f"{nombre} {concurso} del {fecha_media(iso)}: resultado"
 
 
 def descripcion_sorteo(nombre: str, s: dict) -> str:
@@ -2814,7 +2814,11 @@ def build() -> dict:
            bolsas_ultimas=bolsas_ultimas,
            fechas_recientes=fechas[:30],
            titulo=f"Resultados de lotería de hoy en México | {SITE_NAME}",
-           descripcion="Números ganadores de hoy de la Lotería Nacional: Melate, Chispazo, Tris, Melate Retro y Gana Gato, con premios por categoría y comprobador de boleto.")
+           descripcion=(f"Resultados de hoy: Tris #{datos['tris']['actual']['concurso']} "
+                        f"{'-'.join(str(n) for n in datos['tris']['actual']['numeros'])} y Melate "
+                        f"#{datos['melate']['actual']['concurso']} "
+                        f"{'-'.join(str(n) for n in datos['melate']['actual']['numeros'])}. "
+                        f"Chispazo, Retro y Gana Gato, con comprobador de boleto."))
 
     # --- L2 · Hub por juego -------------------------------------------------
     for juego, d in datos.items():
@@ -2873,7 +2877,7 @@ def build() -> dict:
                    # porque es lo que se teclea en México ("melate resultado 22 de
                    # noviembre"). El número de concurso solo no lo busca nadie fuera
                    # del propio boleto; se queda en la descripción y en el H1.
-                   titulo=titulo_sorteo(d['info']['nombre'], s.get('fecha', '')),
+                   titulo=titulo_sorteo(d['info']['nombre'], s.get('fecha', ''), s['concurso']),
                    descripcion=descripcion_sorteo(d['info']['nombre'], s))
             if (d["premios"] or s.get("premios_detalle")) and s["concurso"] == d["actual"]["concurso"]:
                 # OJO: data/premios/<juego>.json NO está indexado por concurso. Son
@@ -3005,8 +3009,8 @@ def build() -> dict:
                datos=datos, juego_fijo=juego,
                lastmod=fechas_estables["L9_como_cobrar.html"],
                titulo=f"Cómo cobrar un premio de {d['info']['nombre']}",
-               descripcion=f"Requisitos, plazo y puntos de pago para cobrar un premio de "
-                           f"{d['info']['nombre']} en México. Lleva el boleto original y una identificación oficial vigente a la mano.")
+               descripcion=f"Cómo cobrar un premio de {d['info']['nombre']}: plazo de 60 días, "
+                           f"requisitos y puntos de pago en México. Lleva el boleto original y una identificación oficial vigente.")
 
     # --- L10 · Histórico ---------------------------------------------------
     anios_por_juego = {
@@ -3183,8 +3187,10 @@ def build() -> dict:
            imagen=imagen("bolsa"), serie_bolsa=serie_bolsa,
            lastmod=(datos["melate"]["actual"].get("fecha") or "")[:10] or None,
            titulo=f"Bolsa acumulada de Melate | {SITE_NAME}",
-           descripcion="Cuánto ofrece el primer premio de Melate, Revancha y Revanchita, con la fecha "
-                       "de la última cifra publicada por la fuente. Serie histórica y próximo sorteo.")
+           descripcion=(f"Bolsa acumulada: Melate {bolsas_ultimas.get('melate', {}).get('valor', '')}, "
+                        f"Revancha {bolsas_ultimas.get('revancha', {}).get('valor', '')} y Revanchita "
+                        f"{bolsas_ultimas.get('revanchita', {}).get('valor', '')} (última cifra publicada "
+                        f"por la fuente). Serie histórica y próximo sorteo."))
 
     # --- L14 · Fuentes y metodología --------------------------------------
     render("L14_fuentes.html", "/fuentes/",
