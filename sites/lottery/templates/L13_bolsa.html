@@ -6,6 +6,13 @@
   <h1>Bolsa acumulada de Melate</h1>
   <p>Cuánto ofrece el primer premio en el siguiente sorteo, según la última cifra publicada por la fuente.
   Cada monto aparece con la fecha y el número de sorteo al que corresponde.</p>
+  {% set _bm = bolsas_siguientes.get('melate') if bolsas_siguientes is defined else None %}
+  {% if _bm and not _bm.actual_para_proximo %}
+  <p class="aviso"><strong>Fuente sin cifra nueva:</strong> la última bolsa publicada es la del sorteo
+  #{{ _bm.concurso }} del {{ _bm.fecha | fecha_media }}; desde entonces la fuente no ha publicado una
+  cifra nueva, así que no presentamos ese monto como la bolsa del próximo sorteo (#{{ _bm.siguiente }})
+  ni estimamos el monto actual.</p>
+  {% endif %}
 </section>
 
 {% set juegos_con_bolsa = ['melate', 'revancha', 'revanchita', 'melate_retro'] %}
