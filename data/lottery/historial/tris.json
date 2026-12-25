@@ -1,5 +1,89 @@
 [
   {
+    "concurso": "37146",
+    "fecha": "2026-12-25",
+    "numeros": [
+      3,
+      6,
+      6,
+      9,
+      2
+    ],
+    "adicional": null,
+    "edicion": "Tris de las Siete",
+    "bolsa": "",
+    "hora_sorteo": "19:00",
+    "zona": "America/Mexico_City",
+    "verificado": false,
+    "fuentes": [
+      "contraste"
+    ],
+    "generado_en": "2026-12-25T23:27:30+00:00"
+  },
+  {
+    "concurso": "37145",
+    "fecha": "2026-12-25",
+    "numeros": [
+      8,
+      4,
+      8,
+      3,
+      4
+    ],
+    "adicional": null,
+    "edicion": "Tris Extra",
+    "bolsa": "",
+    "hora_sorteo": "17:00",
+    "zona": "America/Mexico_City",
+    "verificado": false,
+    "fuentes": [
+      "contraste"
+    ],
+    "generado_en": "2026-12-25T23:27:30+00:00"
+  },
+  {
+    "concurso": "37144",
+    "fecha": "2026-12-25",
+    "numeros": [
+      6,
+      7,
+      6,
+      2,
+      6
+    ],
+    "adicional": null,
+    "edicion": "Tris de las Tres",
+    "bolsa": "",
+    "hora_sorteo": "15:00",
+    "zona": "America/Mexico_City",
+    "verificado": false,
+    "fuentes": [
+      "contraste"
+    ],
+    "generado_en": "2026-12-25T23:27:30+00:00"
+  },
+  {
+    "concurso": "37143",
+    "fecha": "2026-12-25",
+    "numeros": [
+      5,
+      2,
+      1,
+      2,
+      4
+    ],
+    "adicional": null,
+    "edicion": "Tris Mediodía",
+    "bolsa": "",
+    "hora_sorteo": "13:00",
+    "zona": "America/Mexico_City",
+    "verificado": false,
+    "fuentes": [
+      "contraste"
+    ],
+    "generado_en": "2026-12-25T23:27:30+00:00"
+  },
+  {
     "concurso": "37142",
     "fecha": "2026-12-24",
     "numeros": [
