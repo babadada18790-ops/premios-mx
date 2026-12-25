@@ -3187,7 +3187,7 @@ def build() -> dict:
            imagen=imagen("bolsa"), serie_bolsa=serie_bolsa,
            lastmod=(datos["melate"]["actual"].get("fecha") or "")[:10] or None,
            titulo=f"Bolsa acumulada de Melate | {SITE_NAME}",
-           descripcion=(f"Bolsa acumulada de Melate: última cifra publicada "
+           descripcion=(f"Bolsa de Melate: última cifra publicada "
                         f"{bolsas_ultimas.get('melate', {}).get('valor', '')} (sorteo "
                         f"#{bolsas_ultimas.get('melate', {}).get('concurso', '')}, "
                         f"{fecha_media(bolsas_ultimas.get('melate', {}).get('fecha', ''))}); "
