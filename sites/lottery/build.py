@@ -2421,8 +2421,14 @@ def titulo_hub(info: dict, actual: dict) -> str:
     # 2026-12-13 la actualización automática falló en cada pasada y el
     # sitio quedó congelado). La fecha sigue en el H1, la descripción
     # y el cuerpo del hub.
-    return (f"{info['nombre']} sorteo {actual['concurso']}: "
-            f"resultado y premios | Premios MX")
+    # 2026-12-26竞品精确量词对齐: resultados chispazo 246k/KD7、
+    # resultados melate 301k、resultados tris hoy 90.5k/tris de hoy。
+    # 期号保留(GSC期号词有展示)。标题<=60校验。
+    if info["slug"] == "tris":
+        return (f"Resultados Tris de hoy: sorteo {actual['concurso']} "
+                f"| Premios MX")
+    return (f"Resultados {info['nombre']} hoy: sorteo {actual['concurso']} "
+            f"| Premios MX")
 
 
 def descripcion_hub(juego: str, d: dict, bolsa_siguiente: dict | None,
@@ -2657,6 +2663,45 @@ def build() -> dict:
                      {"@type": "ListItem", "position": i, "url": f"{BASE_URL}{u}"}
                      for i, u in enumerate(items, 1)]}]
 
+    def _dataset(trabajo: dict) -> list[dict] | None:
+        """Dataset schema (GEO C标准 2026-12-26): solo páginas de archivo
+        histórico, con conteo y rango reales de esa página."""
+        if trabajo["plantilla"] != "L10_historico.html":
+            return None
+        extra = trabajo["extra"]
+        ruta = trabajo["ruta"]
+        if "datos" in extra:  # /historico/ principal
+            total = sum(len(d["sorteos"]) for d in extra["datos"].values())
+            nombre = "Resultados históricos de sorteos en México"
+            desc = (f"Archivo de {total} resultados de Melate, Revancha, "
+                    "Revanchita, Melate Retro, Chispazo, Tris y Gana Gato, "
+                    "por juego, año y mes, con combinación ganadora y "
+                    "número de sorteo.")
+        elif "d" in extra:
+            d = extra["d"]
+            nombre_juego = d["info"]["nombre"]
+            if "sorteos_mes" in extra:
+                total = len(extra["sorteos_mes"])
+                nombre = (f"{nombre_juego} histórico "
+                          f"{extra['mes_nombre']} {extra['anio_filtro']}")
+            elif "anio_filtro" in extra:
+                total = extra.get("total_anio") or 0
+                nombre = f"{nombre_juego} histórico {extra['anio_filtro']}"
+            else:
+                total = len(d["sorteos"])
+                nombre = f"{nombre_juego} histórico: resultados por año"
+            desc = (f"{total} resultados históricos de {nombre_juego} con "
+                    "combinación ganadora, número de sorteo y fecha.")
+        else:
+            return None
+        return [{"@type": "Dataset", "name": nombre, "description": desc,
+                 "url": f"{BASE_URL}{ruta}", "inLanguage": "es-MX",
+                 "creator": {"@type": "Organization",
+                             "@id": f"{BASE_URL}/#organization",
+                             "name": SITE_NAME, "url": f"{BASE_URL}/"},
+                 "variableMeasured": ["combinación ganadora",
+                                      "número de sorteo", "fecha"]}]
+
     def render(plantilla: str, salida: str, migas: list[tuple[str, str]],
                faqs: list[dict] | None = None, en_sitemap: bool = True,
                lastmod: str | None = None, noindex_pagina: bool = False,
@@ -2707,6 +2752,9 @@ def build() -> dict:
             jsonld_extra = list(t["extra"].get("jsonld_extra") or [])
             if itemlist:
                 jsonld_extra += itemlist
+            dataset = _dataset(t)
+            if dataset:
+                jsonld_extra += dataset
             procedencia, en_cuerpo = _procedencia(t)
             ruta, canonical = t["ruta"], f"{BASE_URL}{t['ruta']}"
             og = og_imagen(t["extra"].get("og_clave") or t["extra"].get("juego") or "home")
@@ -3034,7 +3082,7 @@ def build() -> dict:
            ultimos_20=ultimos_20,
            lastmod=fechas[0],
            resumen=None,
-           titulo=f"Histórico completo de sorteos en México | {SITE_NAME}",
+           titulo=f"Resultados históricos de México | {SITE_NAME}",
            descripcion=f"Archivo de {sum(len(d['sorteos']) for d in datos.values())} resultados por juego y por año: "
                        f"combinaciones ganadoras y número de sorteo de Melate, Retro, Chispazo, Tris y Gana Gato.")
     for juego, d in datos.items():
@@ -3058,8 +3106,8 @@ def build() -> dict:
                ultimos=d["sorteos"][:20],
                resumen=None,
                lastmod=(d["actual"].get("fecha") or "")[:10] or None,
-               titulo=f"Histórico de {nombre} por año",
-               descripcion=f"Archivo completo de {nombre}: {len(d['sorteos'])} sorteos año por año, con acceso "
+               titulo=f"{nombre} histórico: resultados por año | {SITE_NAME}",
+               descripcion=f"Resultados históricos de {nombre}: {len(d['sorteos'])} sorteos año por año, con acceso "
                            f"al detalle mes por mes. Combinación ganadora y número de sorteo.")
         for anio in anios:
             sorteos_anio = por_anio.get(anio, [])
@@ -3082,7 +3130,7 @@ def build() -> dict:
                    meses_resumen=resumen_meses, ultimos=sorteos_anio[:20],
                    total_anio=len(sorteos_anio),
                    resumen=resumen_anio(juego, anio, sorteos_anio, d),
-                   titulo=f"{nombre} {anio}: resultados por mes",
+                   titulo=f"{nombre} histórico {anio}: resultados por mes",
                    descripcion=f"Los {len(sorteos_anio)} sorteos de {nombre} de {anio}, mes por mes: "
                                f"combinación ganadora, número de sorteo y enlace a cada ficha. Consulta el archivo por mes y por sorteo.")
             anio_previo = str(int(anio) - 1)
@@ -3109,7 +3157,7 @@ def build() -> dict:
                        meses_resumen=resumen_meses, total_anio=len(sorteos_anio),
                        mismo_mes_previo=mismo_mes_previo,
                        resumen=None,
-                       titulo=f"{nombre} {mes_nombre} {anio}: resultados del mes",
+                       titulo=f"{nombre} histórico {mes_nombre} {anio}: resultados",
                        descripcion=f"Los {len(sorteos_mes)} resultados de {nombre} de {mes_nombre} de "
                                    f"{anio}: combinación ganadora y número de sorteo de cada uno. Consulta cada sorteo por su número y su fecha.")
 

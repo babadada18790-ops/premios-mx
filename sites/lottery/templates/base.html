@@ -156,6 +156,7 @@
     {% if procedencia is defined and procedencia and not procedencia_en_cuerpo %}
     <p class="pie-legal pie-procedencia">{{ procedencia }}</p>
     {% endif %}
+    <p class="pie-compartir"><a class="boton boton-wa" href="https://wa.me/?text={{ (titulo ~ ' ' ~ canonical) | urlencode }}" target="_blank" rel="noopener">Compartir por WhatsApp</a></p>
     <p class="pie-legal">© {{ anio }} {{ site }} · Información actualizada al {{ actualizado_pagina }} (hora del centro de México).
     Los datos se publican con fines informativos y estadísticos. Verifica siempre tu boleto en un punto autorizado.</p>
     <p class="pie-legal">Sitio independiente, no afiliado a Pronósticos para la Asistencia Pública ni a Lotería Nacional.</p>

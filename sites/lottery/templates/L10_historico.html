@@ -34,7 +34,7 @@
 
 {% if not (juego is defined) %}
 <section class="hero">
-  <h1>Histórico completo de sorteos en México</h1>
+  <h1>Resultados históricos de sorteos en México</h1>
   <p>Archivo por juego y por año con la combinación ganadora y el número de sorteo. Elige un juego para ver su
   archivo completo.</p>
 </section>
@@ -102,7 +102,7 @@
 
 {% elif not (anio_filtro is defined) %}
 <section class="hero">
-  <h1>Histórico de {{ d.info.nombre }}</h1>
+  <h1>{{ d.info.nombre }} histórico: resultados por año</h1>
   <p>Todo el archivo por año: {{ d.sorteos|length }} sorteos registrados del
   {{ d.sorteos[-1].fecha | fecha_media if d.sorteos else "—" }} al
   {{ d.sorteos[0].fecha | fecha_media if d.sorteos else "—" }}. Entra en un año para ver el detalle mes por mes.</p>
@@ -135,7 +135,7 @@
 
 {% elif not (mes_filtro is defined) %}
 <section class="hero">
-  <h1>Histórico de {{ d.info.nombre }} · {{ anio_filtro }}</h1>
+  <h1>{{ d.info.nombre }} histórico {{ anio_filtro }}</h1>
   <p>{{ total_anio }} sorteos en {{ anio_filtro }}, agrupados por mes. Elige un mes para ver las combinaciones completas.</p>
 </section>
 

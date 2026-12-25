@@ -3,7 +3,7 @@
 <nav class="migas" aria-label="Ruta"><a href="/">Inicio</a> › <span>{{ d.info.nombre }}</span></nav>
 
 <section class="hero">
-  <h1>Resultados de {{ d.info.nombre }}</h1>
+  <h1>Resultados {{ d.info.nombre }} de hoy</h1>
   {% if conclusion %}<p class="conclusion">{{ conclusion }}</p>{% endif %}
   <p>{{ d.info.nombre }} se juega {{ d.info.dias }} a las {{ d.info.hora }}. Aquí están la combinación ganadora
   más reciente{% if d.premios or d.actual.get('premios_detalle') %}, la tabla de premios por acierto{% endif %} y el archivo de sorteos anteriores.</p>
@@ -184,7 +184,7 @@
       </tbody>
     </table>
   </div>
-  <p><a href="/{{ d.info.slug }}/historico/">Ver el histórico completo de {{ d.info.nombre }}</a></p>
+  <p><a href="/{{ d.info.slug }}/historico/">{{ d.info.nombre }} histórico: ver todos los resultados por año</a></p>
 </section>
 
 <section class="margen-arriba" aria-labelledby="graficos">
