@@ -2896,7 +2896,7 @@ def build() -> dict:
                        titulo=f"Premios de {d['info']['nombre']}: cuánto paga cada acierto",
                        descripcion=(f"Cuánto paga cada categoría de {d['info']['nombre']}: "
                                    f"promedio por ganador, rango histórico y probabilidad "
-                                   f"de acertar en cada nivel. Datos de los últimos cien sorteos.")
+                                   f"de acertar en cada nivel. Datos de los últimos 100 sorteos.")
                                    if d["premios"] else
                                    f"Montos y ganadores por categoría del sorteo {s['concurso']} de "
                                    f"{d['info']['nombre']}, según la fuente de contraste. "
@@ -2960,8 +2960,8 @@ def build() -> dict:
                juego=juego, d=d,
                lastmod=(d["actual"].get("fecha") or "")[:10] or None,
                titulo=f"Estadísticas de {d['info']['nombre']}: frecuencia",
-               descripcion=f"Frecuencia histórica, números ausentes y combinaciones repetidas de "
-                           f"{d['info']['nombre']}. Datos descriptivos, no predicciones. Consulta gráficos y tablas por número.")
+               descripcion=f"Frecuencia histórica de {d['info']['nombre']} en {len(d['sorteos'])} sorteos del "
+                           f"archivo: números ausentes y combinaciones repetidas. Datos descriptivos, no predicciones.")
 
     # --- L8 · Comprobador --------------------------------------------------
     ver_30 = {j: d["sorteos"][:30] for j, d in datos.items()}
@@ -2977,7 +2977,7 @@ def build() -> dict:
            datos=datos, ver_30=ver_30, sorteos_json=sorteos_json,
            lastmod=fechas_estables["L8_comprobar.html"],
            titulo=f"Comprobar boleto de lotería en México | {SITE_NAME}",
-           descripcion="Compara tu boleto con la combinación ganadora de Melate, Chispazo, Tris, "
+           descripcion="Compara tu boleto con los últimos 30 sorteos de Melate, Chispazo, Tris, "
                        "Retro y Gana Gato. Resultado inmediato y gratuito, sin registro ni costo.")
     for juego in JUEGOS_ESTADISTICA:
         d = datos[juego]
@@ -3035,8 +3035,8 @@ def build() -> dict:
            lastmod=fechas[0],
            resumen=None,
            titulo=f"Histórico completo de sorteos en México | {SITE_NAME}",
-           descripcion="Archivo de resultados por juego y por año: combinaciones ganadoras y número "
-                       "de sorteo de Melate, Retro, Chispazo, Tris y Gana Gato. Consulta por fecha.")
+           descripcion=f"Archivo de {sum(len(d['sorteos']) for d in datos.values())} resultados por juego y por año: "
+                       f"combinaciones ganadoras y número de sorteo de Melate, Retro, Chispazo, Tris y Gana Gato.")
     for juego, d in datos.items():
         anios = sorted({(s.get("fecha") or "")[:4] for s in d["sorteos"] if s.get("fecha")},
                        reverse=True)
@@ -3059,8 +3059,8 @@ def build() -> dict:
                resumen=None,
                lastmod=(d["actual"].get("fecha") or "")[:10] or None,
                titulo=f"Histórico de {nombre} por año",
-               descripcion=f"Archivo completo de {nombre} año por año: cuántos sorteos hay en cada "
-                           f"uno y acceso al detalle mes por mes. Combinación ganadora y número de sorteo.")
+               descripcion=f"Archivo completo de {nombre}: {len(d['sorteos'])} sorteos año por año, con acceso "
+                           f"al detalle mes por mes. Combinación ganadora y número de sorteo.")
         for anio in anios:
             sorteos_anio = por_anio.get(anio, [])
             if not sorteos_anio:
@@ -3156,8 +3156,8 @@ def build() -> dict:
            datos=datos, imagen=imagen("generador"),
            lastmod=fechas_estables["L12_generador.html"],
            titulo=f"Generador de números al azar | {SITE_NAME}",
-           descripcion="Genera combinaciones al azar para Melate, Chispazo, Tris, Retro y Gana Gato. "
-                       "Sin registro, en tu navegador. Con números fijos si quieres conservar algunos.")
+           descripcion="Genera combinaciones al azar para 5 juegos: Melate, Chispazo, Tris, Retro y "
+                       "Gana Gato. Sin registro, en tu navegador, con números fijos si quieres.")
 
     # --- L13 · Bolsa acumulada --------------------------------------------
     bolsas = {}
@@ -3219,8 +3219,8 @@ def build() -> dict:
                juego=juego, d=d,
                lastmod=fechas_estables["L16_como_jugar.html"],
                titulo=f"Cómo jugar {d['info']['nombre']}: reglas y premios",
-               descripcion=f"Cuántos números se eligen en {d['info']['nombre']}, cuándo se sortea, "
-                           f"cuántas categorías hay y cómo se cobra un premio. Reglas oficiales, sin venta de boletos.")
+               descripcion=f"Cómo jugar {d['info']['nombre']} ({d['info']['precio']}): cuántos números se eligen, "
+                           f"cuándo se sortea y cómo se cobra un premio. Reglas oficiales, sin venta de boletos.")
 
     # --- L19 · Páginas institucionales -------------------------------------
     # Privacidad, quiénes somos, contacto y términos. No llevan FAQ ni datos del

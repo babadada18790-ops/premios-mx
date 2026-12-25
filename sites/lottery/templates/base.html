@@ -19,6 +19,8 @@
 <meta property="og:title" content="{{ titulo }}">
 <meta property="og:description" content="{{ descripcion }}">
 <meta property="og:url" content="{{ canonical }}">
+<meta name="twitter:title" content="{{ titulo }}">
+<meta name="twitter:description" content="{{ descripcion }}">
 {% if og is defined and og %}
 <meta property="og:image" content="{{ base_url }}{{ og.src }}">
 <meta property="og:image:width" content="{{ og.ancho }}">
@@ -31,7 +33,10 @@
 <meta property="og:image" content="{{ base_url }}{{ imagen.src }}">
 <meta property="og:image:width" content="{{ imagen.ancho }}">
 <meta property="og:image:height" content="{{ imagen.alto }}">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:alt" content="{{ titulo }}">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="{{ base_url }}{{ imagen.src }}">
 {% endif %}
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/assets/base.css">
