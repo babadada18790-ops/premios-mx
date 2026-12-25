@@ -3187,15 +3187,13 @@ def build() -> dict:
            imagen=imagen("bolsa"), serie_bolsa=serie_bolsa,
            lastmod=(datos["melate"]["actual"].get("fecha") or "")[:10] or None,
            titulo=f"Bolsa acumulada de Melate | {SITE_NAME}",
-           descripcion=(f"Bolsa acumulada de Melate y próximo sorteo: última cifra publicada por la "
-                        f"fuente, Melate {bolsas_ultimas.get('melate', {}).get('valor', '')} "
-                        f"(sorteo #{bolsas_ultimas.get('melate', {}).get('concurso', '')} del "
-                        f"{fecha_media(bolsas_ultimas.get('melate', {}).get('fecha', ''))}), Revancha "
-                        f"{bolsas_ultimas.get('revancha', {}).get('valor', '')} y Revanchita "
-                        f"{bolsas_ultimas.get('revanchita', {}).get('valor', '')}. "
-                        + ("Es la cifra del próximo sorteo. " if bolsas_ultimas.get('melate', {}).get('actual_para_proximo')
-                           else "La fuente no ha publicado una cifra nueva desde esa fecha; no se estima el monto actual. ")
-                        + "Serie histórica y próximo sorteo."))
+           descripcion=(f"Bolsa acumulada de Melate: última cifra publicada "
+                        f"{bolsas_ultimas.get('melate', {}).get('valor', '')} (sorteo "
+                        f"#{bolsas_ultimas.get('melate', {}).get('concurso', '')}, "
+                        f"{fecha_media(bolsas_ultimas.get('melate', {}).get('fecha', ''))}); "
+                        + ("es la del próximo sorteo. " if bolsas_ultimas.get('melate', {}).get('actual_para_proximo')
+                           else "fuente sin cifra nueva, sin estimar. ")
+                        + "Serie y próximo sorteo."))
 
     # --- L14 · Fuentes y metodología --------------------------------------
     render("L14_fuentes.html", "/fuentes/",
