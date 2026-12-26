@@ -1,0 +1,232 @@
+{
+ "actualizado": "2026-12-26T06:03:26.484643+00:00",
+ "fuente": "ESPN (mex.w.1)",
+ "grupos": [
+  {
+   "nombre": "Grupo 1",
+   "tabla": [
+    {
+     "equipo": "Monterrey",
+     "jj": 14,
+     "jg": 12,
+     "je": 1,
+     "jp": 1,
+     "gf": 50,
+     "gc": 16,
+     "pts": 37,
+     "dg": 34,
+     "pos": 1
+    },
+    {
+     "equipo": "Tigres UANL",
+     "jj": 14,
+     "jg": 11,
+     "je": 2,
+     "jp": 1,
+     "gf": 47,
+     "gc": 12,
+     "pts": 35,
+     "dg": 35,
+     "pos": 2
+    },
+    {
+     "equipo": "FC Juárez",
+     "jj": 14,
+     "jg": 10,
+     "je": 0,
+     "jp": 4,
+     "gf": 21,
+     "gc": 12,
+     "pts": 30,
+     "dg": 9,
+     "pos": 3
+    },
+    {
+     "equipo": "Toluca",
+     "jj": 14,
+     "jg": 8,
+     "je": 3,
+     "jp": 3,
+     "gf": 30,
+     "gc": 21,
+     "pts": 27,
+     "dg": 9,
+     "pos": 4
+    },
+    {
+     "equipo": "León",
+     "jj": 14,
+     "jg": 8,
+     "je": 1,
+     "jp": 5,
+     "gf": 23,
+     "gc": 20,
+     "pts": 25,
+     "dg": 3,
+     "pos": 5
+    },
+    {
+     "equipo": "Santos",
+     "jj": 14,
+     "jg": 7,
+     "je": 1,
+     "jp": 6,
+     "gf": 21,
+     "gc": 25,
+     "pts": 22,
+     "dg": -4,
+     "pos": 6
+    },
+    {
+     "equipo": "Cruz Azul",
+     "jj": 14,
+     "jg": 6,
+     "je": 0,
+     "jp": 8,
+     "gf": 18,
+     "gc": 27,
+     "pts": 18,
+     "dg": -9,
+     "pos": 7
+    },
+    {
+     "equipo": "Querétaro",
+     "jj": 14,
+     "jg": 2,
+     "je": 1,
+     "jp": 11,
+     "gf": 12,
+     "gc": 32,
+     "pts": 7,
+     "dg": -20,
+     "pos": 8
+    },
+    {
+     "equipo": "Atlante",
+     "jj": 14,
+     "jg": 2,
+     "je": 1,
+     "jp": 11,
+     "gf": 6,
+     "gc": 26,
+     "pts": 7,
+     "dg": -20,
+     "pos": 9
+    }
+   ]
+  },
+  {
+   "nombre": "Grupo 2",
+   "tabla": [
+    {
+     "equipo": "América",
+     "jj": 14,
+     "jg": 12,
+     "je": 1,
+     "jp": 1,
+     "gf": 63,
+     "gc": 13,
+     "pts": 37,
+     "dg": 50,
+     "pos": 1
+    },
+    {
+     "equipo": "Guadalajara",
+     "jj": 14,
+     "jg": 10,
+     "je": 0,
+     "jp": 4,
+     "gf": 33,
+     "gc": 16,
+     "pts": 30,
+     "dg": 17,
+     "pos": 2
+    },
+    {
+     "equipo": "Pumas UNAM",
+     "jj": 14,
+     "jg": 6,
+     "je": 2,
+     "jp": 6,
+     "gf": 23,
+     "gc": 25,
+     "pts": 20,
+     "dg": -2,
+     "pos": 3
+    },
+    {
+     "equipo": "Pachuca",
+     "jj": 14,
+     "jg": 6,
+     "je": 1,
+     "jp": 7,
+     "gf": 29,
+     "gc": 20,
+     "pts": 19,
+     "dg": 9,
+     "pos": 4
+    },
+    {
+     "equipo": "Atlético de San Luis",
+     "jj": 14,
+     "jg": 6,
+     "je": 1,
+     "jp": 7,
+     "gf": 25,
+     "gc": 29,
+     "pts": 19,
+     "dg": -4,
+     "pos": 5
+    },
+    {
+     "equipo": "Atlas",
+     "jj": 14,
+     "jg": 4,
+     "je": 5,
+     "jp": 5,
+     "gf": 14,
+     "gc": 28,
+     "pts": 17,
+     "dg": -14,
+     "pos": 6
+    },
+    {
+     "equipo": "Tijuana",
+     "jj": 14,
+     "jg": 3,
+     "je": 2,
+     "jp": 9,
+     "gf": 18,
+     "gc": 33,
+     "pts": 11,
+     "dg": -15,
+     "pos": 7
+    },
+    {
+     "equipo": "Puebla",
+     "jj": 14,
+     "jg": 1,
+     "je": 1,
+     "jp": 12,
+     "gf": 19,
+     "gc": 48,
+     "pts": 4,
+     "dg": -29,
+     "pos": 8
+    },
+    {
+     "equipo": "Necaxa",
+     "jj": 14,
+     "jg": 0,
+     "je": 1,
+     "jp": 13,
+     "gf": 5,
+     "gc": 54,
+     "pts": 1,
+     "dg": -49,
+     "pos": 9
+    }
+   ]
+  }
+ ]
+}

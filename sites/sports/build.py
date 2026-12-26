@@ -495,6 +495,19 @@ def build() -> dict:
     ]:
         render(plantilla, f"/{slug}/", titulo=titulo, descripcion=descripcion)
 
+    # S11 · Liga MX Femenil (2026-12-26: posiciones 14,8k KD3, tabla 2,4k DFS MX)
+    try:
+        femenil = cargar_json("femenil.json")
+    except Exception:
+        femenil = None
+    if femenil and femenil.get("grupos"):
+        lideres = " y ".join(
+            f"{g['tabla'][0]['equipo']} lidera el {g['nombre']} con {g['tabla'][0]['pts']} puntos"
+            for g in femenil["grupos"])
+        render("S11_femenil.html", "/liga-mx-femenil/", femenil=femenil, lideres=lideres,
+               titulo="Liga MX Femenil: tabla de posiciones y resultados",
+               descripcion="Tabla de posiciones de la Liga MX Femenil por grupo: puntos, partidos, goles y diferencia de los 18 equipos, calculada desde la fuente.")
+
     (DIST / "assets").mkdir(exist_ok=True)
     for f in ASSETS.iterdir():
         shutil.copy(f, DIST / "assets" / f.name)
