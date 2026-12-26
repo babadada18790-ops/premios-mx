@@ -2424,10 +2424,12 @@ def titulo_hub(info: dict, actual: dict) -> str:
     # 2026-12-26竞品精确量词对齐: resultados chispazo 246k/KD7、
     # resultados melate 301k、resultados tris hoy 90.5k/tris de hoy。
     # 期号保留(GSC期号词有展示)。标题<=60校验。
+    # 2026-12-26扩词: tris clasico de hoy 246k/KD59、chispazo de hoy
+    # 74k/KD5、melate de hoy 8.1k、gana gato de hoy 1.9k (DFS MX/es)。
     if info["slug"] == "tris":
-        return (f"Resultados Tris de hoy: sorteo {actual['concurso']} "
+        return (f"Tris Clásico de hoy: resultados sorteo {actual['concurso']} "
                 f"| Premios MX")
-    return (f"Resultados {info['nombre']} hoy: sorteo {actual['concurso']} "
+    return (f"Resultados {info['nombre']} de hoy: sorteo {actual['concurso']} "
             f"| Premios MX")
 
 
