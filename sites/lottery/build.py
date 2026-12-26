@@ -3239,10 +3239,7 @@ def build() -> dict:
            descripcion=(f"Bolsa acumulada: Melate {bolsas_ultimas.get('melate', {}).get('valor', '')}, "
                         f"Revancha {bolsas_ultimas.get('revancha', {}).get('valor', '')} y "
                         f"Revanchita {bolsas_ultimas.get('revanchita', {}).get('valor', '')} "
-                        f"(última cifra publicada, sorteo #{bolsas_ultimas.get('melate', {}).get('concurso', '')}); "
-                        + ("es la del próximo sorteo. " if bolsas_ultimas.get('melate', {}).get('actual_para_proximo')
-                           else "fuente sin cifra nueva, sin estimar. ")
-                        + "Serie y próximo sorteo."))
+                        f"(última cifra publicada, sorteo #{bolsas_ultimas.get('melate', {}).get('concurso', '')})."))
 
     # --- L14 · Fuentes y metodología --------------------------------------
     render("L14_fuentes.html", "/fuentes/",
