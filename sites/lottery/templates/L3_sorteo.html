@@ -262,7 +262,7 @@
     {% if previo %}<a href="/{{ d.info.slug }}/{{ previo.concurso }}/">Sorteo anterior: {{ previo.concurso }} ({{ previo.fecha | fecha_media }})</a>{% endif %}
   </p>
   <div class="lista-enlaces chico">
-    <a href="/{{ d.info.slug }}/historico/">Todos los sorteos de {{ d.info.nombre }}</a>
+    <a href="/{{ d.info.slug }}/historico/">{{ d.info.nombre }} histórico: todos los sorteos por año</a>
     <a href="/fecha/{{ s.fecha }}/">Todos los resultados del {{ s.fecha | fecha_media }}</a>
     <a href="/{{ d.info.slug }}/estadisticas/">Estadísticas de {{ d.info.nombre }}</a>
     <a href="/{{ d.info.slug }}/hoy/">Resultado de hoy</a>

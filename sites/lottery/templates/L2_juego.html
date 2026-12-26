@@ -38,6 +38,24 @@
   </div>
 </section>
 
+{% if ediciones_dia is defined and ediciones_dia|length > 1 %}
+<section class="margen-arriba hoja" aria-labelledby="ediciones-dia">
+  <h2 id="ediciones-dia">{{ d.info.nombre }} del {{ d.actual.fecha | fecha_media }}: todas las ediciones</h2>
+  <p>El {{ d.actual.fecha | fecha_media }} se celebraron {{ ediciones_dia|length }} sorteos de {{ d.info.nombre }}.
+  Aquí están todas las combinaciones ganadoras de ese día, en orden:</p>
+  <div class="tabla-envoltura"><table>
+    <caption>Ediciones de {{ d.info.nombre }} del {{ d.actual.fecha | fecha_media }}</caption>
+    <thead><tr><th>Edición</th><th>Sorteo</th><th>Combinación ganadora</th><th></th></tr></thead>
+    <tbody>{% for x in ediciones_dia %}
+      <tr><td>{{ x.get('edicion') or '—' }}</td><td>#{{ x.concurso }}</td>
+      <td>{% for n in x.numeros %}<span class="bola bola-chica bola-gris">{{ n }}</span> {% endfor %}</td>
+      <td><a href="/{{ d.info.slug }}/{{ x.concurso }}/">Ver</a></td></tr>{% endfor %}
+    </tbody></table></div>
+  <p class="chico"><a href="/{{ d.info.slug }}/ayer/">{{ d.info.nombre }} de ayer: todas las ediciones</a> ·
+  <a href="/{{ d.info.slug }}/historico/">{{ d.info.nombre }} histórico: resultados por año</a></p>
+</section>
+{% endif %}
+
 {% if lectura_hub is defined and lectura_hub %}
 <section class="margen-arriba hoja" aria-labelledby="lectura-hub">
   <h2 id="lectura-hub">Lectura de {{ d.info.nombre }}</h2>
@@ -168,12 +186,13 @@
   <div class="tabla-envoltura hoja">
     <table>
       <caption>Últimos {{ [d.sorteos|length, 15]|min }} sorteos</caption>
-      <thead><tr><th>Sorteo</th><th>Fecha</th><th>Combinación ganadora</th><th></th></tr></thead>
+      <thead><tr><th>Sorteo</th><th>Fecha</th><th>Edición</th><th>Combinación ganadora</th><th></th></tr></thead>
       <tbody>
         {% for s in d.sorteos[:15] %}
         <tr>
           <td>#{{ s.concurso }}</td>
           <td>{{ s.fecha | fecha_media }}</td>
+          <td>{{ s.get('edicion') or '—' }}</td>
           <td>
             {% for n in s.numeros %}<span class="bola bola-chica bola-gris">{{ n }}</span> {% endfor %}
             {% if s.get('adicional') %}<span class="bola bola-chica bola-adicional">{{ s.get('adicional') }}</span>{% endif %}

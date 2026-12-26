@@ -2877,6 +2877,7 @@ def build() -> dict:
                rango_bolsa=rango_bolsas(d),
                bolsa_siguiente=bolsas_ultimas.get(juego),
                siguiente_numero=siguientes[juego],
+               ediciones_dia=sorted([x for x in d["sorteos"] if (x.get("fecha") or "")[:10]==(d["actual"].get("fecha") or "")[:10]], key=lambda x: int(x["concurso"])),
                lectura_hub=hub_lectura(juego, d, c1[juego]),
                conclusion=conclusion_hub(juego, d, c1[juego]),
                lastmod=(d["actual"].get("fecha") or "")[:10] or None,
@@ -3235,10 +3236,10 @@ def build() -> dict:
            imagen=imagen("bolsa"), serie_bolsa=serie_bolsa,
            lastmod=(datos["melate"]["actual"].get("fecha") or "")[:10] or None,
            titulo=f"Bolsa acumulada de Melate | {SITE_NAME}",
-           descripcion=(f"Bolsa de Melate: última cifra publicada "
-                        f"{bolsas_ultimas.get('melate', {}).get('valor', '')} (sorteo "
-                        f"#{bolsas_ultimas.get('melate', {}).get('concurso', '')}, "
-                        f"{fecha_media(bolsas_ultimas.get('melate', {}).get('fecha', ''))}); "
+           descripcion=(f"Bolsa acumulada: Melate {bolsas_ultimas.get('melate', {}).get('valor', '')}, "
+                        f"Revancha {bolsas_ultimas.get('revancha', {}).get('valor', '')} y "
+                        f"Revanchita {bolsas_ultimas.get('revanchita', {}).get('valor', '')} "
+                        f"(última cifra publicada, sorteo #{bolsas_ultimas.get('melate', {}).get('concurso', '')}); "
                         + ("es la del próximo sorteo. " if bolsas_ultimas.get('melate', {}).get('actual_para_proximo')
                            else "fuente sin cifra nueva, sin estimar. ")
                         + "Serie y próximo sorteo."))
