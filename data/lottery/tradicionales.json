@@ -1,0 +1,527 @@
+{
+ "progol": {
+  "sorteos": [
+   {
+    "concurso": "2364",
+    "fecha": "2026-12-21",
+    "combinacion": [
+     "V",
+     "V",
+     "L",
+     "L",
+     "E",
+     "V",
+     "V",
+     "E",
+     "L",
+     "V",
+     "V",
+     "E",
+     "V",
+     "E"
+    ]
+   },
+   {
+    "concurso": "2363",
+    "fecha": "2026-12-14",
+    "combinacion": [
+     "L",
+     "E",
+     "E",
+     "V",
+     "E",
+     "V",
+     "L",
+     "E",
+     "L",
+     "V",
+     "E",
+     "V",
+     "V",
+     "L"
+    ]
+   },
+   {
+    "concurso": "2362",
+    "fecha": "2026-12-07",
+    "combinacion": [
+     "E",
+     "L",
+     "L",
+     "V",
+     "L",
+     "E",
+     "E",
+     "L",
+     "V",
+     "V",
+     "V",
+     "L",
+     "E",
+     "V"
+    ]
+   },
+   {
+    "concurso": "2361",
+    "fecha": "2026-11-30",
+    "combinacion": [
+     "V",
+     "E",
+     "L",
+     "L",
+     "V",
+     "V",
+     "E",
+     "L",
+     "E",
+     "L",
+     "V",
+     "E",
+     "L",
+     "L"
+    ]
+   },
+   {
+    "concurso": "2360",
+    "fecha": "2026-11-23",
+    "combinacion": [
+     "E",
+     "L",
+     "V",
+     "V",
+     "L",
+     "L",
+     "E",
+     "L",
+     "V",
+     "V",
+     "V",
+     "E",
+     "E",
+     "V"
+    ]
+   },
+   {
+    "concurso": "2359",
+    "fecha": "2026-11-16",
+    "combinacion": [
+     "V",
+     "L",
+     "L",
+     "L",
+     "L",
+     "V",
+     "L",
+     "V",
+     "L",
+     "L",
+     "E",
+     "V",
+     "L",
+     "E"
+    ]
+   },
+   {
+    "concurso": "2358",
+    "fecha": "2026-11-09",
+    "combinacion": [
+     "V",
+     "V",
+     "V",
+     "L",
+     "E",
+     "E",
+     "V",
+     "V",
+     "L",
+     "E",
+     "E",
+     "E",
+     "L",
+     "L"
+    ]
+   },
+   {
+    "concurso": "2357",
+    "fecha": "2026-11-02",
+    "combinacion": [
+     "V",
+     "L",
+     "E",
+     "V",
+     "L",
+     "L",
+     "V",
+     "L",
+     "L",
+     "V",
+     "V",
+     "L",
+     "L",
+     "L"
+    ]
+   },
+   {
+    "concurso": "2356",
+    "fecha": "2026-10-26",
+    "combinacion": [
+     "V",
+     "E",
+     "V",
+     "E",
+     "V",
+     "V",
+     "E",
+     "V",
+     "V",
+     "V",
+     "V",
+     "E",
+     "E",
+     "V"
+    ]
+   },
+   {
+    "concurso": "2355",
+    "fecha": "2026-10-19",
+    "combinacion": [
+     "V",
+     "L",
+     "V",
+     "V",
+     "E",
+     "V",
+     "L",
+     "L",
+     "V",
+     "V",
+     "E",
+     "E",
+     "L",
+     "E"
+    ]
+   },
+   {
+    "concurso": "2354",
+    "fecha": "2026-10-12",
+    "combinacion": [
+     "L",
+     "L",
+     "E",
+     "E",
+     "E",
+     "E",
+     "E",
+     "L",
+     "V",
+     "L",
+     "E",
+     "L",
+     "L",
+     "L"
+    ]
+   },
+   {
+    "concurso": "2353",
+    "fecha": "2026-10-05",
+    "combinacion": [
+     "L",
+     "L",
+     "L",
+     "L",
+     "L",
+     "E",
+     "V",
+     "L",
+     "V",
+     "V",
+     "E",
+     "V",
+     "V",
+     "L"
+    ]
+   },
+   {
+    "concurso": "2352",
+    "fecha": "2026-09-28",
+    "combinacion": [
+     "E",
+     "V",
+     "V",
+     "E",
+     "L",
+     "L",
+     "E",
+     "V",
+     "V",
+     "V",
+     "V",
+     "L",
+     "V",
+     "V"
+    ]
+   },
+   {
+    "concurso": "2351",
+    "fecha": "2026-09-21",
+    "combinacion": [
+     "E",
+     "L",
+     "L",
+     "E",
+     "E",
+     "E",
+     "L",
+     "E",
+     "V",
+     "E",
+     "V",
+     "L",
+     "V",
+     "V"
+    ]
+   },
+   {
+    "concurso": "2350",
+    "fecha": "2026-09-14",
+    "combinacion": [
+     "V",
+     "L",
+     "L",
+     "V",
+     "V",
+     "L",
+     "E",
+     "V",
+     "E",
+     "L",
+     "E",
+     "L",
+     "V",
+     "L"
+    ]
+   }
+  ],
+  "revancha": [
+   {
+    "concurso": "2364",
+    "fecha": "2026-12-21",
+    "combinacion": [
+     "L",
+     "V",
+     "L",
+     "V",
+     "L",
+     "E",
+     "V"
+    ]
+   },
+   {
+    "concurso": "2363",
+    "fecha": "2026-12-14",
+    "combinacion": [
+     "L",
+     "V",
+     "V",
+     "E",
+     "V",
+     "L",
+     "L"
+    ]
+   },
+   {
+    "concurso": "2362",
+    "fecha": "2026-12-07",
+    "combinacion": [
+     "V",
+     "V",
+     "E",
+     "E",
+     "L",
+     "L",
+     "V"
+    ]
+   },
+   {
+    "concurso": "2361",
+    "fecha": "2026-11-30",
+    "combinacion": [
+     "L",
+     "E",
+     "E",
+     "E",
+     "E",
+     "V",
+     "L"
+    ]
+   },
+   {
+    "concurso": "2360",
+    "fecha": "2026-11-23",
+    "combinacion": [
+     "L",
+     "E",
+     "L",
+     "V",
+     "L",
+     "L",
+     "L"
+    ]
+   },
+   {
+    "concurso": "2359",
+    "fecha": "2026-11-16",
+    "combinacion": [
+     "L",
+     "V",
+     "L",
+     "L",
+     "E",
+     "L",
+     "L"
+    ]
+   },
+   {
+    "concurso": "2358",
+    "fecha": "2026-11-09",
+    "combinacion": [
+     "V",
+     "E",
+     "V",
+     "V",
+     "E",
+     "E",
+     "L"
+    ]
+   },
+   {
+    "concurso": "2357",
+    "fecha": "2026-11-02",
+    "combinacion": [
+     "E",
+     "L",
+     "L",
+     "L",
+     "L",
+     "L",
+     "L"
+    ]
+   },
+   {
+    "concurso": "2356",
+    "fecha": "2026-10-26",
+    "combinacion": [
+     "L",
+     "V",
+     "L",
+     "E",
+     "L",
+     "E",
+     "E"
+    ]
+   },
+   {
+    "concurso": "2355",
+    "fecha": "2026-10-19",
+    "combinacion": [
+     "E",
+     "E",
+     "E",
+     "L",
+     "V",
+     "E",
+     "V"
+    ]
+   },
+   {
+    "concurso": "2354",
+    "fecha": "2026-10-12",
+    "combinacion": [
+     "E",
+     "E",
+     "V",
+     "E",
+     "V",
+     "E",
+     "E"
+    ]
+   },
+   {
+    "concurso": "2353",
+    "fecha": "2026-10-05",
+    "combinacion": [
+     "L",
+     "V",
+     "L",
+     "L",
+     "L",
+     "E",
+     "L"
+    ]
+   },
+   {
+    "concurso": "2352",
+    "fecha": "2026-09-28",
+    "combinacion": [
+     "V",
+     "L",
+     "L",
+     "V",
+     "V",
+     "V",
+     "V"
+    ]
+   },
+   {
+    "concurso": "2351",
+    "fecha": "2026-09-21",
+    "combinacion": [
+     "L",
+     "V",
+     "L",
+     "L",
+     "L",
+     "V",
+     "V"
+    ]
+   },
+   {
+    "concurso": "2350",
+    "fecha": "2026-09-14",
+    "combinacion": [
+     "V",
+     "L",
+     "E",
+     "L",
+     "L",
+     "V",
+     "E"
+    ]
+   }
+  ]
+ },
+ "sorteo_mayor": {
+  "sorteos": [
+   {
+    "concurso": "4040",
+    "fecha": "2026-12-15",
+    "billete": "52414",
+    "terminacion": "4"
+   }
+  ]
+ },
+ "sorteo_superior": {
+  "sorteos": [
+   {
+    "concurso": "2907",
+    "fecha": "2026-12-18",
+    "billete": "10048",
+    "terminacion": "8"
+   }
+  ]
+ },
+ "fuentes": [
+  "loterianacional.gob.mx",
+  "resultados-loterias.eluniversal.com.mx"
+ ]
+}

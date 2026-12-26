@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block cuerpo %}
+<nav class="migas" aria-label="Ruta"><a href="/">Inicio</a> › <span>{{ p.nombre }}</span></nav>
+<section class="hero">
+  <h1>Resultados {{ p.nombre }}: {{ ultimo_texto }}</h1>
+  <p><strong>Respuesta directa:</strong> el último {{ p.nombre }} es el concurso
+  {{ ultimo.concurso }} del {{ ultimo_fecha }}: <strong>{{ ultimo_texto }}</strong>.
+  Cotejado número por número entre el panel oficial de Lotería Nacional y El Universal.</p>
+  <p class="chico">Sitio informativo independiente: no vendemos boletos ni recibimos apuestas.
+  {% if clave == "progol" %}Progol es la quiniela de fútbol: L = local, E = empate, V = visitante,
+  en 14 partidos; la Revancha son 7 partidos más.{% else %}El billete ganador es el primer premio;
+  la terminación es su último dígito.{% endif %}</p>
+</section>
+<section class="margen-arriba hoja">
+  <h2>{{ p.nombre }}: últimos resultados</h2>
+  <div class="tabla-envoltura"><table>
+    <caption>Concursos recientes de {{ p.nombre }} con fecha y combinación ganadora</caption>
+    <thead><tr><th>Concurso</th><th>Fecha</th><th>{% if clave == "progol" %}Quiniela ganadora (14){% else %}Billete ganador{% endif %}</th>{% if clave != "progol" %}<th>Terminación</th>{% endif %}</tr></thead>
+    <tbody>
+    {% for s in sorteos %}
+      <tr><td>{{ s.concurso }}</td><td>{{ s.fecha_texto }}</td>
+      <td>{% if clave == "progol" %}{{ s.combinacion | join(" ") }}{% else %}{{ s.billete }}{% endif %}</td>
+      {% if clave != "progol" %}<td>{{ s.terminacion }}</td>{% endif %}</tr>
+    {% endfor %}
+    </tbody></table></div>
+  {% if revancha %}
+  <h2>Progol Revancha: últimos resultados</h2>
+  <div class="tabla-envoltura"><table>
+    <caption>Concursos recientes de Progol Revancha (7 partidos)</caption>
+    <thead><tr><th>Concurso</th><th>Fecha</th><th>Quiniela ganadora (7)</th></tr></thead>
+    <tbody>{% for s in revancha %}<tr><td>{{ s.concurso }}</td><td>{{ s.fecha_texto }}</td><td>{{ s.combinacion | join(" ") }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+  {% endif %}
+  <p class="chico texto-tenue">Fuentes: panel oficial de
+  <a href="https://loterianacional.gob.mx/Home/Resultados" rel="nofollow noopener">Lotería Nacional</a>
+  cruzado con El Universal. Si las dos fuentes no coinciden, no se publica. Ver
+  <a href="/metodologia/">metodología</a> y <a href="/sorteos/">calendario de sorteos</a>.</p>
+</section>
+{% if faqs %}
+<section class="margen-arriba hoja faq"><h2>Preguntas frecuentes</h2>
+{% for f in faqs %}<details><summary>{{ f.p }}</summary><p>{{ f.r }}</p></details>{% endfor %}
+</section>{% endif %}
+{% endblock %}

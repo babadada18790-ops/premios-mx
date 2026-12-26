@@ -1975,10 +1975,9 @@ def faq_sorteos() -> list[dict]:
               "esta página. El resultado aparece en cuanto la combinación queda confirmada, "
               "y el histórico completo está en el archivo por año de cada juego."},
         {"p": "¿El calendario incluye el Sorteo Mayor, el Superior y el Zodiaco?",
-         "r": "Esos sorteos tradicionales con billete tienen su propia página en el sitio, "
-              "pero todavía no publicamos sus combinaciones ganadoras porque no tenemos una "
-              "fuente que podamos cotejar número por número. Cada página declara el estado "
-              "de su archivo."},
+         "r": "Sí: publicamos el billete ganador del Sorteo Mayor y el Superior y la quiniela "
+              "de Progol, cotejados entre el panel oficial y El Universal. El Zodiaco sigue "
+              "en preparación hasta tener ese cotejo fresco."},
         {"p": "¿Premios MX vende boletos de la Lotería Nacional?",
          "r": "No. Es un sitio informativo independiente: publica calendario, resultados e "
               "histórico, pero no vende boletos ni recibe apuestas."},
@@ -2016,6 +2015,32 @@ def faq_ayer(info: dict, ayer: dict) -> list[dict]:
               f"queda confirmada."},
         {"p": "¿Cuánto tiempo tengo para cobrar un premio?",
          "r": "El plazo es de 60 días naturales contados desde el día siguiente al sorteo."},
+    ]
+
+
+def faq_tradicional(clave: str, p: dict, ultimo: dict) -> list[dict]:
+    if clave == "progol":
+        return [
+            {"p": f"¿Cuál fue la quiniela ganadora del Progol {ultimo['concurso']}?",
+             "r": "La combinación oficial del concurso " + ultimo["concurso"] + " fue "
+                  + " ".join(ultimo["combinacion"]) + " (L local, E empate, V visitante), "
+                  "cotejada entre Lotería Nacional y El Universal."},
+            {"p": "¿Qué significan L, E y V en el Progol?",
+             "r": "L es victoria del equipo local, E empate y V victoria del visitante, "
+                  "en los 14 partidos de la quiniela; la Revancha cubre 7 partidos."},
+            {"p": "¿Premios MX vende quinielas de Progol?",
+             "r": "No. Es un sitio informativo: publica resultados cotejados, sin venta ni apuestas."},
+        ]
+    return [
+        {"p": f"¿Cuál fue el billete ganador del {p['nombre']} {ultimo['concurso']}?",
+         "r": f"El primer premio del concurso {ultimo['concurso']} fue el billete "
+              f"{ultimo['billete']}, terminación {ultimo['terminacion']}, cotejado entre "
+              "el panel oficial de Lotería Nacional y El Universal."},
+        {"p": f"¿Qué es la terminación del {p['nombre']}?",
+         "r": "Es el último dígito del billete ganador; varios premios menores se pagan "
+              "por terminación según la lista oficial de premios."},
+        {"p": f"¿Premios MX vende billetes del {p['nombre']}?",
+         "r": "No. Es un sitio informativo independiente: no vende billetes ni recibe apuestas."},
     ]
 
 
@@ -2645,7 +2670,8 @@ def build() -> dict:
                       "L14_fuentes.html", "L15_metodologia.html",
                       "L16_como_jugar.html", "L17_ayer.html",
                       "L18_pendiente.html", "L19_legal.html",
-                      "L20_pronosticos_tris.html", "L21_sorteos.html"}
+                      "L20_pronosticos_tris.html", "L21_sorteos.html",
+                      "L22_tradicional.html"}
 
     def _procedencia(trabajo: dict) -> tuple[str, bool]:
         """Línea de procedencia (MX-J29 §4.7) + si va en el cuerpo (hub/sorteo)
@@ -3230,7 +3256,7 @@ def build() -> dict:
                es_de_hoy=es_de_hoy, esperando_hoy=esperando_hoy,
                agenda_hoy=agenda_juego, pendientes_hoy=pendientes_hoy,
                hoy_texto=fecha_media(hoy_iso),
-               titulo=f"{d['info']['nombre']} de hoy: resultado y próxima hora",
+               titulo=f"{d['info']['nombre']} de hoy {hoy_iso[8:10]}/{hoy_iso[5:7]}: resultado y hora",
                descripcion=descripcion_hoy(d["info"], d, es_de_hoy))
 
     # --- L17 · Página "ayer" por juego -------------------------------------
@@ -3242,7 +3268,7 @@ def build() -> dict:
                faqs=faq_ayer(d["info"], ayer),
                juego=juego, d=d, ayer=ayer, imagen=imagen(juego), contador_juego=juego,
                lastmod=(ayer.get("fecha_ayer") or "")[:10] or None,
-               titulo=f"{d['info']['nombre']} de ayer: resultados del sorteo",
+               titulo=f"{d['info']['nombre']} de ayer {(ayer.get('fecha_ayer') or '')[8:10]}/{(ayer.get('fecha_ayer') or '')[5:7]}: resultados",
                descripcion=descripcion_ayer(d["info"], ayer))
 
     # --- L12 · Generador ---------------------------------------------------
@@ -3355,7 +3381,36 @@ def build() -> dict:
     # --- L18 · Sorteos tradicionales en preparación ------------------------
     # MX-J18: noindex,follow + fuera del sitemap + flip automático cuando el
     # juego tenga un sorteo verificado (la regla se evalúa en cada build).
+    _trad = {}
+    _trad_path = DATA / "tradicionales.json"
+    if _trad_path.exists():
+        try:
+            _trad = json.loads(_trad_path.read_text(encoding="utf-8"))
+        except Exception:
+            _trad = {}
     for clave, p_info in JUEGOS_PENDIENTES.items():
+        _td = _trad.get(clave) or {}
+        if _td.get("sorteos"):
+            _sorteos = [{**x, "fecha_texto": fecha_media(x["fecha"])} for x in _td["sorteos"]]
+            _rev = [{**x, "fecha_texto": fecha_media(x["fecha"])} for x in _td.get("revancha", [])]
+            _u = _sorteos[0]
+            _u_texto = (" ".join(_u["combinacion"]) if clave == "progol"
+                        else f"billete {_u['billete']}")
+            render("L22_tradicional.html", f"/{p_info['slug']}/",
+                   migas=[("Inicio", "/"), (p_info["nombre"], f"/{p_info['slug']}/")],
+                   faqs=faq_tradicional(clave, p_info, _u),
+                   juego=clave, clave=clave, p=p_info, og_clave="home",
+                   acento_pagina=p_info["color"], sorteos=_sorteos, revancha=_rev,
+                   ultimo=_u, ultimo_texto=_u_texto,
+                   ultimo_fecha=fecha_media(_u["fecha"]),
+                   lastmod=_u["fecha"],
+                   titulo=(f"Resultados Progol {_u['concurso']}: quiniela ganadora"
+                           if clave == "progol" else
+                           f"{p_info['nombre']} {_u['concurso']}: billete {_u['billete']}"),
+                   descripcion=(f"Resultados {p_info['nombre']} concurso {_u['concurso']} "
+                                f"({fecha_media(_u['fecha'])}): {_u_texto}, cotejado con la "
+                                "fuente oficial. Últimos concursos y cómo se verifica."))
+            continue
         _flip = clave in datos and datos[clave]["sorteos"]
         render("L18_pendiente.html", f"/{p_info['slug']}/",
                migas=[("Inicio", "/"), (p_info["nombre"], f"/{p_info['slug']}/")],
