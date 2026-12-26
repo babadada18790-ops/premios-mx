@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+{% block cuerpo %}
+<nav class="migas" aria-label="Ruta">
+  <a href="/">Inicio</a> › <a href="/tris/">Tris</a> › <span>Pronósticos</span>
+</nav>
+
+<section class="hero">
+  <h1>Pronósticos Tris: dígitos calientes, fríos y ausentes</h1>
+  <p><strong>Respuesta directa:</strong> ningún pronóstico puede predecir el próximo Tris: cada
+  sorteo es independiente y todas las combinaciones tienen la misma probabilidad. Lo que sí se puede
+  medir es el pasado: sobre {{ d.stats.total_sorteos }} sorteos del archivo
+  ({{ d.stats.desde | fecha_media }} a {{ d.stats.hasta | fecha_media }}), el dígito más frecuente
+  es el {{ d.stats.calientes[0].numero }} ({{ d.stats.calientes[0].veces }} veces) y el menos
+  frecuente el {{ d.stats.frios[0].numero }} ({{ d.stats.frios[0].veces }} veces). Esta página
+  ordena esa frecuencia para quien arma su jugada con datos, sin prometer aciertos.</p>
+  <p class="chico">El Tris se sortea 5 veces al día (13:00, 15:00, 17:00, 19:00 y 21:00 h, CDMX) y
+  cada resultado son 5 dígitos del 0 al 9 que pueden repetirse. Las tablas se recalculan después de
+  cada sorteo confirmado.</p>
+</section>
+
+<div class="aviso">
+  <strong>Sin números de la suerte:</strong> un dígito "caliente" no está obligado a salir y uno
+  "ausente" no está por salir. La frecuencia describe el pasado; no cambia la probabilidad del
+  siguiente sorteo (<a href="/metodologia/">metodología</a>).
+</div>
+
+<div class="rejilla rejilla-2 margen-arriba">
+  <section class="hoja">
+    <h2>Dígitos calientes del Tris: los que más salen</h2>
+    <div class="tabla-envoltura">
+      <table>
+        <caption>Dígitos más frecuentes en {{ d.stats.total_sorteos }} sorteos de Tris</caption>
+        <thead><tr><th>#</th><th>Dígito</th><th class="num">Veces</th></tr></thead>
+        <tbody>
+          {% for f in d.stats.calientes %}
+          <tr>
+            <td>{{ loop.index }}</td>
+            <td><a href="/tris/numero/{{ f.numero }}/"><span class="bola bola-chica">{{ f.numero }}</span></a></td>
+            <td class="num">{{ f.veces }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="hoja">
+    <h2>Dígitos fríos del Tris: los que menos salen</h2>
+    <div class="tabla-envoltura">
+      <table>
+        <caption>Dígitos menos frecuentes en {{ d.stats.total_sorteos }} sorteos de Tris</caption>
+        <thead><tr><th>#</th><th>Dígito</th><th class="num">Veces</th></tr></thead>
+        <tbody>
+          {% for f in d.stats.frios %}
+          <tr>
+            <td>{{ loop.index }}</td>
+            <td><a href="/tris/numero/{{ f.numero }}/"><span class="bola bola-chica bola-gris">{{ f.numero }}</span></a></td>
+            <td class="num">{{ f.veces }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+
+<section class="margen-arriba hoja">
+  <h2>Dígitos con más sorteos sin salir</h2>
+  <div class="tabla-envoltura">
+    <table>
+      <caption>Ausencia actual de cada dígito, contada desde el sorteo más reciente</caption>
+      <thead><tr><th>Dígito</th><th class="num">Sorteos sin salir</th><th class="num">Frecuencia total</th><th>Última aparición</th></tr></thead>
+      <tbody>
+        {% for f in d.stats.mas_ausentes %}
+        <tr>
+          <td><a href="/tris/numero/{{ f.numero }}/"><span class="bola bola-chica bola-gris">{{ f.numero }}</span></a></td>
+          <td class="num">{{ f.ausencia }}</td>
+          <td class="num">{{ f.veces }}</td>
+          <td>{{ f.ultima_fecha | fecha_media if f.ultima_fecha else "—" }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="chico texto-tenue">La ausencia no "compensa": un dígito que lleva muchos sorteos sin
+  salir sigue con la misma probabilidad que cualquiera en el próximo sorteo.</p>
+</section>
+
+<section class="margen-arriba hoja">
+  <h2>Últimos resultados del Tris para contrastar</h2>
+  <div class="tabla-envoltura">
+    <table>
+      <caption>Últimos sorteos de Tris publicados en el archivo</caption>
+      <thead><tr><th>Concurso</th><th>Fecha</th><th>Combinación</th></tr></thead>
+      <tbody>
+        {% for s in ultimos %}
+        <tr>
+          <td><a href="/tris/{{ s.concurso }}/">#{{ s.concurso }}</a></td>
+          <td>{{ s.fecha | fecha_media }}</td>
+          <td>{% for n in s.numeros %}<span class="bola bola-chica">{{ n }}</span> {% endfor %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="margen-arriba hoja">
+  <h2>Sigue explorando</h2>
+  <div class="lista-enlaces chico">
+    <a href="/tris/">Resultados Tris de hoy</a>
+    <a href="/tris/hoy/">Tris de hoy por edición</a>
+    <a href="/tris/estadisticas/">Estadísticas completas de Tris</a>
+    <a href="/tris/historico/">Tris histórico: resultados por año</a>
+    <a href="/generador/">Generador de números</a>
+    <a href="/sorteos/">Calendario de sorteos</a>
+  </div>
+</section>
+
+{% if faqs %}
+<section class="margen-arriba hoja faq">
+  <h2>Preguntas frecuentes sobre los pronósticos del Tris</h2>
+  {% for f in faqs %}
+  <details>
+    <summary>{{ f.p }}</summary>
+    <p>{{ f.r }}</p>
+  </details>
+  {% endfor %}
+</section>
+{% endif %}
+{% endblock %}

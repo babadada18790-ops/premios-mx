@@ -1941,6 +1941,50 @@ def faq_generador() -> list[dict]:
     ]
 
 
+def faq_pronosticos_tris() -> list[dict]:
+    """L20 (2026-12-26): pronósticos Tris con criterio honesto, sin promesas."""
+    return [
+        {"p": "¿Se puede predecir el próximo resultado del Tris con pronósticos?",
+         "r": "No. Cada sorteo del Tris es independiente y todas las combinaciones de 5 dígitos "
+              "tienen la misma probabilidad. Ningún pronóstico, caliente o frío, puede predecir "
+              "el siguiente resultado ni aumentar la probabilidad de acertar."},
+        {"p": "¿Qué significa que un dígito del Tris está caliente o frío?",
+         "r": "Describe solo el pasado: un dígito caliente es el que más veces apareció en el "
+              "archivo de sorteos y uno frío el que menos. Es un conteo histórico, no una "
+              "señal de lo que saldrá en el próximo sorteo."},
+        {"p": "¿Un dígito del Tris que lleva muchos sorteos sin salir está por salir?",
+         "r": "No. La ausencia no se compensa: un dígito que lleva muchos sorteos sin aparecer "
+              "sigue con la misma probabilidad que cualquier otro en el siguiente sorteo."},
+        {"p": "¿Cada cuánto se actualizan los dígitos calientes y fríos del Tris?",
+         "r": "Después de cada sorteo confirmado. El Tris se sortea 5 veces al día (13:00, "
+              "15:00, 17:00, 19:00 y 21:00 h, CDMX) y las tablas se recalculan sobre el "
+              "archivo completo con cada resultado nuevo."},
+    ]
+
+
+def faq_sorteos() -> list[dict]:
+    """L21 (2026-12-26): hub de sorteos Lotería Nacional, calendario honesto."""
+    return [
+        {"p": "¿Qué sorteos de la Lotería Nacional hay hoy?",
+         "r": "Todos los días hay Tris (5 ediciones: 13:00, 15:00, 17:00, 19:00 y 21:00 h) y "
+              "Chispazo (15:00 y 21:00 h). Melate, Revancha y Revanchita van miércoles, "
+              "viernes y domingo a las 21:00 h; Melate Retro martes y sábado 21:00 h; y "
+              "Gana Gato martes, jueves y sábado 21:00 h, hora del centro de México."},
+        {"p": "¿Dónde veo los resultados de los sorteos de hoy?",
+         "r": "En la página de hoy de cada juego, enlazada desde la tabla de calendario de "
+              "esta página. El resultado aparece en cuanto la combinación queda confirmada, "
+              "y el histórico completo está en el archivo por año de cada juego."},
+        {"p": "¿El calendario incluye el Sorteo Mayor, el Superior y el Zodiaco?",
+         "r": "Esos sorteos tradicionales con billete tienen su propia página en el sitio, "
+              "pero todavía no publicamos sus combinaciones ganadoras porque no tenemos una "
+              "fuente que podamos cotejar número por número. Cada página declara el estado "
+              "de su archivo."},
+        {"p": "¿Premios MX vende boletos de la Lotería Nacional?",
+         "r": "No. Es un sitio informativo independiente: publica calendario, resultados e "
+              "histórico, pero no vende boletos ni recibe apuestas."},
+    ]
+
+
 def faq_bolsa() -> list[dict]:
     return [
         {"p": "¿Qué es la bolsa acumulada?",
@@ -2600,7 +2644,8 @@ def build() -> dict:
                       "L11_hoy.html", "L12_generador.html", "L13_bolsa.html",
                       "L14_fuentes.html", "L15_metodologia.html",
                       "L16_como_jugar.html", "L17_ayer.html",
-                      "L18_pendiente.html", "L19_legal.html"}
+                      "L18_pendiente.html", "L19_legal.html",
+                      "L20_pronosticos_tris.html", "L21_sorteos.html"}
 
     def _procedencia(trabajo: dict) -> tuple[str, bool]:
         """Línea de procedencia (MX-J29 §4.7) + si va en el cuerpo (hub/sorteo)
@@ -3211,6 +3256,27 @@ def build() -> dict:
                        "Gana Gato. Sin registro, en tu navegador, con números fijos si quieres.")
 
     # --- L13 · Bolsa acumulada --------------------------------------------
+    # --- L20 · Pronósticos Tris (74k/KD72 DFS MX, 2026-12-26) --------------
+    # sorteos va de nuevo a viejo: ultimos son los 15 más recientes.
+    _d_tris = datos["tris"]
+    render("L20_pronosticos_tris.html", "/tris/pronosticos/",
+           migas=[("Inicio", "/"), ("Tris", "/tris/"), ("Pronósticos", "/tris/pronosticos/")],
+           faqs=faq_pronosticos_tris(),
+           juego="tris", d=_d_tris, ultimos=_d_tris["sorteos"][:15],
+           imagen=imagen("tris"),
+           titulo="Pronósticos Tris: dígitos calientes y fríos",
+           descripcion="Pronósticos Tris con datos: dígitos calientes, fríos y ausentes "
+                       "calculados sobre el archivo completo. Sin promesas: cada sorteo es independiente.")
+
+    # --- L21 · Sorteos hub (sorteos loteria nacional 27.1k/KD47) -----------
+    render("L21_sorteos.html", "/sorteos/",
+           migas=[("Inicio", "/"), ("Sorteos", "/sorteos/")],
+           faqs=faq_sorteos(),
+           datos=datos, og_clave="home",
+           titulo="Sorteos Lotería Nacional: calendario y resultados",
+           descripcion="Sorteos de la Lotería Nacional hoy: calendario Tris, Chispazo, Melate, "
+                       "Retro y Gana Gato con días, horarios CDMX y próximo sorteo de cada juego.")
+
     bolsas = {}
     for juego, d in datos.items():
         serie = [{"concurso": s["concurso"], "fecha": s.get("fecha") or "",

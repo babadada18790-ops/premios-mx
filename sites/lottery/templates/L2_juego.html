@@ -287,6 +287,8 @@
     <a href="/{{ d.info.slug }}/ayer/">Resultado de ayer</a>
     <a href="/{{ d.info.slug }}/{{ d.actual['concurso'] }}/">Sorteo {{ d.actual['concurso'] }}</a>
     <a href="/fecha/{{ d.actual.fecha }}/">Todos los sorteos del {{ d.actual.fecha | fecha_media }}</a>
+    {% if juego == "tris" %}<a href="/tris/pronosticos/">Pronósticos Tris</a>{% endif %}
+    <a href="/sorteos/">Sorteos de la Lotería Nacional</a>
   </div>
 </section>
 
