@@ -12,14 +12,17 @@
     ],
     "adicional": null,
     "edicion": "",
-    "bolsa": "",
+    "bolsa": "$43,000,000",
     "hora_sorteo": "21:00",
     "zona": "America/Mexico_City",
     "verificado": false,
     "fuentes": [
       "contraste"
     ],
-    "generado_en": "2026-12-26T11:54:59+00:00"
+    "generado_en": "2026-12-26T11:54:59+00:00",
+    "bolsa_siguiente": "$46,500,000",
+    "bolsa_siguiente_concurso": "4310",
+    "hubo_ganador": false
   },
   {
     "concurso": "4308",
@@ -34,14 +37,17 @@
     ],
     "adicional": null,
     "edicion": "",
-    "bolsa": "",
+    "bolsa": "$40,700,000",
     "hora_sorteo": "21:00",
     "zona": "America/Mexico_City",
     "verificado": false,
     "fuentes": [
       "contraste"
     ],
-    "generado_en": "2026-12-26T03:03:50+00:00"
+    "generado_en": "2026-12-26T03:03:50+00:00",
+    "bolsa_siguiente": "$43,000,000",
+    "bolsa_siguiente_concurso": "4309",
+    "hubo_ganador": false
   },
   {
     "concurso": "4307",
@@ -56,14 +62,17 @@
     ],
     "adicional": null,
     "edicion": "",
-    "bolsa": "",
+    "bolsa": "$37,500,000",
     "hora_sorteo": "21:00",
     "zona": "America/Mexico_City",
     "verificado": false,
     "fuentes": [
       "contraste"
     ],
-    "generado_en": "2026-12-24T03:18:12+00:00"
+    "generado_en": "2026-12-24T03:18:12+00:00",
+    "bolsa_siguiente": "$40,700,000",
+    "bolsa_siguiente_concurso": "4308",
+    "hubo_ganador": false
   },
   {
     "concurso": "4306",
@@ -78,14 +87,17 @@
     ],
     "adicional": null,
     "edicion": "",
-    "bolsa": "",
+    "bolsa": "$34,400,000",
     "hora_sorteo": "21:00",
     "zona": "America/Mexico_City",
     "verificado": false,
     "fuentes": [
       "contraste"
     ],
-    "generado_en": "2026-12-21T03:54:35+00:00"
+    "generado_en": "2026-12-21T03:54:35+00:00",
+    "bolsa_siguiente": "$37,500,000",
+    "bolsa_siguiente_concurso": "4307",
+    "hubo_ganador": false
   },
   {
     "concurso": "4305",
@@ -100,14 +112,17 @@
     ],
     "adicional": null,
     "edicion": "",
-    "bolsa": "",
+    "bolsa": "$31,700,000",
     "hora_sorteo": "21:00",
     "zona": "America/Mexico_City",
     "verificado": false,
     "fuentes": [
       "contraste"
     ],
-    "generado_en": "2026-12-19T03:39:36+00:00"
+    "generado_en": "2026-12-19T03:39:36+00:00",
+    "bolsa_siguiente": "$34,400,000",
+    "bolsa_siguiente_concurso": "4306",
+    "hubo_ganador": false
   },
   {
     "concurso": "4304",
@@ -128,7 +143,11 @@
     "verificado": false,
     "fuentes": [
       "contraste"
-    ]
+    ],
+    "bolsa": "$28,500,000",
+    "bolsa_siguiente": "$31,700,000",
+    "bolsa_siguiente_concurso": "4305",
+    "hubo_ganador": false
   },
   {
     "concurso": "4303",
@@ -143,14 +162,17 @@
     ],
     "adicional": null,
     "edicion": "",
-    "bolsa": "",
+    "bolsa": "$25,600,000",
     "hora_sorteo": "21:00",
     "zona": "America/Mexico_City",
     "verificado": false,
     "fuentes": [
       "contraste"
     ],
-    "generado_en": "2026-12-14T03:02:59+00:00"
+    "generado_en": "2026-12-14T03:02:59+00:00",
+    "bolsa_siguiente": "$28,500,000",
+    "bolsa_siguiente_concurso": "4304",
+    "hubo_ganador": false
   },
   {
     "concurso": "4302",
@@ -165,14 +187,17 @@
     ],
     "adicional": null,
     "edicion": "",
-    "bolsa": "",
+    "bolsa": "$23,100,000.00",
     "hora_sorteo": "21:00",
     "zona": "America/Mexico_City",
     "verificado": false,
     "fuentes": [
       "contraste"
     ],
-    "generado_en": "2026-12-13T06:53:33+00:00"
+    "generado_en": "2026-12-13T06:53:33+00:00",
+    "bolsa_siguiente": "$25,600,000",
+    "bolsa_siguiente_concurso": "4303",
+    "hubo_ganador": false
   },
   {
     "concurso": "4301",
@@ -187,14 +212,17 @@
     ],
     "adicional": null,
     "edicion": "",
-    "bolsa": "",
+    "bolsa": "$20,600,000.00",
     "hora_sorteo": "21:00",
     "zona": "America/Mexico_City",
     "verificado": false,
     "fuentes": [
       "contraste"
     ],
-    "generado_en": "2026-12-09T04:30:48+00:00"
+    "generado_en": "2026-12-09T04:30:48+00:00",
+    "bolsa_siguiente": "$23,100,000.00",
+    "bolsa_siguiente_concurso": "4302",
+    "hubo_ganador": false
   },
   {
     "concurso": "4300",
@@ -215,7 +243,11 @@
     "verificado": false,
     "fuentes": [
       "contraste"
-    ]
+    ],
+    "bolsa": "$20,500,000.00",
+    "bolsa_siguiente": "$20,600,000.00",
+    "bolsa_siguiente_concurso": "4301",
+    "hubo_ganador": false
   },
   {
     "concurso": "4299",
@@ -230,14 +262,17 @@
     ],
     "adicional": null,
     "edicion": "",
-    "bolsa": "$20,400,000",
+    "bolsa": "$20,400,000.00",
     "hora_sorteo": "21:00",
     "zona": "America/Mexico_City",
     "verificado": false,
     "fuentes": [
       "contraste"
     ],
-    "generado_en": "2026-12-05T02:38:25+00:00"
+    "generado_en": "2026-12-05T02:38:25+00:00",
+    "bolsa_siguiente": "$20,500,000.00",
+    "bolsa_siguiente_concurso": "4300",
+    "hubo_ganador": false
   },
   {
     "concurso": "4298",
@@ -252,7 +287,7 @@
     ],
     "adicional": null,
     "edicion": "",
-    "bolsa": "$20,300,000",
+    "bolsa": "$20,300,000.00",
     "hora_sorteo": "21:00",
     "zona": "America/Mexico_City",
     "verificado": false,
@@ -260,7 +295,7 @@
       "contraste"
     ],
     "generado_en": "2026-12-03T03:54:04+00:00",
-    "bolsa_siguiente": "$20,400,000",
+    "bolsa_siguiente": "$20,400,000.00",
     "bolsa_siguiente_concurso": "4299",
     "hubo_ganador": false
   },
@@ -277,7 +312,7 @@
     ],
     "adicional": null,
     "edicion": "",
-    "bolsa": "$20,200,000",
+    "bolsa": "$20,200,000.00",
     "hora_sorteo": "21:00",
     "zona": "America/Mexico_City",
     "verificado": false,
@@ -285,7 +320,7 @@
       "contraste"
     ],
     "generado_en": "2026-11-30T04:10:46+00:00",
-    "bolsa_siguiente": "$20,300,000",
+    "bolsa_siguiente": "$20,300,000.00",
     "bolsa_siguiente_concurso": "4298",
     "hubo_ganador": false
   },
@@ -302,7 +337,7 @@
     ],
     "adicional": null,
     "edicion": "",
-    "bolsa": "$20,100,000",
+    "bolsa": "$20,100,000.00",
     "hora_sorteo": "21:00",
     "zona": "America/Mexico_City",
     "verificado": false,
@@ -310,7 +345,7 @@
       "contraste"
     ],
     "generado_en": "2026-11-28T03:56:08+00:00",
-    "bolsa_siguiente": "$20,200,000",
+    "bolsa_siguiente": "$20,200,000.00",
     "bolsa_siguiente_concurso": "4297",
     "hubo_ganador": false
   },
@@ -331,11 +366,11 @@
       "contraste"
     ],
     "verificado": false,
-    "bolsa": "$20,000,000",
+    "bolsa": "$20,000,000.00",
     "hora_sorteo": "21:00",
     "zona": "America/Mexico_City",
     "generado_en": "2026-11-25T12:33:52+00:00",
-    "bolsa_siguiente": "$20,100,000",
+    "bolsa_siguiente": "$20,100,000.00",
     "hubo_ganador": false,
     "bolsa_siguiente_concurso": "4296"
   },
@@ -356,8 +391,8 @@
       "contraste"
     ],
     "verificado": false,
-    "bolsa": "$43,000,000",
-    "bolsa_siguiente": "$20,000,000",
+    "bolsa": "$43,000,000.00",
+    "bolsa_siguiente": "$20,000,000.00",
     "hubo_ganador": true,
     "bolsa_siguiente_concurso": "4295"
   },
@@ -378,8 +413,8 @@
       "contraste"
     ],
     "verificado": false,
-    "bolsa": "$40,500,000",
-    "bolsa_siguiente": "$43,000,000",
+    "bolsa": "$40,500,000.00",
+    "bolsa_siguiente": "$43,000,000.00",
     "hubo_ganador": false,
     "bolsa_siguiente_concurso": "4294"
   },
@@ -400,8 +435,8 @@
       "contraste"
     ],
     "verificado": false,
-    "bolsa": "$37,500,000",
-    "bolsa_siguiente": "$40,500,000",
+    "bolsa": "$37,500,000.00",
+    "bolsa_siguiente": "$40,500,000.00",
     "hubo_ganador": false,
     "bolsa_siguiente_concurso": "4293"
   },
@@ -423,7 +458,7 @@
     ],
     "verificado": false,
     "bolsa": "$34,200,000.00",
-    "bolsa_siguiente": "$37,500,000",
+    "bolsa_siguiente": "$37,500,000.00",
     "hubo_ganador": false,
     "bolsa_siguiente_concurso": "4292"
   },

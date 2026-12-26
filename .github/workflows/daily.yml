@@ -58,6 +58,12 @@ jobs:
       - name: Recolectar los resultados de hoy
         run: python3 collectors/lottery/collect.py --offline
 
+      # Bolsa: sin este paso bolsa_siguiente queda congelada (2026-12-27:
+      # pagina en sorteo 4299 con datos al 4309). Falla suave: no bloquea
+      # resultados, la bolsa anterior se mantiene etiquetada por sorteo.
+      - name: Actualizar bolsas acumuladas
+        run: timeout 600 python3 collectors/lottery/backfill_bolsas.py || echo "bolsas sin actualizar"
+
       - name: Reconstruir y verificar
         run: bash build.sh
 
