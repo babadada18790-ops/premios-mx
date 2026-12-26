@@ -1,13 +1,13 @@
 {
-  "concurso": "4308",
-  "fecha": "2026-12-23",
+  "concurso": "4309",
+  "fecha": "2026-12-25",
   "numeros": [
     6,
-    13,
+    19,
+    20,
     38,
-    43,
-    46,
-    47
+    42,
+    50
   ],
   "adicional": null,
   "edicion": "",
@@ -18,5 +18,5 @@
   "fuentes": [
     "contraste"
   ],
-  "generado_en": "2026-12-26T03:03:50+00:00"
+  "generado_en": "2026-12-26T05:42:40+00:00"
 }
