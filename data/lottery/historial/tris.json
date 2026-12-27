@@ -1,5 +1,26 @@
 [
   {
+    "concurso": "37151",
+    "fecha": "2026-12-26",
+    "numeros": [
+      5,
+      4,
+      5,
+      0,
+      7
+    ],
+    "adicional": null,
+    "edicion": "Tris de las Siete",
+    "bolsa": "",
+    "hora_sorteo": "19:00",
+    "zona": "America/Mexico_City",
+    "verificado": false,
+    "fuentes": [
+      "contraste"
+    ],
+    "generado_en": "2026-12-27T02:36:13+00:00"
+  },
+  {
     "concurso": "37150",
     "fecha": "2026-12-26",
     "numeros": [
@@ -18,7 +39,7 @@
     "fuentes": [
       "contraste"
     ],
-    "generado_en": "2026-12-27T00:49:52+00:00"
+    "generado_en": "2026-12-27T02:36:13+00:00"
   },
   {
     "concurso": "37149",
@@ -39,7 +60,7 @@
     "fuentes": [
       "contraste"
     ],
-    "generado_en": "2026-12-27T00:49:52+00:00"
+    "generado_en": "2026-12-27T02:36:13+00:00"
   },
   {
     "concurso": "37148",
@@ -60,7 +81,7 @@
     "fuentes": [
       "contraste"
     ],
-    "generado_en": "2026-12-27T00:49:52+00:00"
+    "generado_en": "2026-12-27T02:36:13+00:00"
   },
   {
     "concurso": "37147",
