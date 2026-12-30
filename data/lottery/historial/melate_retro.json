@@ -1,5 +1,29 @@
 [
   {
+    "concurso": "1699",
+    "fecha": "2026-12-29",
+    "numeros": [
+      7,
+      16,
+      17,
+      27,
+      31,
+      36,
+      1
+    ],
+    "adicional": 1,
+    "edicion": "",
+    "bolsa": "$5,000,000",
+    "hora_sorteo": "21:00",
+    "zona": "America/Mexico_City",
+    "verificado": false,
+    "fuentes": [
+      "contraste"
+    ],
+    "generado_en": "2026-12-30T08:01:39+00:00",
+    "hubo_ganador": false
+  },
+  {
     "concurso": "1698",
     "fecha": "2026-12-26",
     "numeros": [
@@ -174,7 +198,7 @@
     "fuentes": [
       "contraste"
     ],
-    "bolsa": "$5,100,000",
+    "bolsa": "$5,100,000.00",
     "bolsa_siguiente": "$5,500,000",
     "bolsa_siguiente_concurso": "1693",
     "hubo_ganador": false
@@ -201,7 +225,7 @@
       "contraste"
     ],
     "generado_en": "2026-12-06T02:25:41+00:00",
-    "bolsa_siguiente": "$5,100,000",
+    "bolsa_siguiente": "$5,100,000.00",
     "bolsa_siguiente_concurso": "1692",
     "hubo_ganador": false
   },

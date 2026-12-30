@@ -1,5 +1,26 @@
 [
   {
+    "concurso": "12464",
+    "fecha": "2026-12-29",
+    "numeros": [
+      5,
+      11,
+      17,
+      19,
+      20
+    ],
+    "adicional": null,
+    "edicion": "Clásico",
+    "bolsa": "",
+    "hora_sorteo": "21:00",
+    "zona": "America/Mexico_City",
+    "verificado": false,
+    "fuentes": [
+      "contraste"
+    ],
+    "generado_en": "2026-12-30T08:01:39+00:00"
+  },
+  {
     "concurso": "12463",
     "fecha": "2026-12-29",
     "numeros": [
@@ -12,13 +33,13 @@
     "adicional": null,
     "edicion": "Clásico",
     "bolsa": "",
-    "hora_sorteo": "21:00",
+    "hora_sorteo": "15:00",
     "zona": "America/Mexico_City",
     "verificado": false,
     "fuentes": [
       "contraste"
     ],
-    "generado_en": "2026-12-30T03:32:43+00:00"
+    "generado_en": "2026-12-30T08:01:39+00:00"
   },
   {
     "concurso": "12462",
