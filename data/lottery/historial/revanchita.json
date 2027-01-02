@@ -1,5 +1,28 @@
 [
   {
+    "concurso": "4312",
+    "fecha": "2027-01-01",
+    "numeros": [
+      7,
+      13,
+      18,
+      25,
+      34,
+      40
+    ],
+    "adicional": null,
+    "edicion": "",
+    "bolsa": "$10,300,000",
+    "hora_sorteo": "21:00",
+    "zona": "America/Mexico_City",
+    "verificado": false,
+    "fuentes": [
+      "contraste"
+    ],
+    "generado_en": "2027-01-02T07:51:43+00:00",
+    "hubo_ganador": false
+  },
+  {
     "concurso": "4311",
     "fecha": "2026-12-30",
     "numeros": [
@@ -162,7 +185,7 @@
     ],
     "adicional": null,
     "edicion": "",
-    "bolsa": "$226,600,000",
+    "bolsa": "$226,600,000.00",
     "hora_sorteo": "21:00",
     "zona": "America/Mexico_City",
     "verificado": false,
@@ -195,7 +218,7 @@
       "contraste"
     ],
     "bolsa": "$224,100,000.00",
-    "bolsa_siguiente": "$226,600,000",
+    "bolsa_siguiente": "$226,600,000.00",
     "bolsa_siguiente_concurso": "4305",
     "hubo_ganador": false
   },
